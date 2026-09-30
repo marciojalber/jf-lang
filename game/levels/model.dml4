@@ -1,0 +1,183 @@
+# keywords - context definitions execution def enum dependency component for when having using do end unit repeat
+# constants - true false empty
+context definitions do
+    set const XYZ
+    set value XYZ
+
+    def enum game_state do
+        playing
+        dialog
+        pause
+    end
+
+    def storage players do
+        expects type player
+    end
+
+    def enum player_state do
+        idle
+        moving_left
+        moving_right
+        jumping_left
+        climbing_ladder
+        exploring_inventory
+    end
+
+    def component player do
+        group               [body controllable rewardable damageable can_attack]
+        expects dependency  [hero]
+        velocity            {.x 0 .y 0}
+        grounded            false
+        with player_state state idle
+
+        def action move_left do
+            sub velocity.x by hero.speed
+        end
+
+        def action move_right do
+            add velocity.x by hero.speed
+        end
+
+        def action jump do
+            sub velocity.y by hero.height
+        end
+
+        def action activate do
+            when self.hero.state has inventory_item_selected do
+                # Code
+            end
+        end
+    end
+
+    def dependency salsicha do
+        unique      true
+        group       hero
+        name        Salsicha Magrela
+        energy      100
+        speed       5
+        height      5
+        sprite      A
+    end
+
+    def dependency almondega do
+        unique      true
+        group       hero
+        name        Amondega suculenta
+        energy      150
+        speed       3.5
+        height      4
+        sprite      B
+    end
+
+    def composed_group enemy do
+        composition [body damageable can_attack]
+    end
+
+    def component enemy1 do
+        group       [composed_enemy]
+        sprite      E1
+    end
+
+    def component enemy2 do
+        group       [composed_enemy]
+        sprite      E2
+    end
+
+    def component wall do
+        name        Parede
+        sprite      C
+        def collision
+            pos     {.x 0 .y 0}
+            size    {.x 32 .y 32}
+            type    block
+            with    [body]
+        end
+    end
+
+    def component platform do
+        name        Plataforma
+        sprite      D
+        def collision
+            pos     {.x 0 .y 0}
+            size    {.x 32 .y 32}
+            type    block
+            cross   true
+            with    [body]
+        end
+    end
+
+    def component coin do
+        name        Moeda
+        sprite      E
+        def collision
+            pos     {.x 0 .y 0}
+            size    {.x 32 .y 32}
+            type    area
+            with    [rewardable]
+        end
+    end
+
+    def component trampoline do
+        name        Trampolim
+        sprite      F
+        def collision
+            pos     {.x 4 .y 0}
+            size    (24 4)
+            type    area
+            with    [body]
+        end
+        def collision
+            pos     {.x 0 .y 4}
+            size    {.x 32 .y 12}
+            type    block
+            with    [body]
+        end
+    end
+end
+
+context execution do
+    name wellcome
+
+    using players do
+        having 0 do
+            unit {.x 1 .y 1}
+        end
+
+        having 1 do
+            unit {.x 2 .y 1}
+        end
+
+        having 2 do
+            unit {.x 1 .y 2}
+        end
+
+        having 3 do
+            unit {.x 2 .y 2}
+        end
+    end
+
+    using wall do
+        repeat {.x 0 .y 0} to {.x 0 .y 39}
+        repeat {.x 19 .y 0} to {.x 19 .y 39}
+        repeat {.x 0 .y 1} to {.x 0 .y 18}
+        repeat {.x 39 .y 1} to {.x 39 .y 18}
+        repeat {.x 8 .y 4} to {.x 11 .y 14}
+        repeat {.x 17 .y 4} to {.x 20 .y 14}
+        repeat {.x 27 .y 4} to {.x 30 .y 14}
+    end
+
+    using platform do
+        unit {.x 17 .y 11}
+    end
+
+    using coin do
+        unit {.x 19 .y 7}
+        unit {.x 8 .y 10}
+        unit {.x 33 .y 11}
+    end
+
+    using ladder do
+        repeat {.x 9 .y 5} to {.x 9 .y 18}
+        repeat {.x 18 .y 5} to {.x 18 .y 18}
+    end
+end
