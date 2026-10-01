@@ -2,21 +2,58 @@ package lexer
 
 import "fmt"
 
-type TKind uint8
+type TokenKind uint8
 
 const (
-	T_Unkwon TKind = iota
+	T_Unkwon TokenKind = iota
 	T_Ident
 	T_String
 	T_Comment
-	T_Do
+
+	// Scope
+	T_Ini
 	T_End
+
+	// Value types
+	T_Dot
+
+	// Value types
 	T_Bool
 	T_Nil
 	T_Config
 )
 
-func (self TKind) Debug() string {
+type ListTokenPatterns struct {
+	Length   int
+	Patterns []TokenPattern
+}
+
+type TokenPattern struct {
+	Val  string
+	Kind TokenKind
+}
+
+var (
+	symbols = []ListTokenPatterns{
+		// 3
+		// 2
+		{
+			Length: 1,
+			Patterns: []TokenPattern{
+				{
+					Val:  ":",
+					Kind: T_Ini,
+				},
+				{
+					Val:  ".",
+					Kind: T_Dot,
+				},
+			},
+		},
+	}
+)
+
+func (self TokenKind) String() string {
 	switch self {
 
 	case T_Unkwon:
@@ -31,14 +68,17 @@ func (self TKind) Debug() string {
 	case T_Comment:
 		return "T_Comment"
 
-	case T_Do:
-		return "T_Do"
+	case T_Ini:
+		return "T_Ini"
 
 	case T_End:
 		return "T_End"
 
 	case T_Bool:
 		return "T_Bool"
+
+	case T_Dot:
+		return "T_Dot"
 
 	case T_Nil:
 		return "T_Nil"
@@ -51,7 +91,7 @@ func (self TKind) Debug() string {
 	}
 }
 
-func GetKeywordKind(token Token) TKind {
+func GetKeywordKind(token Token) TokenKind {
 	if token.Kind != T_Unkwon {
 		return token.Kind
 	}
@@ -59,8 +99,6 @@ func GetKeywordKind(token Token) TKind {
 	switch string(token.Val) {
 	case "config":
 		return T_Config
-	case "do":
-		return T_Do
 	case "end":
 		return T_End
 	case "true", "false":

@@ -1,15 +1,14 @@
 package lexer
 
 import (
-	"bytes"
 	"log"
 	"os"
 )
 
 type TokenHandler struct {
-	cursor uint32
-	data   []byte
-	length uint32
+	cursor int
+	data   []rune
+	length int
 	token  Token
 	lin    uint32
 	col    uint32
@@ -17,17 +16,17 @@ type TokenHandler struct {
 	tokens []Token
 }
 
-func NewTokenHandler(fname string) TokenHandler {
-
-	data, err := os.ReadFile(fname)
+func NewTokenHandler(fname string) *TokenHandler {
+	_data, err := os.ReadFile(fname)
 	if err != nil {
 		msg := "File [%s] not found."
 		log.Fatalf(msg, fname)
 	}
 
-	return TokenHandler{
+	data := []rune(string(_data))
+	return &TokenHandler{
 		data:   data,
-		length: uint32(len(data)),
+		length: len(data),
 		lin:    1,
 		col:    1,
 	}
@@ -40,15 +39,25 @@ func (self *TokenHandler) CaptureTokens() {
 		char := self.data[self.cursor]
 		switch char {
 
-		case 13:
-			self.col++
-			self.cursor++
+		case '#':
+			self.addToken()
+			self.CaptureComment()
+			continue
+
+		case '"':
+			self.addToken()
+			self.CaptureString()
+			continue
+
+		case ' ':
+			self.addToken()
+			self.advancePos()
+			self.token = NewToken(self.lin, self.col, 0)
+
+			continue
 
 		case 10:
-			if !bytes.Equal([]byte{}, self.token.Val) {
-				self.token.Kind = GetKeywordKind(self.token)
-				self.tokens = append(self.tokens, self.token)
-			}
+			self.addToken()
 
 			self.lin++
 			self.col = 1
@@ -57,116 +66,39 @@ func (self *TokenHandler) CaptureTokens() {
 			self.cursor++
 			continue
 
-		case '#':
-			if !bytes.Equal([]byte{}, self.token.Val) {
-				self.token.Kind = GetKeywordKind(self.token)
-				self.tokens = append(self.tokens, self.token)
-			}
-
-			self.CaptureComment()
-			continue
-
-		case '"':
-			if !bytes.Equal([]byte{}, self.token.Val) {
-				self.token.Kind = GetKeywordKind(self.token)
-				self.tokens = append(self.tokens, self.token)
-			}
-
-			self.CaptureString()
-			continue
-
-		case ' ':
-			if !bytes.Equal([]byte{}, self.token.Val) {
-				self.token.Kind = GetKeywordKind(self.token)
-				self.tokens = append(self.tokens, self.token)
-			}
-
-			self.col++
-			self.token = NewToken(self.lin, self.col, 0)
-
-			self.cursor++
-			continue
+		case 13:
 
 		default:
-			self.token.Val = append(self.token.Val, char)
-			self.col++
-			self.cursor++
+			if len(self.token.Val) == 0 {
+				self.SetKindFromFirstChar(char)
+			} else {
+				self.SetKindFromSequentialChar(char)
+			}
+			self.token.Val += string(char)
 		}
+
+		self.advancePos()
 	}
 
-	if !bytes.Equal([]byte{}, self.token.Val) {
+	self.addToken()
+}
+
+func (self *TokenHandler) addToken() {
+	if self.token.Val != "" {
 		self.token.Kind = GetKeywordKind(self.token)
 		self.tokens = append(self.tokens, self.token)
 	}
 }
 
-func (self *TokenHandler) CaptureString() {
+func (self *TokenHandler) advancePos() {
 	self.col++
-	self.token = NewToken(self.lin, self.col, T_String)
-
 	self.cursor++
-
-	for self.cursor < self.length {
-		char := self.data[self.cursor]
-
-		switch char {
-
-		case 13:
-		case 10:
-			self.lin++
-			self.col = 0
-
-		case '"':
-			if !bytes.Equal([]byte{}, self.token.Val) {
-				self.tokens = append(self.tokens, self.token)
-			}
-
-			self.col++
-			self.token = NewToken(self.lin, self.col, 0)
-
-			self.cursor++
-			return
-
-		default:
-			self.token.Val = append(self.token.Val, char)
-		}
-
-		self.col++
-		self.cursor++
-	}
 }
 
-func (self *TokenHandler) CaptureComment() {
-	self.col++
-	self.token = NewToken(self.lin, self.col, T_Comment)
+func (self *TokenHandler) SetKindFromFirstChar(char rune) {
+}
 
-	self.cursor++
-
-	for self.cursor < self.length {
-		char := self.data[self.cursor]
-
-		switch char {
-
-		case 13:
-		case 10:
-			if !bytes.Equal([]byte{}, self.token.Val) {
-				self.token.Val = bytes.TrimSpace(self.token.Val)
-				self.tokens = append(self.tokens, self.token)
-			}
-
-			self.lin++
-			self.token = NewToken(self.lin, self.col, 0)
-
-			self.col = 1
-			return
-
-		default:
-			self.token.Val = append(self.token.Val, char)
-		}
-
-		self.col++
-		self.cursor++
-	}
+func (self *TokenHandler) SetKindFromSequentialChar(char rune) {
 }
 
 func (self *TokenHandler) IdentifyTokens() {

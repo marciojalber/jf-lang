@@ -5,13 +5,13 @@ import (
 )
 
 type Token struct {
-	Kind TKind
+	Kind TokenKind
 	Lin  uint32
 	Col  uint32
-	Val  []byte
+	Val  string
 }
 
-func NewToken(lin, col uint32, kind TKind) Token {
+func NewToken(lin, col uint32, kind TokenKind) Token {
 	return Token{
 		Kind: kind,
 		Lin:  lin,
@@ -19,7 +19,17 @@ func NewToken(lin, col uint32, kind TKind) Token {
 	}
 }
 
-func (self Token) Debug() string {
+func (self Token) IsOneOf(tokens ...TokenKind) bool {
+	for _, tk := range tokens {
+		if tk == self.Kind {
+			return true
+		}
+	}
+
+	return false
+}
+
+func (self Token) String() string {
 	msg := "LIN %d, COL %d, %s: %s"
-	return fmt.Sprintf(msg, self.Lin, self.Col, self.Kind.Debug(), string(self.Val))
+	return fmt.Sprintf(msg, self.Lin, self.Col, self.Kind.String(), string(self.Val))
 }

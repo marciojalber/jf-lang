@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	handler lexer.TokenHandler
+	handler *lexer.TokenHandler
 )
 
 func main() {
@@ -17,6 +17,6 @@ func main() {
 	handler.IdentifyTokens()
 
 	for _, t := range handler.Tokens() {
-		fmt.Println(t.Debug())
+		fmt.Println(t.String())
 	}
 }

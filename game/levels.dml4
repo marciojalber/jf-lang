@@ -1,4 +1,4 @@
 # Comentário
-config do
+config:
     first_level "wellcome"
 end
