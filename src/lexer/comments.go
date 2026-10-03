@@ -3,10 +3,8 @@ package lexer
 import "strings"
 
 func (self *TokenHandler) CaptureComment() {
-	self.col++
+	self.tick()
 	self.token = NewToken(self.lin, self.col, T_Comment)
-
-	self.cursor++
 
 	for self.cursor < self.length {
 		char := self.data[self.cursor]
@@ -18,16 +16,14 @@ func (self *TokenHandler) CaptureComment() {
 			self.token.Val = strings.TrimSpace(self.token.Val)
 			self.tokens = append(self.tokens, self.token)
 			self.lin++
-			self.token = NewToken(self.lin, self.col, 0)
-
 			self.col = 1
+			self.token = NewToken(self.lin, self.col, 0)
 			return
 
 		default:
 			self.token.Val += string(char)
 		}
 
-		self.col++
-		self.cursor++
+		self.tick()
 	}
 }

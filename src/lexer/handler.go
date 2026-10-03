@@ -51,9 +51,8 @@ func (self *TokenHandler) CaptureTokens() {
 
 		case ' ':
 			self.addToken()
-			self.advancePos()
+			self.tick()
 			self.token = NewToken(self.lin, self.col, 0)
-
 			continue
 
 		case 10:
@@ -77,20 +76,22 @@ func (self *TokenHandler) CaptureTokens() {
 			self.token.Val += string(char)
 		}
 
-		self.advancePos()
+		self.tick()
 	}
 
 	self.addToken()
 }
 
 func (self *TokenHandler) addToken() {
-	if self.token.Val != "" {
-		self.token.Kind = GetKeywordKind(self.token)
-		self.tokens = append(self.tokens, self.token)
+	if self.token.Val == "" {
+		return
 	}
+
+	self.token.Kind = GetKeywordKind(self.token)
+	self.tokens = append(self.tokens, self.token)
 }
 
-func (self *TokenHandler) advancePos() {
+func (self *TokenHandler) tick() {
 	self.col++
 	self.cursor++
 }
