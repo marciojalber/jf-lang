@@ -1,12 +1,15 @@
 package lexer
 
 import (
-	"fmt"
 	"log"
 	"os"
-	"strconv"
-	"strings"
 )
+
+type TokenErr struct {
+	Lin int
+	Col int
+	Msg string
+}
 
 type TokenHandler struct {
 	cursor int
@@ -16,10 +19,12 @@ type TokenHandler struct {
 	token Token
 	lin   int
 	col   int
+	eol   bool
 
 	scopeIndexes map[int]rune
 
 	tokens []Token
+	errors []TokenErr
 }
 
 func NewScanner(fname string) *TokenHandler {
@@ -37,16 +42,17 @@ func NewScanner(fname string) *TokenHandler {
 		length:       len(data),
 		lin:          lin,
 		col:          col,
+		eol:          true,
 		scopeIndexes: map[int]rune{},
 	}
 }
 
-func (self *TokenHandler) tick(tot int) {
-	self.col += tot
-	self.cursor += tot
+func (self *TokenHandler) Scan() {
+	self.captureTokens()
+	// self.parse()
 }
 
-func (self *TokenHandler) CaptureTokens() {
+func (self *TokenHandler) captureTokens() {
 	for self.cursor < self.length {
 		char := self.data[self.cursor]
 
@@ -58,6 +64,17 @@ func (self *TokenHandler) CaptureTokens() {
 
 		case '\n':
 			self.addToken()
+
+			if !self.eol {
+				self.token = Token{
+					Lin:  self.lin,
+					Col:  self.col,
+					Kind: T_EOL,
+				}
+				self.addToken()
+				self.eol = true
+			}
+
 			self.lin++
 			self.col = 1
 			self.cursor++
@@ -70,11 +87,22 @@ func (self *TokenHandler) CaptureTokens() {
 					Col: self.col,
 				}
 
+				if self.GetKindFromFirstChar() {
+					continue
+				}
+
 				if self.CaptureSymbol() {
 					continue
 				}
 
-				self.SetKindFromFirstChar()
+				self.token.Kind = T_INVALID
+				self.token.Val += string(char)
+				self.tick(1)
+				continue
+			}
+
+			if self.GetKindFromSequentialChar() {
+				self.tick(1)
 				continue
 			}
 
@@ -82,7 +110,8 @@ func (self *TokenHandler) CaptureTokens() {
 				continue
 			}
 
-			self.token.Val += string(char)
+			self.token.Kind = T_INVALID
+			self.token.Val += string(self.data[self.cursor])
 			self.tick(1)
 		}
 	}
@@ -90,14 +119,22 @@ func (self *TokenHandler) CaptureTokens() {
 	self.addToken()
 }
 
-func (self *TokenHandler) addToken() {
-	if self.token.Kind == 0 {
-		return
+func (self *TokenHandler) GetKindFromFirstChar() bool {
+	char := self.data[self.cursor]
+
+	if (char|32) >= 'a' && (char|32) <= 'z' || char == '_' {
+		self.token.Kind = T_IDENT
+	} else if char >= '0' && char <= '9' {
+		self.token.Kind = T_INT
 	}
 
-	self.token.Kind = GetKeywordKind(self.token)
-	self.tokens = append(self.tokens, self.token)
-	self.token = Token{}
+	if self.token.Kind != T_UNKNOWN {
+		self.token.Val += string(char)
+		self.tick(1)
+		return true
+	}
+
+	return false
 }
 
 func (self *TokenHandler) CaptureSymbol() bool {
@@ -142,6 +179,7 @@ func (self *TokenHandler) CaptureSymbol() bool {
 				Kind: tptrn.Kind,
 				Val:  tptrn.Pattern,
 			}
+
 			self.addToken()
 			self.tick(symbols[i].Length)
 			return true
@@ -151,70 +189,79 @@ func (self *TokenHandler) CaptureSymbol() bool {
 	return false
 }
 
-func (self *TokenHandler) SetKindFromFirstChar() {
-	char := string(self.data[self.cursor])
-	self.token.Kind = T_IDENT
-	self.token.Val += char
-	self.tick(1)
+func (self *TokenHandler) GetKindFromSequentialChar() bool {
+	char := self.data[self.cursor]
+
+	switch self.token.Kind {
+
+	case T_IDENT:
+		if char == '_' || (char|32) >= 'a' && (char|32) <= 'z' {
+			self.token.Val += string(char)
+			return true
+		}
+
+		if (char) >= '0' && char <= '9' {
+			self.token.Val += string(char)
+			return true
+		}
+
+	case T_INT:
+		if char == '.' {
+			next_char := self.data[self.cursor+1]
+			if self.cursor+1 < self.length && next_char >= '0' && next_char <= '9' {
+				self.token.Kind = T_FLOAT
+				self.token.Val += string(char)
+				return true
+			}
+		}
+
+		if char == '_' {
+			return true
+		}
+
+		if char >= '0' && char <= '9' {
+			self.token.Val += string(char)
+			return true
+		}
+
+	case T_FLOAT:
+		if char == '_' {
+			return true
+		}
+
+		if char >= '0' && char <= '9' {
+			self.token.Val += string(char)
+			return true
+		}
+	}
+
+	return false
 }
 
-/*
-func (self *TokenHandler) SetKindFromSequentialChar(char rune) {
+func (self *TokenHandler) addToken() {
+	if self.token.Kind == 0 {
+		return
+	}
+
+	if self.token.Kind == T_INVALID {
+		self.errors = append(self.errors, TokenErr{
+			Lin: self.token.Lin,
+			Col: self.token.Col,
+			Msg: "Token invalid.",
+		})
+	}
+	self.token.Kind = GetKeywordKind(self.token)
+	self.tokens = append(self.tokens, self.token)
+	self.token = Token{}
+	self.eol = false
+
 }
-*/
+
+func (self *TokenHandler) tick(tot int) {
+	self.col += tot
+	self.cursor += tot
+}
 
 func (self *TokenHandler) Tokens() []Token {
 	return self.tokens
-}
-
-const (
-	CPink   = "\033[38;5;218m"
-	CRed    = "\033[38;2;255;50;0m"
-	COrange = "\033[38;2;255;200;0m"
-	CBlue   = "\033[94m"
-	CGreen  = "\033[92m"
-	CGrey   = "\033[38;2;75;75;75m"
-	CNormal = "\033[0m"
-
-	SBold  = "\033[1m"
-	SUnder = "\033[4m"
-)
-
-func (self *TokenHandler) DebuTokens() {
-	fmt.Println("  LIN:COL   IGN TOKEN           SCOPE CONTENT")
-	fmt.Println("---------------------------------------------")
-	for i, t := range self.tokens {
-		clr1 := ""
-		clr2 := ""
-		clr3 := ""
-		lin := strconv.Itoa(t.Lin)
-		lin = ("     " + lin)[len(lin):]
-		col := strconv.Itoa(t.Col)
-		col = (col + "     ")[:5]
-		ign := "   "
-		if t.Ignore {
-			ign = "Yes"
-			clr1 = CGrey
-			clr3 = CNormal
-		}
-		tname := (t.Kind.Name() + "               ")[:15]
-		scope := "     "
-		if val, ok := self.scopeIndexes[i]; ok {
-			scope = "  " + string(val) + "  "
-
-			if val == '+' {
-				clr1 = CGreen
-			} else {
-				clr1 = COrange
-			}
-			clr3 = CNormal
-		}
-		val := strings.ReplaceAll(string(t.Val), "\r", "")
-		if len(val) > 30 {
-			val = val[:28] + "..."
-		}
-		val = strings.ReplaceAll(val, "\n", "↵")
-		msg := clr1 + "%s:%s %s %s %s %s%s\n" + clr3
-		fmt.Printf(msg, lin, col, ign, tname, scope, clr2, val)
-	}
 }

@@ -11,6 +11,6 @@ var (
 func main() {
 	fname := "game/levels.4dml"
 	scanner = lexer.NewScanner(fname)
-	scanner.CaptureTokens()
+	scanner.Scan()
 	scanner.DebuTokens()
 }

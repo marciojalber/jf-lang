@@ -1,5 +1,14 @@
 // Comentário
-@[some]
-config = {
-    first_level = `wellcome`
+@[some] á aá
+def Hero {
+    name    str
+    sprite  str
+    speed   decimal
+}
+
+Hero Salsicha {
+    name    "Salsicha Magrinha"
+    sprite  ""
+    lifes   3
+    speed   8.0
 }

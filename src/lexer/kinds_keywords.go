@@ -10,6 +10,7 @@ const (
 	T_IDENT
 	T_STR
 	T_CMT_LINE
+	T_EOL
 
 	// Signs
 	T_SIGN_CMT_LINE
@@ -31,7 +32,12 @@ const (
 
 	// Value types
 	T_BOOL
+	T_INT
+	T_FLOAT
 	T_NIL
+
+	// Keywords
+	T_DEF
 )
 
 func (self TokenKind) Name() string {
@@ -51,6 +57,9 @@ func (self TokenKind) Name() string {
 
 	case T_CMT_LINE:
 		return "T_CMT_LINE"
+
+	case T_EOL:
+		return "T_EOL"
 
 	case T_SIGN_CMT_LINE:
 		return "T_SIGN_CMT_LINE"
@@ -91,8 +100,17 @@ func (self TokenKind) Name() string {
 	case T_BOOL:
 		return "T_BOOL"
 
+	case T_INT:
+		return "T_INT"
+
+	case T_FLOAT:
+		return "T_FLOAT"
+
 	case T_NIL:
 		return "T_NIL"
+
+	case T_DEF:
+		return "T_DEF"
 
 	default:
 		return fmt.Sprintf("[%d: UNDEFINED]", self)
@@ -179,7 +197,7 @@ func (self TokenKind) Pattern() string {
 		return "//"
 
 	case T_SIGN_STR:
-		return "`"
+		return "\""
 
 	case T_ASSIGN:
 		return "="
@@ -222,10 +240,16 @@ func GetKeywordKind(token Token) TokenKind {
 	}
 
 	switch string(token.Val) {
+
 	case "true", "false":
 		return T_BOOL
+
 	case "nil":
 		return T_NIL
+
+	case "def":
+		return T_DEF
+
 	default:
 		return T_IDENT
 	}
