@@ -11,6 +11,13 @@ var (
 func main() {
 	fname := "game/levels.4dml"
 	scanner = lexer.NewScanner(fname)
-	scanner.Scan()
-	scanner.DebuTokens()
+	ok := scanner.Scan()
+	scanner.DebugTokens()
+
+	if !ok {
+		scanner.DebugErrors()
+	}
+
+	// parser := parsing.NewParser()
+	//fmt.Println(parser)
 }

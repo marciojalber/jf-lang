@@ -19,7 +19,7 @@ const (
 	SUnder = "\033[4m"
 )
 
-func (self *TokenHandler) DebuTokens() {
+func (self *TokenHandler) DebugTokens() {
 	fmt.Println("  LIN:COL   IGN TOKEN           SCOPE CONTENT")
 	fmt.Println("---------------------------------------------")
 	for i, t := range self.tokens {
@@ -71,16 +71,20 @@ func (self *TokenHandler) DebuTokens() {
 			continue
 		}
 	}
+}
 
-	if len(self.errors) != 0 {
-		msg := CRed + "\nErrors (%d):\n" + CNormal
-		msg = fmt.Sprintf(msg, len(self.errors))
+func (self *TokenHandler) DebugErrors() {
+	if len(self.errors) == 0 {
+		return
+	}
+
+	msg := CRed + "\nErrors (%d):\n" + CNormal
+	msg = fmt.Sprintf(msg, len(self.errors))
+	fmt.Println(msg)
+
+	for _, err := range self.errors {
+		msg := "   %d:%d - %s"
+		msg = fmt.Sprintf(msg, err.Lin, err.Col, err.Msg)
 		fmt.Println(msg)
-
-		for _, err := range self.errors {
-			msg := "   %d:%d - %s"
-			msg = fmt.Sprintf(msg, err.Lin, err.Col, err.Msg)
-			fmt.Println(msg)
-		}
 	}
 }

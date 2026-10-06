@@ -49,23 +49,10 @@ func NewScanner(fname string) *TokenHandler {
 	}
 }
 
-func (self *TokenHandler) Scan() {
+func (self *TokenHandler) Scan() bool {
 	self.captureTokens()
-	if len(self.scopePending) != 0 {
-		for _, val := range self.scopePending {
-			tk := self.tokens[val[0]]
-			msg := "Scope opened and not closed. To close `%s` use `%s`."
-			opener := TokenKind(val[1]).Pattern()
-			closer := TokenKind(val[2]).Pattern()
-			msg = fmt.Sprintf(msg, opener, closer)
-			self.errors = append(self.errors, TokenErr{
-				Lin: tk.Lin,
-				Col: tk.Col,
-				Msg: msg,
-			})
-		}
-	}
-	// self.parse()
+	self.captureScopeErrors()
+	return len(self.errors) == 0
 }
 
 func (self *TokenHandler) captureTokens() {
@@ -186,23 +173,32 @@ func (self *TokenHandler) CaptureSymbol() bool {
 				T_CLOSE_PAREN,
 				T_CLOSE_CURLY:
 
-				len_pending := len(self.scopePending) - 1
-				last_pending := self.scopePending[len_pending]
-				opener := TokenKind(last_pending[1]).Pattern()
-				closer := TokenKind(last_pending[2])
+				len_pending := len(self.scopePending)
 
-				if closer == kind {
-					self.scopePending = self.scopePending[:len_pending]
-					self.scopeIndexes[len(self.tokens)] = '-'
-				} else {
-					msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
-					token := self.tokens[last_pending[0]]
+				if len_pending == 0 {
+					msg := "No scope opened to close with `%s`."
 					self.errors = append(self.errors, TokenErr{
 						Lin: self.token.Lin,
 						Col: self.token.Col,
-						Msg: fmt.Sprintf(msg, chars, opener, token.Lin, token.Col, closer.Pattern()),
+						Msg: fmt.Sprintf(msg, tptrn.Pattern),
 					})
-					kind = T_INVALID
+				} else {
+					last_pending := self.scopePending[len_pending-1]
+					opener := TokenKind(last_pending[1]).Pattern()
+					closer := TokenKind(last_pending[2])
+
+					if closer == kind {
+						self.scopePending = self.scopePending[:len_pending-1]
+						self.scopeIndexes[len(self.tokens)] = '-'
+					} else {
+						msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
+						token := self.tokens[last_pending[0]]
+						self.errors = append(self.errors, TokenErr{
+							Lin: self.token.Lin,
+							Col: self.token.Col,
+							Msg: fmt.Sprintf(msg, chars, opener, token.Lin, token.Col, closer.Pattern()),
+						})
+					}
 				}
 
 			case T_SIGN_CMT_LINE:

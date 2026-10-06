@@ -1,5 +1,7 @@
+mod game
+
 // Comentário
-// @[some]
+@[some]
 def Hero {
     name    str
     sprite  str
@@ -11,4 +13,4 @@ Hero Salsicha {
     sprite  ""
     lifes   3
     speed   8.0
-]}
+}

@@ -38,6 +38,7 @@ const (
 
 	// Keywords
 	T_DEF
+	T_MOD
 )
 
 func (self TokenKind) Name() string {
@@ -111,6 +112,9 @@ func (self TokenKind) Name() string {
 
 	case T_DEF:
 		return "T_DEF"
+
+	case T_MOD:
+		return "T_MOD"
 
 	default:
 		return fmt.Sprintf("[%d: UNDEFINED]", self)
@@ -249,6 +253,9 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 
 	case "def":
 		return T_DEF
+
+	case "mod":
+		return T_MOD
 
 	default:
 		return T_IDENT
