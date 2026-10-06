@@ -21,9 +21,7 @@ func (self *TokenHandler) CaptureString() {
 			self.col = 0
 
 		case []rune(T_SIGN_STR.Pattern())[0]:
-			if self.token.Val != "" {
-				self.addToken()
-			}
+			self.addToken()
 			self.token = Token{}
 			self.tick(1)
 			return

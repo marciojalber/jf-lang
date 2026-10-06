@@ -133,15 +133,16 @@ func parseStructPropAdd(parser *Parser) {
 	parser.stmts = append(parser.stmts, stmt)
 }
 
-func parseStructEnd(parser *Parser) {
-	parser.stmts = append(parser.stmts, "struct_end")
-	parser.retrieveState()
+func parseStructEnd(self *Parser) {
+	self.stmts = append(self.stmts, "struct_end")
+	self.retrieveState()
 }
 
-func parseStructUse(parser *Parser) {
-	struct_name := parser.consume(false)
-	new_state := parser.consume(false)
-	parser.stmts = append(parser.stmts, "struct_ini "+struct_name.Val)
+func parseStructUse(self *Parser) {
+	struct_name := self.Tokens[self.cursor]
+	instance_name := self.consume(false)
+	new_state := self.consume(false)
+	self.stmts = append(self.stmts, "struct_ini "+struct_name.Val+" "+instance_name.Val)
 
 	if new_state.Kind != lexer.T_OPEN_CURLY {
 		msg := "Was expected `%s` here."
@@ -149,14 +150,20 @@ func parseStructUse(parser *Parser) {
 		fmt.Println(msg)
 	}
 
-	parser.addState(StateStructUse)
+	self.addState(StateStructUse)
 }
 
 func parseStructPropInfo(parser *Parser) {
 	prop_name := parser.Tokens[parser.cursor]
-	prop_type := parser.consume(false)
-	stmt := "struct_prop_info %s %s"
-	stmt = fmt.Sprintf(stmt, prop_name.Val, prop_type.Val)
+	prop_val := parser.consume(false)
+	typ := "0"
+	if prop_val.Kind == lexer.T_STR {
+		typ = "1"
+		prop_val.Val = fmt.Sprint([]byte(prop_val.Val))
+		prop_val.Val = prop_val.Val[1 : len(prop_val.Val)-1]
+	}
+	stmt := "struct_prop_info %s %s %s"
+	stmt = fmt.Sprintf(stmt, prop_name.Val, typ, prop_val.Val)
 	parser.stmts = append(parser.stmts, stmt)
 }
 
