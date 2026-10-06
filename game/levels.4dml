@@ -1,0 +1,5 @@
+// Comentário
+@[some]
+config = {
+    first_level = `wellcome`
+}

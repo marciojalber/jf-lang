@@ -5,107 +5,228 @@ import "fmt"
 type TokenKind uint8
 
 const (
-	T_Unkwon TokenKind = iota
-	T_Ident
-	T_String
-	T_Comment
+	T_UNKNOWN TokenKind = iota
+	T_INVALID
+	T_IDENT
+	T_STR
+	T_CMT_LINE
+
+	// Signs
+	T_SIGN_CMT_LINE
+	T_SIGN_LABEL
+	T_SIGN_STR
 
 	// Scope
-	T_Ini
-	T_End
+	T_OPEN_CURLY
+	T_CLOSE_CURLY
+	T_OPEN_PAREN
+	T_CLOSE_PAREN
+	T_OPEN_ATTRIB
+	T_OPEN_BRACKET
+	T_CLOSE_BRACKET
 
 	// Value types
-	T_Dot
+	T_ASSIGN
+	T_DOT
 
 	// Value types
-	T_Bool
-	T_Nil
-	T_Config
+	T_BOOL
+	T_NIL
 )
 
-type ListTokenPatterns struct {
-	Length   int
-	Patterns []TokenPattern
-}
-
-type TokenPattern struct {
-	Val  string
-	Kind TokenKind
-}
-
-var (
-	symbols = []ListTokenPatterns{
-		// 3
-		// 2
-		{
-			Length: 1,
-			Patterns: []TokenPattern{
-				{
-					Val:  ":",
-					Kind: T_Ini,
-				},
-				{
-					Val:  ".",
-					Kind: T_Dot,
-				},
-			},
-		},
-	}
-)
-
-func (self TokenKind) String() string {
+func (self TokenKind) Name() string {
 	switch self {
 
-	case T_Unkwon:
-		return "T_Unkwon"
+	case T_UNKNOWN:
+		return "T_UNKNOWN"
 
-	case T_Ident:
-		return "T_Ident"
+	case T_INVALID:
+		return "T_INVALID"
 
-	case T_String:
-		return "T_String"
+	case T_IDENT:
+		return "T_IDENT"
 
-	case T_Comment:
-		return "T_Comment"
+	case T_STR:
+		return "T_STR"
 
-	case T_Ini:
-		return "T_Ini"
+	case T_CMT_LINE:
+		return "T_CMT_LINE"
 
-	case T_End:
-		return "T_End"
+	case T_SIGN_CMT_LINE:
+		return "T_SIGN_CMT_LINE"
 
-	case T_Bool:
-		return "T_Bool"
+	case T_SIGN_LABEL:
+		return "T_SIGN_LABEL"
 
-	case T_Dot:
-		return "T_Dot"
+	case T_SIGN_STR:
+		return "T_SIGN_STR"
 
-	case T_Nil:
-		return "T_Nil"
+	case T_OPEN_CURLY:
+		return "T_OPEN_CURLY"
 
-	case T_Config:
-		return "T_Config"
+	case T_CLOSE_CURLY:
+		return "T_CLOSE_CURLY"
+
+	case T_OPEN_PAREN:
+		return "T_OPEN_PAREN"
+
+	case T_CLOSE_PAREN:
+		return "T_CLOSE_PAREN"
+
+	case T_OPEN_ATTRIB:
+		return "T_OPEN_ATTRIB"
+
+	case T_OPEN_BRACKET:
+		return "T_OPEN_BRACKET"
+
+	case T_CLOSE_BRACKET:
+		return "T_CLOSE_BRACKET"
+
+	case T_ASSIGN:
+		return "T_ASSIGN"
+
+	case T_DOT:
+		return "T_DOT"
+
+	case T_BOOL:
+		return "T_BOOL"
+
+	case T_NIL:
+		return "T_NIL"
 
 	default:
 		return fmt.Sprintf("[%d: UNDEFINED]", self)
 	}
 }
 
+type TokenKindBySize struct {
+	Length   int
+	Patterns []TokenPattern
+}
+
+type TokenPattern struct {
+	Pattern string
+	Kind    TokenKind
+}
+
+var (
+	symbols = []TokenKindBySize{
+		{
+			Length: 2,
+			Patterns: []TokenPattern{
+				{
+					Pattern: T_SIGN_CMT_LINE.Pattern(),
+					Kind:    T_SIGN_CMT_LINE,
+				},
+				{
+					Pattern: T_OPEN_ATTRIB.Pattern(),
+					Kind:    T_OPEN_ATTRIB,
+				},
+			},
+		},
+		{
+			Length: 1,
+			Patterns: []TokenPattern{
+				{
+					Pattern: T_ASSIGN.Pattern(),
+					Kind:    T_ASSIGN,
+				},
+				{
+					Pattern: T_DOT.Pattern(),
+					Kind:    T_DOT,
+				},
+				{
+					Pattern: T_SIGN_LABEL.Pattern(),
+					Kind:    T_SIGN_LABEL,
+				},
+				{
+					Pattern: T_SIGN_STR.Pattern(),
+					Kind:    T_SIGN_STR,
+				},
+				{
+					Pattern: T_OPEN_CURLY.Pattern(),
+					Kind:    T_OPEN_CURLY,
+				},
+				{
+					Pattern: T_CLOSE_CURLY.Pattern(),
+					Kind:    T_CLOSE_CURLY,
+				},
+				{
+					Pattern: T_OPEN_PAREN.Pattern(),
+					Kind:    T_OPEN_PAREN,
+				},
+				{
+					Pattern: T_CLOSE_PAREN.Pattern(),
+					Kind:    T_CLOSE_PAREN,
+				},
+				{
+					Pattern: T_OPEN_BRACKET.Pattern(),
+					Kind:    T_OPEN_BRACKET,
+				},
+				{
+					Pattern: T_CLOSE_BRACKET.Pattern(),
+					Kind:    T_CLOSE_BRACKET,
+				},
+			},
+		},
+	}
+)
+
+func (self TokenKind) Pattern() string {
+	switch self {
+
+	case T_SIGN_CMT_LINE:
+		return "//"
+
+	case T_SIGN_STR:
+		return "`"
+
+	case T_ASSIGN:
+		return "="
+
+	case T_DOT:
+		return "."
+
+	case T_SIGN_LABEL:
+		return ":"
+
+	case T_OPEN_CURLY:
+		return "{"
+
+	case T_CLOSE_CURLY:
+		return "}"
+
+	case T_OPEN_PAREN:
+		return "("
+
+	case T_CLOSE_PAREN:
+		return ")"
+
+	case T_OPEN_ATTRIB:
+		return "@["
+
+	case T_OPEN_BRACKET:
+		return "["
+
+	case T_CLOSE_BRACKET:
+		return "]"
+
+	default:
+		return ""
+	}
+}
+
 func GetKeywordKind(token Token) TokenKind {
-	if token.Kind != T_Unkwon {
+	if token.Kind != T_UNKNOWN {
 		return token.Kind
 	}
 
 	switch string(token.Val) {
-	case "config":
-		return T_Config
-	case "end":
-		return T_End
 	case "true", "false":
-		return T_Bool
+		return T_BOOL
 	case "nil":
-		return T_Nil
+		return T_NIL
 	default:
-		return T_Ident
+		return T_IDENT
 	}
 }

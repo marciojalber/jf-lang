@@ -2,7 +2,11 @@ package lexer
 
 func (self *TokenHandler) CaptureString() {
 	self.col++
-	self.token = NewToken(self.lin, self.col, T_String)
+	self.token = Token{
+		Lin:  self.lin,
+		Col:  self.col,
+		Kind: T_STR,
+	}
 
 	self.cursor++
 
@@ -16,13 +20,13 @@ func (self *TokenHandler) CaptureString() {
 			self.lin++
 			self.col = 0
 
-		case '"':
+		case []rune(T_SIGN_STR.Pattern())[0]:
 			if self.token.Val != "" {
 				self.tokens = append(self.tokens, self.token)
 			}
 
 			self.col++
-			self.token = NewToken(self.lin, self.col, 0)
+			self.token = Token{}
 
 			self.cursor++
 			return
