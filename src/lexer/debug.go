@@ -20,8 +20,8 @@ const (
 )
 
 func (self *TokenHandler) DebugTokens() {
-	fmt.Println("  LIN:COL   IGN TOKEN           SCOPE LENGTH CONTENT")
-	fmt.Println("----------- --- --------------- ----- ------ ------------------------------")
+	fmt.Println("  LIN:COL   TOKEN           SCOPE LENGTH CONTENT")
+	fmt.Println("----------- --------------- ----- ------ ------------------------------")
 	for i, t := range self.tokens {
 		clr1 := ""
 		clr2 := ""
@@ -30,10 +30,8 @@ func (self *TokenHandler) DebugTokens() {
 		lin = ("     " + lin)[len(lin):]
 		col := strconv.Itoa(t.Col)
 		col = (col + "     ")[:5]
-		ign := "   "
 
 		if t.Ignore {
-			ign = "Yes"
 			clr1 = CGrey
 			clr3 = CNormal
 		}
@@ -64,14 +62,16 @@ func (self *TokenHandler) DebugTokens() {
 			val = val[:28] + "..."
 		}
 		val = strings.ReplaceAll(val, "\n", "↵")
-		msg := clr1 + "%s:%s %s %s %s %s %s%s\n" + clr3
+		msg := clr1 + "%s:%s %s %s %s %s%s\n" + clr3
 		length := (strconv.Itoa(t.Len) + "     ")[:6]
-		fmt.Printf(msg, lin, col, ign, tname, scope, length, clr2, val)
+		fmt.Printf(msg, lin, col, tname, scope, length, clr2, val)
 		if t.Kind == T_EOL {
 			fmt.Println()
 			continue
 		}
 	}
+
+	fmt.Println()
 }
 
 func (self *TokenHandler) DebugErrors() {

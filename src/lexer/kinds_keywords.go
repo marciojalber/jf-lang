@@ -5,7 +5,7 @@ import "fmt"
 type TokenKind uint8
 
 const (
-	T_UNKNOWN TokenKind = iota
+	T_NONE TokenKind = iota
 	T_INVALID
 	T_IDENT
 	T_STR
@@ -49,8 +49,8 @@ const (
 func (self TokenKind) Name() string {
 	switch self {
 
-	case T_UNKNOWN:
-		return "T_UNKNOWN"
+	case T_NONE:
+		return "T_NONE"
 
 	case T_INVALID:
 		return "T_INVALID"

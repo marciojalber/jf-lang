@@ -131,7 +131,7 @@ func (self *TokenHandler) GetKindFromFirstChar() bool {
 		self.token.Kind = T_INT
 	}
 
-	if self.token.Kind != T_UNKNOWN {
+	if self.token.Kind != T_NONE {
 		self.token.Val += string(char)
 		self.tick(1)
 		return true

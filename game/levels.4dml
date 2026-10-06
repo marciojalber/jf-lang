@@ -1,10 +1,9 @@
 mod game
 
 // Comentário
-@[some]
+// @[some]
+// #LINE + ":" + #FILE
 def Hero {
-    name    #LINE + ":" + #FILE
-    name    "Salsicha Magrinha"
     name    str
     sprite  str
     speed   decimal
