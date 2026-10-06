@@ -201,6 +201,11 @@ func (self *TokenHandler) CaptureSymbol() bool {
 					}
 				}
 
+			case T_SIGN_COMP_CONST:
+				self.token.Kind = T_COMP_CONST
+				self.tick(symbols[i].Length)
+				return true
+
 			case T_SIGN_CMT_LINE:
 				self.CaptureComment()
 				return true
@@ -231,7 +236,7 @@ func (self *TokenHandler) GetKindFromSequentialChar() bool {
 
 	switch self.token.Kind {
 
-	case T_IDENT:
+	case T_IDENT, T_COMP_CONST:
 		if char == '_' || (char|32) >= 'a' && (char|32) <= 'z' {
 			self.token.Val += string(char)
 			return true
@@ -287,7 +292,12 @@ func (self *TokenHandler) addToken() {
 			Msg: "Token invalid.",
 		})
 	}
-	self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
+
+	if self.token.Kind == T_IDENT {
+		self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
+	}
+
+	self.token.Len = len(self.token.Val)
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
 	self.eol = false

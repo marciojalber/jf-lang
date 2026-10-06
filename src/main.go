@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/marciojalber/dml4/src/lexer"
+	"github.com/marciojalber/dml4/src/parsing"
 )
 
 var (
@@ -18,6 +19,7 @@ func main() {
 		scanner.DebugErrors()
 	}
 
-	// parser := parsing.NewParser()
-	//fmt.Println(parser)
+	parser := parsing.NewParser(scanner.Tokens())
+	parser.Parse()
+	parser.DebugAST()
 }

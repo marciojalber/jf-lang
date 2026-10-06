@@ -10,10 +10,12 @@ const (
 	T_IDENT
 	T_STR
 	T_CMT_LINE
+	T_COMP_CONST
 	T_EOL
 
 	// Signs
 	T_SIGN_CMT_LINE
+	T_SIGN_COMP_CONST
 	T_SIGN_LABEL
 	T_SIGN_STR
 
@@ -29,6 +31,9 @@ const (
 	// Value types
 	T_ASSIGN
 	T_DOT
+
+	// Operators
+	T_PLUS
 
 	// Value types
 	T_BOOL
@@ -59,11 +64,17 @@ func (self TokenKind) Name() string {
 	case T_CMT_LINE:
 		return "T_CMT_LINE"
 
+	case T_COMP_CONST:
+		return "T_COMP_CONST"
+
 	case T_EOL:
 		return "T_EOL"
 
 	case T_SIGN_CMT_LINE:
 		return "T_SIGN_CMT_LINE"
+
+	case T_SIGN_COMP_CONST:
+		return "T_SIGN_COMP_CONST"
 
 	case T_SIGN_LABEL:
 		return "T_SIGN_LABEL"
@@ -97,6 +108,9 @@ func (self TokenKind) Name() string {
 
 	case T_DOT:
 		return "T_DOT"
+
+	case T_PLUS:
+		return "T_PLUS"
 
 	case T_BOOL:
 		return "T_BOOL"
@@ -157,6 +171,18 @@ var (
 					Pattern: T_DOT.Pattern(),
 					Kind:    T_DOT,
 				},
+
+				// Operators
+				{
+					Pattern: T_PLUS.Pattern(),
+					Kind:    T_PLUS,
+				},
+
+				// Signs
+				{
+					Pattern: T_SIGN_COMP_CONST.Pattern(),
+					Kind:    T_SIGN_COMP_CONST,
+				},
 				{
 					Pattern: T_SIGN_LABEL.Pattern(),
 					Kind:    T_SIGN_LABEL,
@@ -165,6 +191,8 @@ var (
 					Pattern: T_SIGN_STR.Pattern(),
 					Kind:    T_SIGN_STR,
 				},
+
+				// Scopes
 				{
 					Pattern: T_OPEN_CURLY.Pattern(),
 					Kind:    T_OPEN_CURLY,
@@ -203,11 +231,17 @@ func (self TokenKind) Pattern() string {
 	case T_SIGN_STR:
 		return "\""
 
+	case T_SIGN_COMP_CONST:
+		return "#"
+
 	case T_ASSIGN:
 		return "="
 
 	case T_DOT:
 		return "."
+
+	case T_PLUS:
+		return "+"
 
 	case T_SIGN_LABEL:
 		return ":"
@@ -239,10 +273,6 @@ func (self TokenKind) Pattern() string {
 }
 
 func (self TokenKind) GetKeywordKind(val string) TokenKind {
-	if self != T_IDENT {
-		return self
-	}
-
 	switch val {
 
 	case "true", "false":

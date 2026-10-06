@@ -5,6 +5,7 @@ type Token struct {
 	Col    int
 	Kind   TokenKind
 	Ignore bool
+	Len    int
 	Val    string
 }
 
