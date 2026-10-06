@@ -1,5 +1,5 @@
 // Comentário
-@[some] á aá
+// @[some]
 def Hero {
     name    str
     sprite  str
@@ -11,4 +11,4 @@ Hero Salsicha {
     sprite  ""
     lifes   3
     speed   8.0
-}
+]}

@@ -234,12 +234,12 @@ func (self TokenKind) Pattern() string {
 	}
 }
 
-func GetKeywordKind(token Token) TokenKind {
-	if token.Kind != T_UNKNOWN {
-		return token.Kind
+func (self TokenKind) GetKeywordKind(val string) TokenKind {
+	if self != T_IDENT {
+		return self
 	}
 
-	switch string(token.Val) {
+	switch val {
 
 	case "true", "false":
 		return T_BOOL
@@ -252,5 +252,22 @@ func GetKeywordKind(token Token) TokenKind {
 
 	default:
 		return T_IDENT
+	}
+}
+
+func (self TokenKind) GetScopeCloser() TokenKind {
+	switch self {
+
+	case T_OPEN_PAREN:
+		return T_CLOSE_PAREN
+
+	case T_OPEN_CURLY:
+		return T_CLOSE_CURLY
+
+	case T_OPEN_ATTRIB, T_OPEN_BRACKET:
+		return T_CLOSE_BRACKET
+
+	default:
+		return 0
 	}
 }

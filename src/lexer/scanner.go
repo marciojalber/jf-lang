@@ -1,6 +1,7 @@
 package lexer
 
 import (
+	"fmt"
 	"log"
 	"os"
 )
@@ -21,6 +22,7 @@ type TokenHandler struct {
 	col   int
 	eol   bool
 
+	scopePending [][3]int
 	scopeIndexes map[int]rune
 
 	tokens []Token
@@ -49,6 +51,20 @@ func NewScanner(fname string) *TokenHandler {
 
 func (self *TokenHandler) Scan() {
 	self.captureTokens()
+	if len(self.scopePending) != 0 {
+		for _, val := range self.scopePending {
+			tk := self.tokens[val[0]]
+			msg := "Scope opened and not closed. To close `%s` use `%s`."
+			opener := TokenKind(val[1]).Pattern()
+			closer := TokenKind(val[2]).Pattern()
+			msg = fmt.Sprintf(msg, opener, closer)
+			self.errors = append(self.errors, TokenErr{
+				Lin: tk.Lin,
+				Col: tk.Col,
+				Msg: msg,
+			})
+		}
+	}
 	// self.parse()
 }
 
@@ -150,19 +166,44 @@ func (self *TokenHandler) CaptureSymbol() bool {
 			}
 
 			self.addToken()
+			kind := tptrn.Kind
 
-			switch tptrn.Kind {
+			switch kind {
 
 			case T_OPEN_ATTRIB,
 				T_OPEN_BRACKET,
 				T_OPEN_PAREN,
 				T_OPEN_CURLY:
+
+				self.scopePending = append(self.scopePending, [3]int{
+					len(self.tokens),
+					int(kind),
+					int(kind.GetScopeCloser()),
+				})
 				self.scopeIndexes[len(self.tokens)] = '+'
 
 			case T_CLOSE_BRACKET,
 				T_CLOSE_PAREN,
 				T_CLOSE_CURLY:
-				self.scopeIndexes[len(self.tokens)] = '-'
+
+				len_pending := len(self.scopePending) - 1
+				last_pending := self.scopePending[len_pending]
+				opener := TokenKind(last_pending[1]).Pattern()
+				closer := TokenKind(last_pending[2])
+
+				if closer == kind {
+					self.scopePending = self.scopePending[:len_pending]
+					self.scopeIndexes[len(self.tokens)] = '-'
+				} else {
+					msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
+					token := self.tokens[last_pending[0]]
+					self.errors = append(self.errors, TokenErr{
+						Lin: self.token.Lin,
+						Col: self.token.Col,
+						Msg: fmt.Sprintf(msg, chars, opener, token.Lin, token.Col, closer.Pattern()),
+					})
+					kind = T_INVALID
+				}
 
 			case T_SIGN_CMT_LINE:
 				self.CaptureComment()
@@ -176,7 +217,7 @@ func (self *TokenHandler) CaptureSymbol() bool {
 			self.token = Token{
 				Lin:  self.lin,
 				Col:  self.col,
-				Kind: tptrn.Kind,
+				Kind: kind,
 				Val:  tptrn.Pattern,
 			}
 
@@ -250,7 +291,7 @@ func (self *TokenHandler) addToken() {
 			Msg: "Token invalid.",
 		})
 	}
-	self.token.Kind = GetKeywordKind(self.token)
+	self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
 	self.eol = false
