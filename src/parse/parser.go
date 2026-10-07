@@ -3,6 +3,7 @@ package parse
 import (
 	"fmt"
 
+	"github.com/marciojalber/dml4/src/codegen/gogen"
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
@@ -13,6 +14,9 @@ type Parser struct {
 	stateQueue []ParserState
 	stateCur   ParserState
 	stmts      []string
+
+	code    []string
+	codeGen gogen.CodeGen
 }
 
 var (
@@ -106,15 +110,20 @@ func (self *Parser) consumeUtil(kinds ...lexer.TokenKind) lexer.Token {
 	return lexer.Token{}
 }
 
-func parseMod(parser *Parser) {
-	mod := parser.consume(false)
-	parser.stmts = append(parser.stmts, "mod "+mod.Val)
+func (self *Parser) addLine(line string) {
+	self.code = append(self.code, line)
 }
 
-func parseStructIni(parser *Parser) {
-	struct_name := parser.consume(false)
-	new_state := parser.consume(false)
-	parser.stmts = append(parser.stmts, "struct_def "+struct_name.Val)
+func parseMod(p *Parser) {
+	mod := p.consume(false)
+	p.addLine(p.codeGen.GenMod(mod.Val))
+}
+
+func parseStructIni(p *Parser) {
+	struct_name := p.consume(false)
+	new_state := p.consume(false)
+	line := p.codeGen.GenStructDef(struct_name.Val)
+	p.addLine(line)
 
 	if new_state.Kind != lexer.T_OPEN_CURLY {
 		msg := "Was expected `%s` here."
@@ -122,27 +131,26 @@ func parseStructIni(parser *Parser) {
 		fmt.Println(msg)
 	}
 
-	parser.addState(StateStructDef)
+	p.addState(StateStructDef)
 }
 
-func parseStructPropAdd(parser *Parser) {
-	prop_name := parser.Tokens[parser.cursor]
-	prop_type := parser.consume(false)
-	stmt := "struct_prop_add %s %s"
-	stmt = fmt.Sprintf(stmt, prop_name.Val, prop_type.Val)
-	parser.stmts = append(parser.stmts, stmt)
+func parseStructPropAdd(p *Parser) {
+	prop_name := p.Tokens[p.cursor]
+	prop_type := p.consume(false)
+	line := p.codeGen.GenStructPropAdd(prop_name.Val, prop_type.Val)
+	p.addLine(line)
 }
 
-func parseStructEnd(self *Parser) {
-	self.stmts = append(self.stmts, "struct_end")
-	self.retrieveState()
+func parseStructEnd(p *Parser) {
+	line := p.codeGen.GenStructEnd()
+	p.addLine(line)
+	p.retrieveState()
 }
 
-func parseStructUse(self *Parser) {
-	struct_name := self.Tokens[self.cursor]
-	instance_name := self.consume(false)
-	new_state := self.consume(false)
-	self.stmts = append(self.stmts, "struct_ini "+struct_name.Val+" "+instance_name.Val)
+func parseStructUse(p *Parser) {
+	struct_name := p.Tokens[p.cursor]
+	instance_name := p.consume(false)
+	new_state := p.consume(false)
 
 	if new_state.Kind != lexer.T_OPEN_CURLY {
 		msg := "Was expected `%s` here."
@@ -150,31 +158,23 @@ func parseStructUse(self *Parser) {
 		fmt.Println(msg)
 	}
 
-	self.addState(StateStructUse)
+	line := p.codeGen.GenStructIni(struct_name.Val, instance_name.Val)
+	p.addLine(line)
+	p.addState(StateStructUse)
 }
 
-func parseStructPropInfo(parser *Parser) {
-	prop_name := parser.Tokens[parser.cursor]
-	prop_val := parser.consume(false)
-	typ := "0"
-	if prop_val.Kind == lexer.T_STR {
-		typ = "1"
-		prop_val.Val = fmt.Sprint([]byte(prop_val.Val))
-		prop_val.Val = prop_val.Val[1 : len(prop_val.Val)-1]
-	}
-	stmt := "struct_prop_info %s %s %s"
-	stmt = fmt.Sprintf(stmt, prop_name.Val, typ, prop_val.Val)
-	parser.stmts = append(parser.stmts, stmt)
+func parseStructPropInfo(p *Parser) {
+	prop_name := p.Tokens[p.cursor]
+	prop_val := p.consume(false)
+	is_string := prop_val.Kind == lexer.T_STR
+	line := p.codeGen.GenStructPropInfo(prop_name.Val, prop_val.Val, is_string)
+	p.addLine(line)
 }
 
-func (self Parser) DebugSTMT() {
-	fmt.Println("\nSTATEMENTS:")
-	for _, stmt := range self.stmts {
-		fmt.Println(stmt)
+func (self Parser) DebugCode() {
+	fmt.Println("\nCODE:")
+	for _, line := range self.code {
+		fmt.Println(line)
 	}
 	fmt.Println()
-}
-
-func (self Parser) STMTs() []string {
-	return self.stmts
 }

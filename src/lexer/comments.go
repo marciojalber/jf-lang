@@ -23,10 +23,10 @@ func (self *TokenHandler) CaptureComment() {
 		case 10:
 			self.token.Val = strings.TrimSpace(self.token.Val)
 			self.addToken()
-			self.token = Token{}
 			self.lin++
 			self.col = 1
 			self.cursor++
+			self.token = Token{}
 			return
 
 		default:

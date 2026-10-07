@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/marciojalber/dml4/src/lexer"
 	"github.com/marciojalber/dml4/src/parse"
-	"github.com/marciojalber/dml4/src/transpile"
 )
 
 var (
@@ -12,7 +11,13 @@ var (
 
 func main() {
 	fname := "game/levels.4dml"
-	scanner = lexer.NewScanner(fname)
+	aliases := map[string]string{
+		"modulo":   "mod",
+		"definir":  "def",
+		"exportar": "export",
+	}
+
+	scanner = lexer.NewScanner(fname, aliases)
 	ok := scanner.Scan()
 	scanner.DebugTokens()
 
@@ -22,9 +27,5 @@ func main() {
 
 	parser := parse.NewParser(scanner.Tokens())
 	parser.Parse()
-	parser.DebugSTMT()
-
-	transpiler := transpile.NewTranspiler(parser.STMTs())
-	transpiler.Transpile()
-	transpiler.DebugCode()
+	parser.DebugCode()
 }

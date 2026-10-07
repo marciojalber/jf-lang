@@ -17,6 +17,7 @@ type TokenHandler struct {
 	data     []rune
 	length   int
 	cursor   int
+	aliases  map[string]string
 
 	token Token
 	lin   int
@@ -32,7 +33,7 @@ type TokenHandler struct {
 	errors []TokenErr
 }
 
-func NewScanner(fname string) *TokenHandler {
+func NewScanner(fname string, aliases map[string]string) *TokenHandler {
 	_data, err := os.ReadFile(fname)
 	if err != nil {
 		msg := "File [%s] not found."
@@ -47,6 +48,7 @@ func NewScanner(fname string) *TokenHandler {
 		filename: fname,
 		data:     data,
 		length:   len(data),
+		aliases:  aliases,
 
 		lin: lin,
 		col: col,
@@ -308,6 +310,9 @@ func (self *TokenHandler) addToken() {
 	}
 
 	if self.token.Kind == T_IDENT {
+		if newVal, ok := self.aliases[self.token.Val]; ok {
+			self.token.Val = newVal
+		}
 		self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
 	}
 
