@@ -1,6 +1,8 @@
 package lexer
 
-import "strings"
+import (
+	"strings"
+)
 
 func (self *TokenHandler) CaptureComment() {
 	self.tick(2)
@@ -19,7 +21,7 @@ func (self *TokenHandler) CaptureComment() {
 		case 13:
 		case 10:
 			self.token.Val = strings.TrimSpace(self.token.Val)
-			self.tokens = append(self.tokens, self.token)
+			self.addToken()
 			self.token = Token{}
 			self.lin++
 			self.col = 1

@@ -20,8 +20,8 @@ const (
 )
 
 func (self *TokenHandler) DebugTokens() {
-	fmt.Println("  LIN:COL   TOKEN           SCOPE LENGTH CONTENT")
-	fmt.Println("----------- --------------- ----- ------ ------------------------------")
+	fmt.Println("  LIN:COL   STMT  SCOPE TOKEN           LENGTH CONTENT")
+	fmt.Println("----------- ----- ----- --------------- ------ ------------------------------")
 	for i, t := range self.tokens {
 		clr1 := ""
 		clr2 := ""
@@ -31,6 +31,8 @@ func (self *TokenHandler) DebugTokens() {
 		col := strconv.Itoa(t.Col)
 		col = (col + "     ")[:5]
 
+		stmt := strconv.Itoa(int(t.StmtOrder) + 1)
+		stmt = ("    " + stmt)[len(stmt)-1:]
 		if t.Ignore {
 			clr1 = CGrey
 			clr3 = CNormal
@@ -46,9 +48,9 @@ func (self *TokenHandler) DebugTokens() {
 		}
 
 		tname := (t.Kind.Name() + "               ")[:15]
-		scope := "     "
+		scope := "  "
 		if val, ok := self.scopeIndexes[i]; ok {
-			scope = "  " + string(val) + "  "
+			scope = string(val) + " "
 
 			if val == '+' {
 				clr1 = CGreen
@@ -57,14 +59,22 @@ func (self *TokenHandler) DebugTokens() {
 			}
 			clr3 = CNormal
 		}
+
+		scope_level := "   "
+		if t.ScopeLevel != 0 {
+			scope_level = strconv.Itoa(int(t.ScopeLevel))
+			scope_level = ("  " + scope_level)[len(scope_level)-1:]
+		}
+		scope += scope_level
 		val := strings.ReplaceAll(string(t.Val), "\r", "")
 		if len(val) > 30 {
 			val = val[:28] + "..."
 		}
 		val = strings.ReplaceAll(val, "\n", "↵")
-		msg := clr1 + "%s:%s %s %s %s %s%s\n" + clr3
-		length := (strconv.Itoa(t.Len) + "     ")[:6]
-		fmt.Printf(msg, lin, col, tname, scope, length, clr2, val)
+		msg := clr1 + "%s:%s %s %s %s %s %s%s\n" + clr3
+		length := strconv.Itoa(t.Len)
+		length = ("     " + length)[len(length)-1:]
+		fmt.Printf(msg, lin, col, stmt, scope, tname, length, clr2, val)
 		if t.Kind == T_EOL {
 			fmt.Println()
 			continue

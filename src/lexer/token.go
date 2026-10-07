@@ -1,12 +1,14 @@
 package lexer
 
 type Token struct {
-	Lin    int
-	Col    int
-	Kind   TokenKind
-	Ignore bool
-	Len    int
-	Val    string
+	Lin        int
+	Col        int
+	Kind       TokenKind
+	Len        int
+	Ignore     bool
+	ScopeLevel uint8
+	StmtOrder  uint16
+	Val        string
 }
 
 func (self Token) IsOneOf(tokens ...TokenKind) bool {

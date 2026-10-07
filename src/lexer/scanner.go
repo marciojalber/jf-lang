@@ -24,6 +24,7 @@ type TokenHandler struct {
 
 	scopePending [][3]int
 	scopeIndexes map[int]rune
+	StmtOrder    uint16
 
 	tokens []Token
 	errors []TokenErr
@@ -76,6 +77,7 @@ func (self *TokenHandler) captureTokens() {
 				}
 				self.addToken()
 				self.eol = true
+				self.StmtOrder++
 			}
 
 			self.lin++
@@ -298,6 +300,8 @@ func (self *TokenHandler) addToken() {
 	}
 
 	self.token.Len = len(self.token.Val)
+	self.token.ScopeLevel = uint8(len(self.scopePending))
+	self.token.StmtOrder = self.StmtOrder
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
 	self.eol = false
