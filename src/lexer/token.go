@@ -3,6 +3,8 @@ package lexer
 type Token struct {
 	Lin        int
 	Col        int
+	Ini        int
+	End        int
 	Kind       TokenKind
 	Len        int
 	Ignore     bool

@@ -20,19 +20,31 @@ const (
 )
 
 func (self *TokenHandler) DebugTokens() {
-	fmt.Println("  LIN:COL   STMT  SCOPE TOKEN           LENGTH CONTENT")
-	fmt.Println("----------- ----- ----- --------------- ------ ------------------------------")
+	headers := []string{
+		"  INI-FIM  ",
+		"  LIN:COL  ",
+		"STMT ",
+		"SCOPE",
+		"TOKEN          ",
+		"LENGTH",
+		"CONTENT",
+	}
+	seps := []string{
+		"-----------",
+		"-----------",
+		"-----",
+		"-----",
+		"---------------",
+		"------",
+		"-------",
+	}
+	fmt.Println(strings.Join(headers, " "))
+	fmt.Println(strings.Join(seps, " "))
 	for i, t := range self.tokens {
 		clr1 := ""
 		clr2 := ""
-		clr3 := ""
-		lin := strconv.Itoa(t.Lin)
-		lin = ("     " + lin)[len(lin):]
-		col := strconv.Itoa(t.Col)
-		col = (col + "     ")[:5]
+		clr3 := CNormal
 
-		stmt := strconv.Itoa(int(t.StmtOrder) + 1)
-		stmt = ("    " + stmt)[len(stmt)-1:]
 		if t.Ignore {
 			clr1 = CGrey
 			clr3 = CNormal
@@ -41,16 +53,44 @@ func (self *TokenHandler) DebugTokens() {
 		switch t.Kind {
 		case T_EOL:
 			clr1 = CBlue
-			clr3 = CNormal
+		case T_STR, T_INT, T_FLOAT:
+			clr1 = CBlue
+			clr2 = CPink
 		case T_INVALID:
 			clr1 = CRed
+		default:
 			clr3 = CNormal
 		}
 
-		tname := (t.Kind.Name() + "               ")[:15]
-		scope := "  "
-		if val, ok := self.scopeIndexes[i]; ok {
-			scope = string(val) + " "
+		row := []string{}
+
+		// INI-FIM
+		ini := strconv.Itoa(t.Ini)
+		ini = ("    " + ini)[len(ini)-1:]
+		end := strconv.Itoa(t.End)
+		end = (end + "    ")[:5]
+		ini_fim := ini + "-" + end
+		row = append(row, ini_fim)
+
+		// LIN:COL
+		lin := strconv.Itoa(t.Lin)
+		lin = ("     " + lin)[len(lin):]
+		col := strconv.Itoa(t.Col)
+		col = (col + "     ")[:5]
+		lin_col := lin + ":" + col
+		row = append(row, lin_col)
+
+		// STMT
+		stmt := strconv.Itoa(int(t.StmtOrder) + 1)
+		stmt = (stmt + "    ")[len(stmt)-1:]
+		row = append(row, stmt)
+
+		// SCOPE
+		var scope string
+		if val, ok := self.scopeIndexes[i]; !ok {
+			scope = " "
+		} else {
+			scope = string(val)
 
 			if val == '+' {
 				clr1 = CGreen
@@ -59,22 +99,33 @@ func (self *TokenHandler) DebugTokens() {
 			}
 			clr3 = CNormal
 		}
-
-		scope_level := "   "
-		if t.ScopeLevel != 0 {
-			scope_level = strconv.Itoa(int(t.ScopeLevel))
-			scope_level = ("  " + scope_level)[len(scope_level)-1:]
+		if t.ScopeLevel == 0 {
+			scope += "    "
+		} else {
+			scope_level := strconv.Itoa(int(t.ScopeLevel))
+			scope += (scope_level + "   ")[len(scope_level)-1:]
 		}
-		scope += scope_level
+		row = append(row, scope)
+
+		// TOKEN
+		tname := (t.Kind.Name() + "               ")[:15]
+		row = append(row, tname)
+
+		// LENGTH
+		length := strconv.Itoa(t.Len)
+		length = (length + "     ")[len(length)-1:]
+		row = append(row, length)
+
+		// VAL
 		val := strings.ReplaceAll(string(t.Val), "\r", "")
 		if len(val) > 30 {
 			val = val[:28] + "..."
 		}
-		val = strings.ReplaceAll(val, "\n", "↵")
-		msg := clr1 + "%s:%s %s %s %s %s %s%s\n" + clr3
-		length := strconv.Itoa(t.Len)
-		length = ("     " + length)[len(length)-1:]
-		fmt.Printf(msg, lin, col, stmt, scope, tname, length, clr2, val)
+		val = clr2 + strings.ReplaceAll(val, "\n", "↵")
+		row = append(row, val)
+
+		// PRINT
+		fmt.Printf(clr1 + strings.Join(row, " ") + clr3 + "\n")
 		if t.Kind == T_EOL {
 			fmt.Println()
 			continue

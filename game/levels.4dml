@@ -1,20 +1,16 @@
-be {
-    definir def
-}
-
 mod game
 
 // Comentário
 // @[some]
 // #LINE + ":" + #FILE
-definir Hero {
+definir Hero{
     name    str
     sprite  str
     speed   decimal
 }
 
 Hero Salsicha {
-    sprite  ""
+    sprite  "Tes"
     lifes   3
     speed   8.0
 }

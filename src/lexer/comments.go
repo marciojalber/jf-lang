@@ -7,6 +7,7 @@ import (
 func (self *TokenHandler) CaptureComment() {
 	self.tick(2)
 	self.token = Token{
+		Ini:    self.token.Ini,
 		Lin:    self.lin,
 		Col:    self.col,
 		Kind:   T_CMT_LINE,

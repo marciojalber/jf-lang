@@ -42,6 +42,7 @@ const (
 	T_NIL
 
 	// Keywords
+	T_BE
 	T_DEF
 	T_MOD
 )
@@ -123,6 +124,9 @@ func (self TokenKind) Name() string {
 
 	case T_NIL:
 		return "T_NIL"
+
+	case T_BE:
+		return "T_BE"
 
 	case T_DEF:
 		return "T_DEF"
@@ -280,6 +284,9 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 
 	case "nil":
 		return T_NIL
+
+	case "be":
+		return T_BE
 
 	case "def":
 		return T_DEF

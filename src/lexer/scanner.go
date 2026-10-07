@@ -13,18 +13,20 @@ type TokenErr struct {
 }
 
 type TokenHandler struct {
-	cursor int
-	data   []rune
-	length int
+	filename string
+	data     []rune
+	length   int
+	cursor   int
 
 	token Token
 	lin   int
 	col   int
 	eol   bool
 
-	scopePending [][3]int
 	scopeIndexes map[int]rune
-	StmtOrder    uint16
+	scopePending [][3]int
+
+	StmtOrder uint16
 
 	tokens []Token
 	errors []TokenErr
@@ -40,12 +42,16 @@ func NewScanner(fname string) *TokenHandler {
 	data := []rune(string(_data))
 	lin := 1
 	col := 1
+
 	return &TokenHandler{
-		data:         data,
-		length:       len(data),
-		lin:          lin,
-		col:          col,
-		eol:          true,
+		filename: fname,
+		data:     data,
+		length:   len(data),
+
+		lin: lin,
+		col: col,
+		eol: true,
+
 		scopeIndexes: map[int]rune{},
 	}
 }
@@ -71,18 +77,21 @@ func (self *TokenHandler) captureTokens() {
 
 			if !self.eol {
 				self.token = Token{
+					Ini:  self.cursor,
 					Lin:  self.lin,
 					Col:  self.col,
 					Kind: T_EOL,
 				}
+				self.cursor++
 				self.addToken()
 				self.eol = true
 				self.StmtOrder++
+			} else {
+				self.cursor++
 			}
 
 			self.lin++
 			self.col = 1
-			self.cursor++
 			continue
 
 		default:
@@ -90,6 +99,7 @@ func (self *TokenHandler) captureTokens() {
 				self.token = Token{
 					Lin: self.lin,
 					Col: self.col,
+					Ini: self.cursor,
 				}
 
 				if self.GetKindFromFirstChar() {
@@ -155,6 +165,7 @@ func (self *TokenHandler) CaptureSymbol() bool {
 			}
 
 			self.addToken()
+			self.token.Ini = self.cursor
 			kind := tptrn.Kind
 
 			switch kind {
@@ -218,14 +229,15 @@ func (self *TokenHandler) CaptureSymbol() bool {
 			}
 
 			self.token = Token{
+				Ini:  self.cursor,
 				Lin:  self.lin,
 				Col:  self.col,
 				Kind: kind,
 				Val:  tptrn.Pattern,
 			}
 
-			self.addToken()
 			self.tick(symbols[i].Length)
+			self.addToken()
 			return true
 		}
 	}
@@ -299,6 +311,7 @@ func (self *TokenHandler) addToken() {
 		self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
 	}
 
+	self.token.End = self.cursor
 	self.token.Len = len(self.token.Val)
 	self.token.ScopeLevel = uint8(len(self.scopePending))
 	self.token.StmtOrder = self.StmtOrder

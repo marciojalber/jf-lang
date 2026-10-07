@@ -3,6 +3,7 @@ package lexer
 func (self *TokenHandler) CaptureString() {
 	self.col++
 	self.token = Token{
+		Ini:  self.cursor,
 		Lin:  self.lin,
 		Col:  self.col,
 		Kind: T_STR,
@@ -21,9 +22,9 @@ func (self *TokenHandler) CaptureString() {
 			self.col = 0
 
 		case []rune(T_SIGN_STR.Pattern())[0]:
+			self.tick(1)
 			self.addToken()
 			self.token = Token{}
-			self.tick(1)
 			return
 
 		default:
