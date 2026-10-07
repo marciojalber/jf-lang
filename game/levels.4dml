@@ -1,9 +1,13 @@
+be {
+    definir def
+}
+
 mod game
 
 // Comentário
 // @[some]
 // #LINE + ":" + #FILE
-def Hero {
+definir Hero {
     name    str
     sprite  str
     speed   decimal
