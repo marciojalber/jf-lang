@@ -2,7 +2,7 @@ modulo game
 
 // Comentário
 // @[some]
-// #LINE + ":" + #FILE
+// #LINE + ":" + #FILE + " em " + #DATE + " às " + #TIME
 definir Hero{
     name    str
     sprite  str

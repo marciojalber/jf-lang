@@ -309,11 +309,15 @@ func (self *TokenHandler) addToken() {
 		})
 	}
 
-	if self.token.Kind == T_IDENT {
+	switch self.token.Kind {
+
+	case T_IDENT:
 		if newVal, ok := self.aliases[self.token.Val]; ok {
 			self.token.Val = newVal
 		}
 		self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
+	case T_COMP_CONST:
+		self.token.Val = self.GetConstVal(self.token)
 	}
 
 	self.token.End = self.cursor
