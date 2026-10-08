@@ -6,7 +6,7 @@ func (self *TokenHandler) CaptureString() {
 		Ini:  self.cursor,
 		Lin:  self.lin,
 		Col:  self.col,
-		Kind: T_STR,
+		Kind: T_VAL_STR,
 	}
 
 	self.cursor++

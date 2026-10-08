@@ -5,11 +5,13 @@ type CodeGen struct {
 	codeLines []string
 }
 
-func (self *CodeGen) realType(typ string) string {
+func (self *CodeGen) goType(typ string) string {
 	switch typ {
 	case "str":
 		return "string"
-	case "decimal":
+	case "int":
+		return "int"
+	case "float":
 		return "float64"
 	}
 
@@ -20,12 +22,16 @@ func (self *CodeGen) GenMod(mod_nm string) string {
 	return "package " + mod_nm + "\n"
 }
 
+func (self *CodeGen) GenConstDeclaration(symbol_nm, kind, val string) string {
+	return "const " + symbol_nm + " " + kind + " = " + val
+}
+
 func (self *CodeGen) GenStructDef(struct_nm string) string {
 	return "type " + struct_nm + " struct {"
 }
 
 func (self *CodeGen) GenStructPropAdd(field_nm, type_nm string) string {
-	return "    " + field_nm + " " + self.realType(type_nm)
+	return "    " + field_nm + " " + self.goType(type_nm)
 }
 
 func (self *CodeGen) GenStructEnd() string {

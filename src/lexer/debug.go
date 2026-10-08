@@ -53,7 +53,7 @@ func (self *TokenHandler) DebugTokens() {
 		switch t.Kind {
 		case T_EOL:
 			clr1 = CBlue
-		case T_STR, T_INT, T_FLOAT:
+		case T_VAL_STR, T_VAL_INT, T_VAL_FLOAT:
 			clr1 = CBlue
 			clr2 = CPink
 		case T_INVALID:

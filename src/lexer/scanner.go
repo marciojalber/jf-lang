@@ -142,7 +142,7 @@ func (self *TokenHandler) GetKindFromFirstChar() bool {
 	if (char|32) >= 'a' && (char|32) <= 'z' || char == '_' {
 		self.token.Kind = T_IDENT
 	} else if char >= '0' && char <= '9' {
-		self.token.Kind = T_INT
+		self.token.Kind = T_VAL_INT
 	}
 
 	if self.token.Kind != T_NONE {
@@ -263,11 +263,11 @@ func (self *TokenHandler) GetKindFromSequentialChar() bool {
 			return true
 		}
 
-	case T_INT:
+	case T_VAL_INT:
 		if char == '.' {
 			next_char := self.data[self.cursor+1]
 			if self.cursor+1 < self.length && next_char >= '0' && next_char <= '9' {
-				self.token.Kind = T_FLOAT
+				self.token.Kind = T_VAL_FLOAT
 				self.token.Val += string(char)
 				return true
 			}
@@ -282,7 +282,7 @@ func (self *TokenHandler) GetKindFromSequentialChar() bool {
 			return true
 		}
 
-	case T_FLOAT:
+	case T_VAL_FLOAT:
 		if char == '_' {
 			return true
 		}

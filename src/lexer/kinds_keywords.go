@@ -6,12 +6,18 @@ type TokenKind uint8
 
 const (
 	T_NONE TokenKind = iota
-	T_INVALID
+
+	// Basic
 	T_IDENT
-	T_STR
 	T_CMT_LINE
 	T_COMP_CONST
-	T_EOL
+
+	// Value types
+	T_VAL_STR
+	T_VAL_BOOL
+	T_VAL_INT
+	T_VAL_FLOAT
+	T_VAL_NIL
 
 	// Signs
 	T_SIGN_CMT_LINE
@@ -35,16 +41,14 @@ const (
 	// Operators
 	T_PLUS
 
-	// Value types
-	T_BOOL
-	T_INT
-	T_FLOAT
-	T_NIL
-
 	// Keywords
-	T_BE
+	T_CONST
 	T_DEF
 	T_MOD
+
+	// Exception
+	T_EOL
+	T_INVALID = 99
 )
 
 func (self TokenKind) Name() string {
@@ -59,7 +63,7 @@ func (self TokenKind) Name() string {
 	case T_IDENT:
 		return "T_IDENT"
 
-	case T_STR:
+	case T_VAL_STR:
 		return "T_STR"
 
 	case T_CMT_LINE:
@@ -113,20 +117,20 @@ func (self TokenKind) Name() string {
 	case T_PLUS:
 		return "T_PLUS"
 
-	case T_BOOL:
-		return "T_BOOL"
+	case T_VAL_BOOL:
+		return "T_VAL_BOOL"
 
-	case T_INT:
-		return "T_INT"
+	case T_VAL_INT:
+		return "T_VAL_INT"
 
-	case T_FLOAT:
-		return "T_FLOAT"
+	case T_VAL_FLOAT:
+		return "T_VAL_FLOAT"
 
-	case T_NIL:
-		return "T_NIL"
+	case T_VAL_NIL:
+		return "T_VAL_NIL"
 
-	case T_BE:
-		return "T_BE"
+	case T_CONST:
+		return "T_CONST"
 
 	case T_DEF:
 		return "T_DEF"
@@ -276,17 +280,32 @@ func (self TokenKind) Pattern() string {
 	}
 }
 
+func (self TokenKind) GetStrTypeByValKind() string {
+	switch self {
+	case T_VAL_BOOL:
+		return "bool"
+	case T_VAL_STR:
+		return "str"
+	case T_VAL_INT:
+		return "int"
+	case T_VAL_FLOAT:
+		return "float"
+	}
+
+	return ""
+}
+
 func (self TokenKind) GetKeywordKind(val string) TokenKind {
 	switch val {
 
 	case "true", "false":
-		return T_BOOL
+		return T_VAL_BOOL
 
 	case "nil":
-		return T_NIL
+		return T_VAL_NIL
 
-	case "be":
-		return T_BE
+	case "const":
+		return T_CONST
 
 	case "def":
 		return T_DEF
