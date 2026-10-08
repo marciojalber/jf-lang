@@ -1,6 +1,8 @@
 // Definir modelos
+*/
+/*
 definir QUESITO_OBJETIVO {
-    opcoes          [`Ruim`, `Regular`, `Bom`, `Ótimo`, `Excelente`]
+    opcoes          [`Ruim`,, `Regular`, `Bom`, `Ótimo`, `Excelente`]
 }
 
 definir QUESITO_SUBJETIVO {
@@ -9,9 +11,8 @@ definir QUESITO_SUBJETIVO {
 }
 
 
-
 // Exportar dados
-exporter CURSO {
+exportar CURSO {
     Titulo          ``
     TotVagas        2000
 }
@@ -19,6 +20,7 @@ exporter CURSO {
 exportar REACAO {
     textoAbertura   ``
 }
+*/
 
 exportar QUESITOS [
     QUESITO_OBJETIVO {

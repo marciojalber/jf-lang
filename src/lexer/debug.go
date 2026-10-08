@@ -25,7 +25,7 @@ func (self *TokenHandler) DebugTokens() {
 		"  LIN:COL  ",
 		"STMT ",
 		"SCOPE",
-		"TOKEN          ",
+		"TOKEN               ",
 		"LENGTH",
 		"CONTENT",
 	}
@@ -34,7 +34,7 @@ func (self *TokenHandler) DebugTokens() {
 		"-----------",
 		"-----",
 		"-----",
-		"---------------",
+		"--------------------",
 		"------",
 		"-------",
 	}
@@ -108,7 +108,7 @@ func (self *TokenHandler) DebugTokens() {
 		row = append(row, scope)
 
 		// TOKEN
-		tname := (t.Kind.Name() + "               ")[:15]
+		tname := (t.Kind.Name() + "                    ")[:20]
 		row = append(row, tname)
 
 		// LENGTH
@@ -149,4 +149,6 @@ func (self *TokenHandler) DebugErrors() {
 		msg = fmt.Sprintf(msg, err.Lin, err.Col, err.Msg)
 		fmt.Println(msg)
 	}
+
+	fmt.Println()
 }

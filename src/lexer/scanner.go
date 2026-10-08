@@ -24,6 +24,9 @@ type TokenHandler struct {
 	col   int
 	eol   bool
 
+	sep      [2]int
+	multiCmt [][2]int
+
 	scopeIndexes map[int]rune
 	scopePending [][3]int
 
@@ -61,6 +64,7 @@ func NewScanner(fname string, aliases map[string]string) *TokenHandler {
 func (self *TokenHandler) Scan() bool {
 	self.captureTokens()
 	self.captureScopeErrors()
+	self.captureCommentErrors()
 	return len(self.errors) == 0
 }
 
@@ -73,6 +77,35 @@ func (self *TokenHandler) captureTokens() {
 		case '\r', ' ':
 			self.addToken()
 			self.tick(1)
+
+		case ',':
+			if self.sep[0] != 0 {
+				msg := "Separator already used at [%d:%d]"
+				self.errors = append(self.errors, TokenErr{
+					Lin: self.lin,
+					Col: self.col,
+					Msg: fmt.Sprintf(msg, self.sep[0], self.sep[1]),
+				})
+				self.addToken()
+				self.tick(1)
+				continue
+			}
+
+			self.addToken()
+			self.token = Token{
+				Ini:  self.cursor,
+				Lin:  self.lin,
+				Col:  self.col,
+				Kind: T_EOL,
+			}
+			self.addToken()
+			self.eol = true
+			self.StmtOrder++
+
+			self.sep[0] = self.lin
+			self.sep[1] = self.col
+			self.tick(1)
+			continue
 
 		case '\n':
 			self.addToken()
@@ -222,7 +255,12 @@ func (self *TokenHandler) CaptureSymbol() bool {
 				return true
 
 			case T_SIGN_CMT_LINE:
-				self.CaptureComment()
+				self.CaptureLineComment()
+				return true
+
+			case T_SIGN_CMT_MULTILINE:
+				fmt.Println("HERE")
+				self.CaptureMultilineComment()
 				return true
 
 			case T_SIGN_STR:
@@ -316,6 +354,14 @@ func (self *TokenHandler) addToken() {
 			self.token.Val = newVal
 		}
 		self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
+
+	case T_SIGN_CMTMULT_CLOSE:
+		self.errors = append(self.errors, TokenErr{
+			Lin: self.token.Lin,
+			Col: self.token.Col,
+			Msg: "Closing multiline without previous opening.",
+		})
+
 	case T_COMP_CONST:
 		self.token.Val = self.GetConstVal(self.token)
 	}
@@ -327,7 +373,8 @@ func (self *TokenHandler) addToken() {
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
 	self.eol = false
-
+	self.sep[0] = 0
+	self.sep[1] = 0
 }
 
 func (self *TokenHandler) tick(tot int) {

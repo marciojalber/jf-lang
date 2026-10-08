@@ -31,7 +31,6 @@ func (self *TokenHandler) CaptureString() {
 			self.token.Val += string(char)
 		}
 
-		self.col++
-		self.cursor++
+		self.tick(1)
 	}
 }

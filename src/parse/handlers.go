@@ -15,10 +15,10 @@ type TableVal[T any] struct {
 var (
 	stmtHandlers = map[ParserState]map[lexer.TokenKind]func(*Parser){
 		StateGlobal: {
-			lexer.T_CONST: handleConst,
-			lexer.T_MOD:   handleMod,
-			lexer.T_DEF:   handleStructIni,
-			lexer.T_IDENT: handleStructUse,
+			lexer.T_CONST:  handleConst,
+			lexer.T_MOD:    handleMod,
+			lexer.T_STRUCT: handleStructIni,
+			lexer.T_IDENT:  handleStructUse,
 		},
 		StateStructDef: {
 			lexer.T_IDENT:       handleStructPropAdd,
@@ -29,11 +29,6 @@ var (
 			lexer.T_CLOSE_CURLY: handleStructEnd,
 		},
 	}
-
-	consts_bool  = map[string]TableVal[bool]{}
-	consts_int   = map[string]TableVal[int]{}
-	consts_float = map[string]TableVal[float64]{}
-	consts_str   = map[string]TableVal[string]{}
 )
 
 func handleConst(p *Parser) {
@@ -43,18 +38,18 @@ func handleConst(p *Parser) {
 	switch val.Kind {
 
 	case lexer.T_VAL_BOOL:
-		consts_bool[name.Val] = TableVal[bool]{Val: val.Val == "true"}
+		p.constsBool[name.Val] = TableVal[bool]{Val: val.Val == "true"}
 
 	case lexer.T_VAL_INT:
 		val_int, _ := strconv.Atoi(val.Val)
-		consts_int[name.Val] = TableVal[int]{Val: val_int}
+		p.constsInt[name.Val] = TableVal[int]{Val: val_int}
 
 	case lexer.T_VAL_FLOAT:
 		val_float, _ := strconv.ParseFloat(val.Val, 64)
-		consts_float[name.Val] = TableVal[float64]{Val: val_float}
+		p.constsFloat[name.Val] = TableVal[float64]{Val: val_float}
 
 	case lexer.T_VAL_STR:
-		consts_str[name.Val] = TableVal[string]{Val: val.Val}
+		p.constsStr[name.Val] = TableVal[string]{Val: val.Val}
 
 	default:
 		msg := "[%d:%d] Type '%s' don't supported for consts."

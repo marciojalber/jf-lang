@@ -10,13 +10,25 @@ var (
 )
 
 func main() {
-	fname := "game/levels.4dml"
 	aliases := map[string]string{
-		"modulo":   "mod",
-		"definir":  "def",
-		"exportar": "export",
+		"definir":   "def",
+		"modulo":    "mod",
+		"estrutura": "struct",
+		"exportar":  "export",
 	}
 
+	// Go
+	targets := [][2]string{
+		// {"game/levels.4dml", "go"},
+		{"examples/curso_modulo.4dml", "json"},
+	}
+
+	for _, item := range targets {
+		doParse(item[0], item[1], aliases)
+	}
+}
+
+func doParse(fname, target string, aliases map[string]string) {
 	scanner = lexer.NewScanner(fname, aliases)
 	ok := scanner.Scan()
 	scanner.DebugTokens()
@@ -25,7 +37,7 @@ func main() {
 		scanner.DebugErrors()
 	}
 
-	parser := parse.NewParser(scanner.Tokens())
+	parser := parse.NewParser(scanner.Tokens(), target)
 	parser.Parse()
 	parser.DebugCode()
 }

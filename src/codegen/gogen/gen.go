@@ -1,9 +1,6 @@
 package gogen
 
-type CodeGen struct {
-	stmts     []string
-	codeLines []string
-}
+type CodeGen struct{}
 
 func (self *CodeGen) goType(typ string) string {
 	switch typ {

@@ -10,6 +10,7 @@ const (
 	// Basic
 	T_IDENT
 	T_CMT_LINE
+	T_CMT_MULTILINE
 	T_COMP_CONST
 
 	// Value types
@@ -21,6 +22,8 @@ const (
 
 	// Signs
 	T_SIGN_CMT_LINE
+	T_SIGN_CMT_MULTILINE
+	T_SIGN_CMTMULT_CLOSE
 	T_SIGN_COMP_CONST
 	T_SIGN_LABEL
 	T_SIGN_STR
@@ -44,7 +47,9 @@ const (
 	// Keywords
 	T_CONST
 	T_DEF
+	T_EXPORT
 	T_MOD
+	T_STRUCT
 
 	// Exception
 	T_EOL
@@ -64,10 +69,13 @@ func (self TokenKind) Name() string {
 		return "T_IDENT"
 
 	case T_VAL_STR:
-		return "T_STR"
+		return "T_VAL_STR"
 
 	case T_CMT_LINE:
 		return "T_CMT_LINE"
+
+	case T_CMT_MULTILINE:
+		return "T_CMT_MULTILINE"
 
 	case T_COMP_CONST:
 		return "T_COMP_CONST"
@@ -77,6 +85,12 @@ func (self TokenKind) Name() string {
 
 	case T_SIGN_CMT_LINE:
 		return "T_SIGN_CMT_LINE"
+
+	case T_SIGN_CMT_MULTILINE:
+		return "T_SIGN_CMT_MULTILINE"
+
+	case T_SIGN_CMTMULT_CLOSE:
+		return "T_SIGN_CMTMULT_CLOSE"
 
 	case T_SIGN_COMP_CONST:
 		return "T_SIGN_COMP_CONST"
@@ -135,8 +149,14 @@ func (self TokenKind) Name() string {
 	case T_DEF:
 		return "T_DEF"
 
+	case T_EXPORT:
+		return "T_EXPORT"
+
 	case T_MOD:
 		return "T_MOD"
+
+	case T_STRUCT:
+		return "T_STRUCT"
 
 	default:
 		return fmt.Sprintf("[%d: UNDEFINED]", self)
@@ -161,6 +181,14 @@ var (
 				{
 					Pattern: T_SIGN_CMT_LINE.Pattern(),
 					Kind:    T_SIGN_CMT_LINE,
+				},
+				{
+					Pattern: T_SIGN_CMT_MULTILINE.Pattern(),
+					Kind:    T_SIGN_CMT_MULTILINE,
+				},
+				{
+					Pattern: T_SIGN_CMTMULT_CLOSE.Pattern(),
+					Kind:    T_SIGN_CMTMULT_CLOSE,
 				},
 				{
 					Pattern: T_OPEN_ATTRIB.Pattern(),
@@ -236,8 +264,14 @@ func (self TokenKind) Pattern() string {
 	case T_SIGN_CMT_LINE:
 		return "//"
 
+	case T_SIGN_CMT_MULTILINE:
+		return "/*"
+
+	case T_SIGN_CMTMULT_CLOSE:
+		return "*/"
+
 	case T_SIGN_STR:
-		return "\""
+		return "`"
 
 	case T_SIGN_COMP_CONST:
 		return "#"
@@ -310,8 +344,14 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 	case "def":
 		return T_DEF
 
+	case "export":
+		return T_EXPORT
+
 	case "mod":
 		return T_MOD
+
+	case "struct":
+		return T_STRUCT
 
 	default:
 		return T_IDENT

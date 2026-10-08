@@ -13,15 +13,23 @@ type Parser struct {
 
 	stateQueue []ParserState
 	stateCur   ParserState
-	stmts      []string
+
+	constsBool  map[string]TableVal[bool]
+	constsInt   map[string]TableVal[int]
+	constsFloat map[string]TableVal[float64]
+	constsStr   map[string]TableVal[string]
 
 	code    []string
 	codeGen gogen.CodeGen
 }
 
-func NewParser(tokens []lexer.Token) Parser {
+func NewParser(tokens []lexer.Token, target string) Parser {
 	return Parser{
-		Tokens: tokens,
+		Tokens:      tokens,
+		constsBool:  map[string]TableVal[bool]{},
+		constsInt:   map[string]TableVal[int]{},
+		constsFloat: map[string]TableVal[float64]{},
+		constsStr:   map[string]TableVal[string]{},
 	}
 }
 
@@ -43,8 +51,8 @@ func (self *Parser) Parse() {
 			continue
 		}
 
-		msg := "Parse not found for [%s]."
-		msg = fmt.Sprintf(msg, tk.Val)
+		msg := "Parse not found for [%s] at [%s] state."
+		msg = fmt.Sprintf(msg, tk.Kind.Name(), self.stateCur.Name())
 		fmt.Println(msg)
 		self.consumeUtil(lexer.T_EOL)
 	}
@@ -103,8 +111,9 @@ func (self Parser) DebugCode() {
 	}
 	fmt.Println()
 
-	fmt.Println(consts_bool)
-	fmt.Println(consts_int)
-	fmt.Println(consts_float)
-	fmt.Println(consts_str)
+	fmt.Println(self.constsBool)
+	fmt.Println(self.constsInt)
+	fmt.Println(self.constsFloat)
+	fmt.Println(self.constsStr)
+	fmt.Println()
 }
