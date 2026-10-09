@@ -3,7 +3,9 @@ package parse
 import (
 	"fmt"
 
+	"github.com/marciojalber/dml4/src/codegen"
 	"github.com/marciojalber/dml4/src/codegen/gogen"
+	"github.com/marciojalber/dml4/src/codegen/jsongen"
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
@@ -14,23 +16,28 @@ type Parser struct {
 	stateQueue []ParserState
 	stateCur   ParserState
 
-	constsBool  map[string]TableVal[bool]
-	constsInt   map[string]TableVal[int]
-	constsFloat map[string]TableVal[float64]
-	constsStr   map[string]TableVal[string]
+	Consts map[string]codegen.Value
 
 	code    []string
-	codeGen gogen.CodeGen
+	codeGen codegen.CodeGenerator
 }
 
 func NewParser(tokens []lexer.Token, target string) Parser {
-	return Parser{
-		Tokens:      tokens,
-		constsBool:  map[string]TableVal[bool]{},
-		constsInt:   map[string]TableVal[int]{},
-		constsFloat: map[string]TableVal[float64]{},
-		constsStr:   map[string]TableVal[string]{},
+	parser := Parser{
+		Tokens: tokens,
+		Consts: map[string]codegen.Value{},
 	}
+
+	switch target {
+
+	case "go":
+		parser.codeGen = &gogen.CodeGen{}
+
+	case "json":
+		parser.codeGen = &jsongen.CodeGen{}
+	}
+
+	return parser
 }
 
 func (self *Parser) Parse() {
@@ -107,13 +114,10 @@ func (self *Parser) addLine(line string) {
 func (self Parser) DebugCode() {
 	fmt.Println("\nCODE:")
 	for _, line := range self.code {
-		fmt.Println(line)
+		fmt.Print(line)
 	}
 	fmt.Println()
 
-	fmt.Println(self.constsBool)
-	fmt.Println(self.constsInt)
-	fmt.Println(self.constsFloat)
-	fmt.Println(self.constsStr)
+	fmt.Println(self.Consts)
 	fmt.Println()
 }

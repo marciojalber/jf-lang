@@ -1,6 +1,11 @@
 package jsongen
 
-type CodeGen struct{}
+import "log"
+
+type CodeGen struct {
+	Code      string
+	firstItem bool
+}
 
 func (self *CodeGen) jsonType(typ string) string {
 	switch typ {
@@ -16,27 +21,33 @@ func (self *CodeGen) jsonType(typ string) string {
 }
 
 func (self *CodeGen) GenMod(mod_nm string) string {
-	return "package " + mod_nm + "\n"
+	log.Fatal("JSON don't implements modules.")
+	return ""
 }
 
 func (self *CodeGen) GenConstDeclaration(symbol_nm, kind, val string) string {
-	return "const " + symbol_nm + " " + kind + " = " + val
+	log.Fatal("JSON don't implements consts declarations.")
+	return ""
 }
 
 func (self *CodeGen) GenStructDef(struct_nm string) string {
-	return "type " + struct_nm + " struct {"
+	log.Fatal("JSON don't implements struct declarations.")
+	return ""
 }
 
 func (self *CodeGen) GenStructPropAdd(field_nm, type_nm string) string {
-	return "    " + field_nm + " " + self.jsonType(type_nm)
+	log.Fatal("JSON don't implements struct prop declarations.")
+	return ""
 }
 
 func (self *CodeGen) GenStructEnd() string {
-	return "}\n"
+	self.firstItem = false
+	return "}"
 }
 
 func (self *CodeGen) GenStructIni(struct_nm, instance_nm string) string {
-	return "var " + struct_nm + instance_nm + " = " + struct_nm + "{"
+	log.Fatal("JSON don't implement struct initializations.")
+	return ""
 }
 
 func (self *CodeGen) GenStructPropInfo(field_nm, val string, is_string bool) string {
@@ -45,5 +56,17 @@ func (self *CodeGen) GenStructPropInfo(field_nm, val string, is_string bool) str
 		wrapper = "\""
 	}
 
-	return "    " + field_nm + ": " + wrapper + val + wrapper + ","
+	res := ""
+	if !self.firstItem {
+		res = ","
+	}
+	res += field_nm + ":" + wrapper + val + wrapper
+
+	self.firstItem = false
+	return res
+}
+
+func (self *CodeGen) GenExport(field_nm string) string {
+	self.firstItem = true
+	return "{\"" + field_nm + "\":"
 }

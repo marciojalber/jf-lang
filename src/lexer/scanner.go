@@ -271,7 +271,6 @@ func (self *TokenHandler) CaptureSymbol() bool {
 				return true
 
 			case T_SIGN_CMT_MULTILINE:
-				fmt.Println("HERE")
 				self.CaptureMultilineComment()
 				return true
 

@@ -11,8 +11,8 @@ const TESTE4 false
 const TESTE5 `nil`
 
 estrutura Hero{
-    name    str
-    sprite  str
+    name    texto
+    sprite  texto
     speed   decimal
 }
 

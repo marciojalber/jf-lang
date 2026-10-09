@@ -13,6 +13,13 @@ const (
 	T_CMT_MULTILINE
 	T_COMP_CONST
 
+	// Types
+	T_TYPE_STR
+	T_TYPE_BOOL
+	T_TYPE_INT
+	T_TYPE_FLOAT
+	T_TYPE_ADDR
+
 	// Value types
 	T_VAL_STR
 	T_VAL_BOOL
@@ -68,6 +75,21 @@ func (self TokenKind) Name() string {
 
 	case T_IDENT:
 		return "T_IDENT"
+
+	case T_TYPE_STR:
+		return "T_TYPE_STR"
+
+	case T_TYPE_BOOL:
+		return "T_TYPE_BOOL"
+
+	case T_TYPE_INT:
+		return "T_TYPE_INT"
+
+	case T_TYPE_FLOAT:
+		return "T_TYPE_FLOAT"
+
+	case T_TYPE_ADDR:
+		return "T_TYPE_ADDR"
 
 	case T_VAL_STR:
 		return "T_VAL_STR"
@@ -325,21 +347,6 @@ func (self TokenKind) Pattern() string {
 	}
 }
 
-func (self TokenKind) GetStrTypeByValKind() string {
-	switch self {
-	case T_VAL_BOOL:
-		return "bool"
-	case T_VAL_STR:
-		return "str"
-	case T_VAL_INT:
-		return "int"
-	case T_VAL_FLOAT:
-		return "float"
-	}
-
-	return ""
-}
-
 func (self TokenKind) GetKeywordKind(val string) TokenKind {
 	switch val {
 
@@ -363,6 +370,18 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 
 	case "struct":
 		return T_STRUCT
+
+	case "str":
+		return T_TYPE_STR
+
+	case "bool":
+		return T_TYPE_BOOL
+
+	case "int":
+		return T_TYPE_INT
+
+	case "float":
+		return T_TYPE_FLOAT
 
 	default:
 		return T_IDENT

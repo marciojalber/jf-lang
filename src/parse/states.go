@@ -8,6 +8,7 @@ const (
 	StateGlobal ParserState = iota
 	StateStructDef
 	StateStructUse
+	StateExporting
 )
 
 func (self ParserState) Name() string {

@@ -11,6 +11,10 @@ var (
 
 func main() {
 	aliases := map[string]string{
+		"texto":   "str",
+		"inteiro": "int",
+		"decimal": "float",
+
 		"definir":   "def",
 		"modulo":    "mod",
 		"estrutura": "struct",

@@ -1,5 +1,7 @@
 package gogen
 
+import "log"
+
 type CodeGen struct{}
 
 func (self *CodeGen) goType(typ string) string {
@@ -16,27 +18,27 @@ func (self *CodeGen) goType(typ string) string {
 }
 
 func (self *CodeGen) GenMod(mod_nm string) string {
-	return "package " + mod_nm + "\n"
+	return "package " + mod_nm + "\n\n"
 }
 
 func (self *CodeGen) GenConstDeclaration(symbol_nm, kind, val string) string {
-	return "const " + symbol_nm + " " + kind + " = " + val
+	return "const " + symbol_nm + " " + kind + " = " + val + "\n"
 }
 
 func (self *CodeGen) GenStructDef(struct_nm string) string {
-	return "type " + struct_nm + " struct {"
+	return "type " + struct_nm + " struct {\n"
 }
 
 func (self *CodeGen) GenStructPropAdd(field_nm, type_nm string) string {
-	return "    " + field_nm + " " + self.goType(type_nm)
+	return "    " + field_nm + " " + self.goType(type_nm) + "\n"
 }
 
 func (self *CodeGen) GenStructEnd() string {
-	return "}\n"
+	return "}\n\n"
 }
 
 func (self *CodeGen) GenStructIni(struct_nm, instance_nm string) string {
-	return "var " + struct_nm + instance_nm + " = " + struct_nm + "{"
+	return "var " + struct_nm + instance_nm + " = " + struct_nm + "{\n"
 }
 
 func (self *CodeGen) GenStructPropInfo(field_nm, val string, is_string bool) string {
@@ -45,5 +47,10 @@ func (self *CodeGen) GenStructPropInfo(field_nm, val string, is_string bool) str
 		wrapper = "\""
 	}
 
-	return "    " + field_nm + ": " + wrapper + val + wrapper + ","
+	return "    " + field_nm + ": " + wrapper + val + wrapper + ",\n"
+}
+
+func (self *CodeGen) GenExport(field_nm string) string {
+	log.Fatal("GO don't implements exportations.")
+	return ""
 }

@@ -5,12 +5,9 @@ import (
 	"log"
 	"strconv"
 
+	"github.com/marciojalber/dml4/src/codegen"
 	"github.com/marciojalber/dml4/src/lexer"
 )
-
-type TableVal[T any] struct {
-	Val T
-}
 
 var (
 	stmtHandlers = map[ParserState]map[lexer.TokenKind]func(*Parser){
@@ -19,6 +16,7 @@ var (
 			lexer.T_MOD:    handleMod,
 			lexer.T_STRUCT: handleStructIni,
 			lexer.T_IDENT:  handleStructUse,
+			lexer.T_EXPORT: handleExport,
 		},
 		StateStructDef: {
 			lexer.T_IDENT:       handleStructPropAdd,
@@ -27,6 +25,10 @@ var (
 		StateStructUse: {
 			lexer.T_IDENT:       handleStructPropInfo,
 			lexer.T_CLOSE_CURLY: handleStructEnd,
+		},
+		StateExporting: {
+			lexer.T_CLOSE_CURLY: handleStructEnd,
+			lexer.T_IDENT:       handleStructPropInfo,
 		},
 	}
 )
@@ -38,18 +40,37 @@ func handleConst(p *Parser) {
 	switch val.Kind {
 
 	case lexer.T_VAL_BOOL:
-		p.constsBool[name.Val] = TableVal[bool]{Val: val.Val == "true"}
+		if val.Val == "true" {
+			p.Consts[name.Val] = codegen.Value{
+				Kind: lexer.T_VAL_BOOL,
+				Int:  1,
+			}
+		} else {
+			p.Consts[name.Val] = codegen.Value{
+				Kind: lexer.T_VAL_BOOL,
+				Int:  0,
+			}
+		}
 
 	case lexer.T_VAL_INT:
 		val_int, _ := strconv.Atoi(val.Val)
-		p.constsInt[name.Val] = TableVal[int]{Val: val_int}
+		p.Consts[name.Val] = codegen.Value{
+			Kind: lexer.T_VAL_INT,
+			Int:  int64(val_int),
+		}
 
 	case lexer.T_VAL_FLOAT:
 		val_float, _ := strconv.ParseFloat(val.Val, 64)
-		p.constsFloat[name.Val] = TableVal[float64]{Val: val_float}
+		p.Consts[name.Val] = codegen.Value{
+			Kind:  lexer.T_VAL_FLOAT,
+			Float: float64(val_float),
+		}
 
 	case lexer.T_VAL_STR:
-		p.constsStr[name.Val] = TableVal[string]{Val: val.Val}
+		p.Consts[name.Val] = codegen.Value{
+			Kind: lexer.T_VAL_STR,
+			Str:  val.Val,
+		}
 
 	default:
 		msg := "[%d:%d] Type '%s' don't supported for consts."
@@ -113,4 +134,13 @@ func handleStructPropInfo(p *Parser) {
 	is_string := prop_val.Kind == lexer.T_VAL_STR
 	line := p.codeGen.GenStructPropInfo(prop_name.Val, prop_val.Val, is_string)
 	p.addLine(line)
+}
+
+func handleExport(p *Parser) {
+	el_name := p.consume(false)
+	p.consume(false)
+	line := p.codeGen.GenExport(el_name.Val)
+	p.addLine(line)
+
+	p.addState(StateExporting)
 }
