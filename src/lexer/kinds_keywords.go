@@ -7,7 +7,7 @@ type TokenKind uint8
 const (
 	T_NONE TokenKind = iota
 
-	// Basic
+	// With content
 	T_IDENT
 	T_CMT_LINE
 	T_CMT_MULTILINE
@@ -37,9 +37,10 @@ const (
 	T_OPEN_BRACKET
 	T_CLOSE_BRACKET
 
-	// Value types
+	// Others
 	T_ASSIGN
 	T_DOT
+	T_SEP
 
 	// Operators
 	T_PLUS
@@ -128,6 +129,9 @@ func (self TokenKind) Name() string {
 	case T_DOT:
 		return "T_DOT"
 
+	case T_SEP:
+		return "T_SEP"
+
 	case T_PLUS:
 		return "T_PLUS"
 
@@ -207,6 +211,10 @@ var (
 					Pattern: T_DOT.Pattern(),
 					Kind:    T_DOT,
 				},
+				{
+					Pattern: T_SEP.Pattern(),
+					Kind:    T_SEP,
+				},
 
 				// Operators
 				{
@@ -281,6 +289,9 @@ func (self TokenKind) Pattern() string {
 
 	case T_DOT:
 		return "."
+
+	case T_SEP:
+		return ","
 
 	case T_PLUS:
 		return "+"

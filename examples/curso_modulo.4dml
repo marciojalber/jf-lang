@@ -1,10 +1,12 @@
 // Definir modelos
-*/
-/*
 definir QUESITO_OBJETIVO {
-    opcoes          [`Ruim`,, `Regular`, `Bom`, `Ótimo`, `Excelente`]
+    opcoes          [
+        `Ruim`, `Regular`,  `Bom`
+        `Ótimo`, `Excelente`
+    ]
 }
 
+/*
 definir QUESITO_SUBJETIVO {
     assunto         `Respostas qualitativas`
     maxCaracteres   150
@@ -20,7 +22,6 @@ exportar CURSO {
 exportar REACAO {
     textoAbertura   ``
 }
-*/
 
 exportar QUESITOS [
     QUESITO_OBJETIVO {
@@ -29,3 +30,4 @@ exportar QUESITOS [
     QUESITO_SUBJETIVO {
     }
 ]
+*/

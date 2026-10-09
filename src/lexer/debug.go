@@ -51,10 +51,9 @@ func (self *TokenHandler) DebugTokens() {
 		}
 
 		switch t.Kind {
-		case T_EOL:
+		case T_EOL, T_SEP:
 			clr1 = CBlue
 		case T_VAL_STR, T_VAL_INT, T_VAL_FLOAT:
-			clr1 = CBlue
 			clr2 = CPink
 		case T_INVALID:
 			clr1 = CRed
@@ -126,7 +125,7 @@ func (self *TokenHandler) DebugTokens() {
 
 		// PRINT
 		fmt.Printf(clr1 + strings.Join(row, " ") + clr3 + "\n")
-		if t.Kind == T_EOL {
+		if t.Kind == T_EOL || t.Kind == T_SEP {
 			fmt.Println()
 			continue
 		}

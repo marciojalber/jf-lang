@@ -22,8 +22,8 @@ type TokenHandler struct {
 	token Token
 	lin   int
 	col   int
-	eol   bool
 
+	eol      [2]int
 	sep      [2]int
 	multiCmt [][2]int
 
@@ -55,7 +55,7 @@ func NewScanner(fname string, aliases map[string]string) *TokenHandler {
 
 		lin: lin,
 		col: col,
-		eol: true,
+		eol: [2]int{1, 0},
 
 		scopeIndexes: map[int]rune{},
 	}
@@ -79,8 +79,20 @@ func (self *TokenHandler) captureTokens() {
 			self.tick(1)
 
 		case ',':
+			if self.eol[1] != 0 {
+				msg := "Separator unexpected. End of line found at [%d:%d]"
+				self.errors = append(self.errors, TokenErr{
+					Lin: self.lin,
+					Col: self.col,
+					Msg: fmt.Sprintf(msg, self.eol[0], self.eol[1]),
+				})
+				self.addToken()
+				self.tick(1)
+				continue
+			}
+
 			if self.sep[0] != 0 {
-				msg := "Separator already used at [%d:%d]"
+				msg := "One separator was already used at [%d:%d]"
 				self.errors = append(self.errors, TokenErr{
 					Lin: self.lin,
 					Col: self.col,
@@ -96,10 +108,10 @@ func (self *TokenHandler) captureTokens() {
 				Ini:  self.cursor,
 				Lin:  self.lin,
 				Col:  self.col,
-				Kind: T_EOL,
+				Kind: T_SEP,
 			}
 			self.addToken()
-			self.eol = true
+			self.eol = [2]int{self.lin, self.col}
 			self.StmtOrder++
 
 			self.sep[0] = self.lin
@@ -110,7 +122,7 @@ func (self *TokenHandler) captureTokens() {
 		case '\n':
 			self.addToken()
 
-			if !self.eol {
+			if self.eol[0] == 0 {
 				self.token = Token{
 					Ini:  self.cursor,
 					Lin:  self.lin,
@@ -119,7 +131,7 @@ func (self *TokenHandler) captureTokens() {
 				}
 				self.cursor++
 				self.addToken()
-				self.eol = true
+				self.eol = [2]int{self.lin, self.col}
 				self.StmtOrder++
 			} else {
 				self.cursor++
@@ -372,7 +384,7 @@ func (self *TokenHandler) addToken() {
 	self.token.StmtOrder = self.StmtOrder
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
-	self.eol = false
+	self.eol = [2]int{0, 0}
 	self.sep[0] = 0
 	self.sep[1] = 0
 }
