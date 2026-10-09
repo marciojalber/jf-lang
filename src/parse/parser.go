@@ -37,7 +37,7 @@ func NewParser(tokens []lexer.Token, target string) Parser {
 		parser.codeGen = &jsongen.CodeGen{}
 	}
 
-	parser.Init()
+	parser.codeGen.Init()
 
 	return parser
 }
@@ -109,15 +109,9 @@ func (self *Parser) consumeUtil(kinds ...lexer.TokenKind) lexer.Token {
 	return lexer.Token{}
 }
 
-func (self *Parser) addLine(line string) {
-	self.code = append(self.code, line)
-}
-
 func (self Parser) DebugCode() {
 	fmt.Println("\nCODE:")
-	for _, line := range self.code {
-		fmt.Print(line)
-	}
+	fmt.Print(self.codeGen.GetCode())
 	fmt.Println()
 
 	fmt.Println(self.Consts)

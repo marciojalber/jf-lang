@@ -16,7 +16,7 @@ definir QUESITO_SUBJETIVO {
 
 // Exportar dados
 exportar CURSO {
-    titulo          ``
+    titulo          `Teste com "aspas"`
     totVagas        2000
 }
 

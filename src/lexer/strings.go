@@ -20,6 +20,7 @@ func (self *TokenHandler) CaptureString() {
 		case 10:
 			self.lin++
 			self.col = 0
+			self.token.Val += string(char)
 
 		case []rune(T_SIGN_STR.Pattern())[0]:
 			self.tick(1)

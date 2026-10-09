@@ -1,18 +1,37 @@
 package jsongen
 
-import "log"
+import (
+	"encoding/json"
+	"log"
+	"strings"
+)
+
+const (
+	typeResNone uint8 = iota
+	typeResPrimitive
+	typeResArr
+	typeResObj
+)
 
 type CodeGen struct {
-	code      string
-	firstItem bool
+	typeRes   uint8
+	code      []string
+	firstItem []bool
 }
 
 func (self *CodeGen) Init() {
-	self.firstItem = true
+}
+
+func (self *CodeGen) addLine(line string) {
+	self.code = append(self.code, line)
 }
 
 func (self *CodeGen) GetCode() string {
-	return self.code
+	if self.typeRes == typeResObj {
+		return "{" + strings.Join(self.code, "") + "}"
+	}
+
+	return strings.Join(self.code, "")
 }
 
 func (self *CodeGen) jsonType(typ string) string {
@@ -28,53 +47,71 @@ func (self *CodeGen) jsonType(typ string) string {
 	return "[UNKOWN TYPE " + typ + "]"
 }
 
-func (self *CodeGen) GenMod(mod_nm string) string {
+func (self *CodeGen) GenMod(mod_nm string) {
 	log.Fatal("JSON don't implements modules.")
-	return ""
 }
 
-func (self *CodeGen) GenConstDeclaration(symbol_nm, kind, val string) string {
+func (self *CodeGen) GenConstDeclaration(symbol_nm, kind, val string) {
 	log.Fatal("JSON don't implements consts declarations.")
-	return ""
 }
 
-func (self *CodeGen) GenStructDef(struct_nm string) string {
+func (self *CodeGen) GenStructDef(struct_nm string) {
 	log.Fatal("JSON don't implements struct declarations.")
-	return ""
 }
 
-func (self *CodeGen) GenStructPropAdd(field_nm, type_nm string) string {
+func (self *CodeGen) GenStructPropAdd(field_nm, type_nm string) {
 	log.Fatal("JSON don't implements struct prop declarations.")
-	return ""
 }
 
-func (self *CodeGen) GenStructEnd() string {
-	self.firstItem = false
-	return "}"
+func (self *CodeGen) GenStructEnd() {
+	self.firstItem = self.firstItem[:len(self.firstItem)-1]
+	self.addLine("}")
 }
 
-func (self *CodeGen) GenStructIni(struct_nm, instance_nm string) string {
+func (self *CodeGen) GenStructIni(struct_nm, instance_nm string) {
 	log.Fatal("JSON don't implement struct initializations.")
-	return ""
 }
 
-func (self *CodeGen) GenStructPropInfo(field_nm, val string, is_string bool) string {
-	wrapper := ""
+func (self *CodeGen) GenStructPropInfo(field_nm, val string, is_string bool) {
 	if is_string {
-		wrapper = "\""
+		b, _ := json.Marshal(val)
+		val = string(b)
 	}
 
 	res := ""
-	if !self.firstItem {
+	last_item := len(self.firstItem) - 1
+	if !self.firstItem[last_item] {
 		res = ","
 	}
-	res += field_nm + ":" + wrapper + val + wrapper
+	res += field_nm + ":" + val
 
-	self.firstItem = false
-	return res
+	self.firstItem[last_item] = false
+	self.addLine(res)
 }
 
-func (self *CodeGen) GenExport(field_nm string) string {
-	self.firstItem = true
-	return "{\"" + field_nm + "\":"
+func (self *CodeGen) GenExport(field_nm string) {
+	if self.typeRes == typeResNone {
+		self.typeRes = typeResObj
+		self.firstItem = append(self.firstItem, true)
+	}
+
+	if self.typeRes != typeResObj {
+		log.Fatal("The return was already defined and isn't an object.")
+	}
+
+	res := ""
+	last_item := len(self.firstItem) - 1
+	if !self.firstItem[last_item] {
+		res = ","
+	}
+	res += "\"" + field_nm + "\":{"
+
+	self.firstItem[last_item] = false
+	self.firstItem = append(self.firstItem, true)
+	self.addLine(res)
+}
+
+func (self *CodeGen) GenExportEnd() {
+	self.firstItem = self.firstItem[:len(self.firstItem)-1]
+	self.addLine("}")
 }

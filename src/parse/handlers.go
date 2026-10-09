@@ -16,7 +16,7 @@ var (
 			lexer.T_MOD:    handleMod,
 			lexer.T_STRUCT: handleStructIni,
 			lexer.T_IDENT:  handleStructUse,
-			lexer.T_EXPORT: handleExport,
+			lexer.T_EXPORT: handleExportIni,
 		},
 		StateStructDef: {
 			lexer.T_IDENT:       handleStructPropAdd,
@@ -27,7 +27,7 @@ var (
 			lexer.T_CLOSE_CURLY: handleStructEnd,
 		},
 		StateExporting: {
-			lexer.T_CLOSE_CURLY: handleStructEnd,
+			lexer.T_CLOSE_CURLY: handleExportEnd,
 			lexer.T_IDENT:       handleStructPropInfo,
 		},
 	}
@@ -80,15 +80,13 @@ func handleConst(p *Parser) {
 
 func handleMod(p *Parser) {
 	mod := p.consume(false)
-	line := p.codeGen.GenMod(mod.Val)
-	p.addLine(line)
+	p.codeGen.GenMod(mod.Val)
 }
 
 func handleStructIni(p *Parser) {
 	struct_name := p.consume(false)
 	new_state := p.consume(false)
-	line := p.codeGen.GenStructDef(struct_name.Val)
-	p.addLine(line)
+	p.codeGen.GenStructDef(struct_name.Val)
 
 	if new_state.Kind != lexer.T_OPEN_CURLY {
 		msg := "Was expected `%s` here."
@@ -102,13 +100,11 @@ func handleStructIni(p *Parser) {
 func handleStructPropAdd(p *Parser) {
 	prop_name := p.Tokens[p.cursor]
 	prop_type := p.consume(false)
-	line := p.codeGen.GenStructPropAdd(prop_name.Val, prop_type.Val)
-	p.addLine(line)
+	p.codeGen.GenStructPropAdd(prop_name.Val, prop_type.Val)
 }
 
 func handleStructEnd(p *Parser) {
-	line := p.codeGen.GenStructEnd()
-	p.addLine(line)
+	p.codeGen.GenStructEnd()
 	p.retrieveState()
 }
 
@@ -123,8 +119,7 @@ func handleStructUse(p *Parser) {
 		fmt.Println(msg)
 	}
 
-	line := p.codeGen.GenStructIni(struct_name.Val, instance_name.Val)
-	p.addLine(line)
+	p.codeGen.GenStructIni(struct_name.Val, instance_name.Val)
 	p.addState(StateStructUse)
 }
 
@@ -132,15 +127,18 @@ func handleStructPropInfo(p *Parser) {
 	prop_name := p.Tokens[p.cursor]
 	prop_val := p.consume(false)
 	is_string := prop_val.Kind == lexer.T_VAL_STR
-	line := p.codeGen.GenStructPropInfo(prop_name.Val, prop_val.Val, is_string)
-	p.addLine(line)
+	p.codeGen.GenStructPropInfo(prop_name.Val, prop_val.Val, is_string)
 }
 
-func handleExport(p *Parser) {
+func handleExportIni(p *Parser) {
 	el_name := p.consume(false)
 	p.consume(false)
-	line := p.codeGen.GenExport(el_name.Val)
-	p.addLine(line)
+	p.codeGen.GenExport(el_name.Val)
 
 	p.addState(StateExporting)
+}
+
+func handleExportEnd(p *Parser) {
+	p.codeGen.GenExportEnd()
+	p.retrieveState()
 }
