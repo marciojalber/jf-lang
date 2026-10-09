@@ -1,6 +1,8 @@
 package codegen
 
 type CodeGenerator interface {
+	Init()
+	GetCode() string
 	GenMod(mod_nm string) string
 	GenConstDeclaration(symbol_nm, kind, val string) string
 	GenStructDef(struct_nm string) string

@@ -2,7 +2,15 @@ package gogen
 
 import "log"
 
-type CodeGen struct{}
+type CodeGen struct {
+	code string
+}
+
+func (self *CodeGen) Init() {}
+
+func (self *CodeGen) GetCode() string {
+	return self.code
+}
 
 func (self *CodeGen) goType(typ string) string {
 	switch typ {

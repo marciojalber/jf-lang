@@ -37,6 +37,8 @@ func NewParser(tokens []lexer.Token, target string) Parser {
 		parser.codeGen = &jsongen.CodeGen{}
 	}
 
+	parser.Init()
+
 	return parser
 }
 

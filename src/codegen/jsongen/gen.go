@@ -3,8 +3,16 @@ package jsongen
 import "log"
 
 type CodeGen struct {
-	Code      string
+	code      string
 	firstItem bool
+}
+
+func (self *CodeGen) Init() {
+	self.firstItem = true
+}
+
+func (self *CodeGen) GetCode() string {
+	return self.code
 }
 
 func (self *CodeGen) jsonType(typ string) string {
