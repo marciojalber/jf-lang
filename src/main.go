@@ -1,9 +1,17 @@
 package main
 
 import (
+	"github.com/marciojalber/dml4/src/basegen"
+	"github.com/marciojalber/dml4/src/generators/code/gogen"
+	"github.com/marciojalber/dml4/src/generators/data/jsongen"
 	"github.com/marciojalber/dml4/src/lexer"
 	"github.com/marciojalber/dml4/src/parse"
 )
+
+type GenData[T any] struct {
+	fname string
+	gen   T
+}
 
 var (
 	scanner *lexer.TokenHandler
@@ -22,26 +30,31 @@ func main() {
 	}
 
 	// Go
-	targets := [][2]string{
-		// {"game/levels.4dml", "go"},
-		{"examples/curso_modulo.4dml", "json"},
+	targets := []any{
+		GenData[basegen.DataGenerator]{fname: "examples/curso_modulo.4dml", gen: &jsongen.DataGen{}},
+		GenData[basegen.CodeGenerator]{fname: "game/levels.4dml", gen: &gogen.CodeGen{}},
 	}
 
 	for _, item := range targets {
-		doParse(item[0], item[1], aliases)
+		switch gen := item.(type) {
+		case GenData[basegen.DataGenerator]:
+			doParse[basegen.DataGenerator](gen.fname, gen.gen, aliases)
+		}
 	}
 }
 
-func doParse(fname, target string, aliases map[string]string) {
+func doParse[T any](fname string, gen T, aliases map[string]string) {
 	scanner = lexer.NewScanner(fname, aliases)
 	ok := scanner.Scan()
 	scanner.DebugTokens()
 
 	if !ok {
 		scanner.DebugErrors()
+		return
 	}
 
-	parser := parse.NewParser(scanner.Tokens(), target)
+	parser := parse.NewParser(scanner.Tokens(), gen)
 	parser.Parse()
-	parser.DebugCode()
+	parser.DebugValues()
+	parser.DebugContent()
 }

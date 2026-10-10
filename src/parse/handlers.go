@@ -2,91 +2,67 @@ package parse
 
 import (
 	"fmt"
-	"log"
-	"strconv"
 
-	"github.com/marciojalber/dml4/src/codegen"
+	"github.com/marciojalber/dml4/src/basegen"
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
+type HandlersMap[T any] map[ParserState]map[lexer.TokenKind]func(*Parser[T])
+
 var (
-	stmtHandlers = map[ParserState]map[lexer.TokenKind]func(*Parser){
+	stmtDataHandlers = HandlersMap[basegen.DataGenerator]{
+		// Basic states
 		StateGlobal: {
-			lexer.T_CONST:  handleConst,
+			lexer.T_EXPORT: handleExportIni,
+		},
+
+		// Data states
+		StateDataExporting: {
+			lexer.T_IDENT:       handleStructPropInfo,
+			lexer.T_CLOSE_CURLY: handleExportEnd,
+		},
+		StateDataObject: {},
+		StateDataList:   {},
+	}
+
+	stmtCodeHandlers = HandlersMap[basegen.CodeGenerator]{
+		// Basic states
+		StateGlobal: {
 			lexer.T_MOD:    handleMod,
 			lexer.T_STRUCT: handleStructIni,
 			lexer.T_IDENT:  handleStructUse,
-			lexer.T_EXPORT: handleExportIni,
 		},
-		StateStructDef: {
-			lexer.T_IDENT:       handleStructPropAdd,
+
+		// Code states
+		StateCodeStructDef: {
+			lexer.T_IDENT:       handleStructAddProp,
 			lexer.T_CLOSE_CURLY: handleStructEnd,
-		},
-		StateStructUse: {
-			lexer.T_IDENT:       handleStructPropInfo,
-			lexer.T_CLOSE_CURLY: handleStructEnd,
-		},
-		StateExporting: {
-			lexer.T_CLOSE_CURLY: handleExportEnd,
-			lexer.T_IDENT:       handleStructPropInfo,
 		},
 	}
 )
 
-func handleConst(p *Parser) {
-	name := p.consume(false)
-	val := p.consume(false)
+func handleExportIni[T any](p *Parser[T]) {
+	el_name := p.consume(false)
+	p.consume(false)
+	(*p.genData).GenExportIni(el_name.Val)
 
-	switch val.Kind {
-
-	case lexer.T_VAL_BOOL:
-		if val.Val == "true" {
-			p.Consts[name.Val] = codegen.Value{
-				Kind: lexer.T_VAL_BOOL,
-				Int:  1,
-			}
-		} else {
-			p.Consts[name.Val] = codegen.Value{
-				Kind: lexer.T_VAL_BOOL,
-				Int:  0,
-			}
-		}
-
-	case lexer.T_VAL_INT:
-		val_int, _ := strconv.Atoi(val.Val)
-		p.Consts[name.Val] = codegen.Value{
-			Kind: lexer.T_VAL_INT,
-			Int:  int64(val_int),
-		}
-
-	case lexer.T_VAL_FLOAT:
-		val_float, _ := strconv.ParseFloat(val.Val, 64)
-		p.Consts[name.Val] = codegen.Value{
-			Kind:  lexer.T_VAL_FLOAT,
-			Float: float64(val_float),
-		}
-
-	case lexer.T_VAL_STR:
-		p.Consts[name.Val] = codegen.Value{
-			Kind: lexer.T_VAL_STR,
-			Str:  val.Val,
-		}
-
-	default:
-		msg := "[%d:%d] Type '%s' don't supported for consts."
-		log.Fatalf(msg, val.Lin, val.Col, val.Val)
-	}
+	p.addState(StateDataExporting)
 }
 
-func handleMod(p *Parser) {
+func handleExportEnd(p *Parser[basegen.DataGenerator]) {
+	(*p.genData).GenExportEnd()
+	p.retrieveState()
+}
+
+func handleMod(p *Parser[basegen.CodeGenerator]) {
 	mod := p.consume(false)
-	p.codeGen.GenMod(mod.Val)
+	(*p.genCode).GenMod(mod.Val)
 }
 
-func handleStructIni(p *Parser) {
+func handleStructIni(p *Parser[basegen.CodeGenerator]) {
 	struct_name := p.consume(false)
 	new_state := p.consume(false)
-	p.codeGen.GenStructDef(struct_name.Val)
+	(*p.genCode).GenStructDef(struct_name.Val)
 
 	if new_state.Kind != lexer.T_OPEN_CURLY {
 		msg := "Was expected `%s` here."
@@ -94,21 +70,21 @@ func handleStructIni(p *Parser) {
 		fmt.Println(msg)
 	}
 
-	p.addState(StateStructDef)
+	p.addState(StateCodeStructDef)
 }
 
-func handleStructPropAdd(p *Parser) {
+func handleStructAddProp(p *Parser[basegen.CodeGenerator]) {
 	prop_name := p.Tokens[p.cursor]
 	prop_type := p.consume(false)
-	p.codeGen.GenStructPropAdd(prop_name.Val, prop_type.Val)
+	(*p.genCode).GenStructAddProp(prop_name.Val, prop_type.Val)
 }
 
-func handleStructEnd(p *Parser) {
-	p.codeGen.GenStructEnd()
+func handleStructEnd(p *Parser[basegen.CodeGenerator]) {
+	(*p.genCode).GenStructEnd()
 	p.retrieveState()
 }
 
-func handleStructUse(p *Parser) {
+func handleStructUse(p *Parser[basegen.CodeGenerator]) {
 	struct_name := p.Tokens[p.cursor]
 	instance_name := p.consume(false)
 	new_state := p.consume(false)
@@ -119,26 +95,13 @@ func handleStructUse(p *Parser) {
 		fmt.Println(msg)
 	}
 
-	p.codeGen.GenStructIni(struct_name.Val, instance_name.Val)
-	p.addState(StateStructUse)
+	(*p.genCode).GenStructIni(struct_name.Val, instance_name.Val)
+	p.addState(StateCodeStructUsing)
 }
 
-func handleStructPropInfo(p *Parser) {
+func handleStructPropInfo(p *Parser[basegen.CodeGenerator]) {
 	prop_name := p.Tokens[p.cursor]
 	prop_val := p.consume(false)
 	is_string := prop_val.Kind == lexer.T_VAL_STR
-	p.codeGen.GenStructPropInfo(prop_name.Val, prop_val.Val, is_string)
-}
-
-func handleExportIni(p *Parser) {
-	el_name := p.consume(false)
-	p.consume(false)
-	p.codeGen.GenExport(el_name.Val)
-
-	p.addState(StateExporting)
-}
-
-func handleExportEnd(p *Parser) {
-	p.codeGen.GenExportEnd()
-	p.retrieveState()
+	(*p.genCode).GenStructInfoProp(prop_name.Val, prop_val.Val, is_string)
 }

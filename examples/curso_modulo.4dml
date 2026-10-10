@@ -1,5 +1,4 @@
 // Definir modelos
-/*
 definir QUESITO_OBJETIVO {
     opcoes          [
         `Ruim`, `Regular`,  `Bom`
@@ -7,6 +6,7 @@ definir QUESITO_OBJETIVO {
     ]
 }
 
+/*
 definir QUESITO_SUBJETIVO {
     assunto         `Respostas qualitativas`
     maxCaracteres   150

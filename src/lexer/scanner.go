@@ -110,17 +110,25 @@ func (self *TokenHandler) captureTokens() {
 				Col:  self.col,
 				Kind: T_SEP,
 			}
+			self.tick(1)
 			self.addToken()
-			self.eol = [2]int{self.lin, self.col}
 			self.StmtOrder++
 
 			self.sep[0] = self.lin
 			self.sep[1] = self.col
-			self.tick(1)
 			continue
 
 		case '\n':
 			self.addToken()
+
+			if self.sep[0] != 0 {
+				msg := "After separator was expected something at [%d:%d]"
+				self.errors = append(self.errors, TokenErr{
+					Lin: self.lin,
+					Col: self.col,
+					Msg: fmt.Sprintf(msg, self.sep[0], self.sep[1]),
+				})
+			}
 
 			if self.eol[0] == 0 {
 				self.token = Token{

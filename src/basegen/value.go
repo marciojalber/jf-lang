@@ -1,4 +1,4 @@
-package codegen
+package basegen
 
 import "github.com/marciojalber/dml4/src/lexer"
 

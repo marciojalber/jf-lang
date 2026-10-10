@@ -20,6 +20,10 @@ const (
 )
 
 func (self *TokenHandler) DebugTokens() {
+	msg := CBlue + "\nLEXING Tokens (%d):\n" + CNormal
+	msg = fmt.Sprintf(msg, len(self.tokens))
+	fmt.Println(msg)
+
 	headers := []string{
 		"  INI-FIM  ",
 		"  LIN:COL  ",
@@ -139,7 +143,7 @@ func (self *TokenHandler) DebugErrors() {
 		return
 	}
 
-	msg := CRed + "\nErrors (%d):\n" + CNormal
+	msg := CRed + "\nLEXING Errors (%d):\n" + CNormal
 	msg = fmt.Sprintf(msg, len(self.errors))
 	fmt.Println(msg)
 
