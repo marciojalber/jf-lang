@@ -1,6 +1,9 @@
 package lexer
 
-import "fmt"
+import (
+	"fmt"
+	"strconv"
+)
 
 type TokenKind uint8
 
@@ -183,6 +186,131 @@ func (self TokenKind) Name() string {
 
 	case T_STRUCT:
 		return "T_STRUCT"
+
+	default:
+		return fmt.Sprintf("[%d: UNDEFINED]", self)
+	}
+}
+
+func (self TokenKind) StrCod() string {
+	switch self {
+
+	case T_NONE:
+		return strconv.Itoa(int(T_NONE))
+
+	case T_INVALID:
+		return strconv.Itoa(int(T_INVALID))
+
+	case T_IDENT:
+		return strconv.Itoa(int(T_IDENT))
+
+	case T_TYPE_STR:
+		return strconv.Itoa(int(T_TYPE_STR))
+
+	case T_TYPE_BOOL:
+		return strconv.Itoa(int(T_TYPE_BOOL))
+
+	case T_TYPE_INT:
+		return strconv.Itoa(int(T_TYPE_INT))
+
+	case T_TYPE_FLOAT:
+		return strconv.Itoa(int(T_TYPE_FLOAT))
+
+	case T_TYPE_ADDR:
+		return strconv.Itoa(int(T_TYPE_ADDR))
+
+	case T_VAL_STR:
+		return strconv.Itoa(int(T_VAL_STR))
+
+	case T_CMT_LINE:
+		return strconv.Itoa(int(T_CMT_LINE))
+
+	case T_CMT_MULTILINE:
+		return strconv.Itoa(int(T_CMT_MULTILINE))
+
+	case T_COMP_CONST:
+		return strconv.Itoa(int(T_COMP_CONST))
+
+	case T_EOL:
+		return strconv.Itoa(int(T_EOL))
+
+	case T_SIGN_CMT_LINE:
+		return strconv.Itoa(int(T_SIGN_CMT_LINE))
+
+	case T_SIGN_CMT_MULTILINE:
+		return strconv.Itoa(int(T_SIGN_CMT_MULTILINE))
+
+	case T_SIGN_CMTMULT_CLOSE:
+		return strconv.Itoa(int(T_SIGN_CMTMULT_CLOSE))
+
+	case T_SIGN_COMP_CONST:
+		return strconv.Itoa(int(T_SIGN_COMP_CONST))
+
+	case T_SIGN_LABEL:
+		return strconv.Itoa(int(T_SIGN_LABEL))
+
+	case T_SIGN_STR:
+		return strconv.Itoa(int(T_SIGN_STR))
+
+	case T_OPEN_CURLY:
+		return strconv.Itoa(int(T_OPEN_CURLY))
+
+	case T_CLOSE_CURLY:
+		return strconv.Itoa(int(T_CLOSE_CURLY))
+
+	case T_OPEN_PAREN:
+		return strconv.Itoa(int(T_OPEN_PAREN))
+
+	case T_CLOSE_PAREN:
+		return strconv.Itoa(int(T_CLOSE_PAREN))
+
+	case T_OPEN_ATTRIB:
+		return strconv.Itoa(int(T_OPEN_ATTRIB))
+
+	case T_OPEN_BRACKET:
+		return strconv.Itoa(int(T_OPEN_BRACKET))
+
+	case T_CLOSE_BRACKET:
+		return strconv.Itoa(int(T_CLOSE_BRACKET))
+
+	case T_ASSIGN:
+		return strconv.Itoa(int(T_ASSIGN))
+
+	case T_DOT:
+		return strconv.Itoa(int(T_DOT))
+
+	case T_SEP:
+		return strconv.Itoa(int(T_SEP))
+
+	case T_PLUS:
+		return strconv.Itoa(int(T_PLUS))
+
+	case T_VAL_BOOL:
+		return strconv.Itoa(int(T_VAL_BOOL))
+
+	case T_VAL_INT:
+		return strconv.Itoa(int(T_VAL_INT))
+
+	case T_VAL_FLOAT:
+		return strconv.Itoa(int(T_VAL_FLOAT))
+
+	case T_VAL_NIL:
+		return strconv.Itoa(int(T_VAL_NIL))
+
+	case T_CONST:
+		return strconv.Itoa(int(T_CONST))
+
+	case T_DEF:
+		return strconv.Itoa(int(T_DEF))
+
+	case T_EXPORT:
+		return strconv.Itoa(int(T_EXPORT))
+
+	case T_MOD:
+		return strconv.Itoa(int(T_MOD))
+
+	case T_STRUCT:
+		return strconv.Itoa(int(T_STRUCT))
 
 	default:
 		return fmt.Sprintf("[%d: UNDEFINED]", self)
