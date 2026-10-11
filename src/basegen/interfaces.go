@@ -3,14 +3,17 @@ package basegen
 type DataGenerator interface {
 	GetData() string
 
-	GenConstDeclarate(symbol_nm, kind, val string)
+	GenExportIni()
 
-	GenExportIni(field_nm string)
-	GenExportEnd()
-
-	GenObjectIni(struct_nm string)
-	GenObjectAddValue(field_nm, val string, is_string bool)
+	GenObjectIni()
+	GenObjectAddValue(field_nm string)
 	GenObjectEnd()
+
+	GenListIni()
+	GenListEnd()
+
+	GenAddSeparator()
+	GenAddScalarValue(val string, is_string bool)
 }
 
 type CodeGenerator interface {
@@ -18,7 +21,7 @@ type CodeGenerator interface {
 
 	GenMod(mod_nm string)
 
-	GenConstDeclare(symbol_nm, kind, val string)
+	// GenConstDeclare(symbol_nm, kind, val string)
 
 	GenStructDef(struct_nm string)
 	GenStructAddProp(field_nm, type_nm string)
@@ -26,4 +29,8 @@ type CodeGenerator interface {
 
 	GenStructIni(struct_nm, instance_nm string)
 	GenStructInfoProp(field_nm, val string, is_string bool)
+}
+
+type GeneratorType interface {
+	*DataGenerator | *CodeGenerator
 }

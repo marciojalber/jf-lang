@@ -12,11 +12,22 @@ import (
 type ParserKind uint8
 
 const (
-	ParserKindData ParserKind = iota
-	ParserKindCode
+	DataParser ParserKind = iota
+	CodeParser
 )
 
-type Parser[T any] struct {
+func (self ParserKind) Name() string {
+	switch self {
+	case DataParser:
+		return "DataParser"
+	case CodeParser:
+		return "CodeParser"
+	default:
+		return ""
+	}
+}
+
+type Parser struct {
 	cursor int
 	Tokens []lexer.Token
 
@@ -26,34 +37,36 @@ type Parser[T any] struct {
 	Consts map[string]basegen.Value
 
 	kind    ParserKind
-	genData *basegen.DataGenerator
-	genCode *basegen.CodeGenerator
+	genData basegen.DataGenerator
+	genCode basegen.CodeGenerator
 }
 
-func NewParser[T any](tokens []lexer.Token, generic_gen T) Parser[T] {
-	parser := Parser[T]{
-		Tokens: tokens,
-		Consts: map[string]basegen.Value{},
+func NewParser(tokens []lexer.Token, generic_gen any) *Parser {
+	parser := &Parser{
+		Tokens:   tokens,
+		stateCur: StateGlobal,
+		Consts:   map[string]basegen.Value{},
 	}
 
-	switch gen := any(generic_gen).(type) {
+	switch generic_gen := generic_gen.(type) {
 
 	case basegen.DataGenerator:
-		parser.kind = ParserKindData
-		parser.genData = new(gen.(basegen.DataGenerator))
+		parser.kind = DataParser
+		parser.genData = generic_gen
 
 	case basegen.CodeGenerator:
-		parser.kind = ParserKindCode
-		parser.genCode = new(gen.(basegen.CodeGenerator))
+		parser.kind = CodeParser
+		parser.genCode = generic_gen
 	}
+
 	return parser
 }
 
-func (self *Parser[T]) HandleStmt() bool {
+func (self *Parser) HandleStmt() bool {
 	return false
 }
 
-func (self *Parser[T]) Parse() {
+func (self *Parser) Parse() {
 	for self.cursor < len(self.Tokens) {
 		tk := self.Tokens[self.cursor]
 		if tk.Ignore || tk.Kind == lexer.T_EOL {
@@ -61,33 +74,31 @@ func (self *Parser[T]) Parse() {
 			continue
 		}
 
-		var ok bool
 		switch self.kind {
-		case ParserKindData:
-			if fnParse, ok1 := stmtDataHandlers[self.stateCur][tk.Kind]; ok1 {
-				ok = ok1
+
+		case DataParser:
+			if fnParse, ok := stmtDataHandlers[self.stateCur][tk.Kind]; ok {
 				fnParse(self)
+				self.consume(true)
+				continue
 			}
 
-		}
-		if fnParse, ok := stmtHandlers[self.stateCur][tk.Kind]; ok {
-			fnParse(self)
-			cur_tk := self.consume(true)
-			if cur_tk.Kind != 0 && cur_tk.Kind != lexer.T_EOL {
-				fmt.Println("Was expected end of line here.")
-				self.consumeUtil(lexer.T_EOL)
+		case CodeParser:
+			if fnParse, ok := stmtCodeHandlers[self.stateCur][tk.Kind]; ok {
+				fnParse(self)
+				self.consume(true)
+				continue
 			}
-			continue
 		}
 
-		msg := "Parse not found for [%s] at [%s] state."
-		msg = fmt.Sprintf(msg, tk.Kind.Name(), self.stateCur.Name())
+		msg := "[%s.%s] has not parse method."
+		msg = fmt.Sprintf(msg, self.stateCur.Name(), tk.Kind.Name())
 		fmt.Println(msg)
 		self.consumeUtil(lexer.T_EOL)
 	}
 }
 
-func (self *Parser[T]) handleConst() {
+func (self *Parser) handleConst() {
 	name := self.consume(false)
 	val := self.consume(false)
 
@@ -132,7 +143,7 @@ func (self *Parser[T]) handleConst() {
 	}
 }
 
-func (self *Parser[T]) consume(accept_eol bool) lexer.Token {
+func (self *Parser) consume(accept_eol bool) lexer.Token {
 	for {
 		next_cursor := self.cursor + 1
 		if next_cursor >= len(self.Tokens) {
@@ -154,7 +165,7 @@ func (self *Parser[T]) consume(accept_eol bool) lexer.Token {
 	return lexer.Token{}
 }
 
-func (self *Parser[T]) consumeUtil(kinds ...lexer.TokenKind) lexer.Token {
+func (self *Parser) consumeUtil(kinds ...lexer.TokenKind) lexer.Token {
 	for {
 		self.cursor++
 		if self.cursor >= len(self.Tokens) {
@@ -174,31 +185,36 @@ func (self *Parser[T]) consumeUtil(kinds ...lexer.TokenKind) lexer.Token {
 	return lexer.Token{}
 }
 
-func (self *Parser[T]) GetResult() string {
-	switch gen := any(self.gen).(type) {
-	case basegen.DataGenerator:
-		return gen.(basegen.DataGenerator).GetData()
-	case basegen.CodeGenerator:
-		return gen.(basegen.CodeGenerator).GetCode()
+func (self *Parser) GetResult() string {
+	switch self.kind {
+
+	case DataParser:
+		return self.genData.GetData()
+
+	case CodeParser:
+		return self.genCode.GetCode()
+
 	default:
 		return ""
 	}
 }
 
-func (self *Parser[T]) DebugValues() {
+func (self *Parser) DebugValues() {
 	fmt.Println("\nCONSTANTS:")
 	fmt.Println(self.Consts)
 	fmt.Println()
 }
 
-func (self *Parser[T]) DebugContent() {
-	switch gen := any(self.gen).(type) {
-	case basegen.DataGenerator:
+func (self *Parser) DebugContent() {
+	switch self.kind {
+
+	case DataParser:
 		fmt.Println("\nDATA:")
-		fmt.Print(gen.(basegen.DataGenerator).GetData())
-	case basegen.CodeGenerator:
+		fmt.Print(self.genData.GetData())
+
+	case CodeParser:
 		fmt.Println("\nCODE:")
-		fmt.Print(gen.(basegen.CodeGenerator).GetCode())
+		fmt.Print(self.genCode.GetCode())
 	}
 
 	fmt.Println()

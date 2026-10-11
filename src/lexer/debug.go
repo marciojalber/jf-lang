@@ -20,8 +20,8 @@ const (
 )
 
 func (self *TokenHandler) DebugTokens() {
-	msg := CBlue + "\nLEXING Tokens (%d):\n" + CNormal
-	msg = fmt.Sprintf(msg, len(self.tokens))
+	msg := CBlue + "\nLEXING %s - Tokens (%d):\n" + CNormal
+	msg = fmt.Sprintf(msg, self.filename, len(self.tokens))
 	fmt.Println(msg)
 
 	headers := []string{
@@ -143,8 +143,8 @@ func (self *TokenHandler) DebugErrors() {
 		return
 	}
 
-	msg := CRed + "\nLEXING Errors (%d):\n" + CNormal
-	msg = fmt.Sprintf(msg, len(self.errors))
+	msg := CRed + "\nLEXING %s - Errors (%d):\n" + CNormal
+	msg = fmt.Sprintf(msg, self.filename, len(self.errors))
 	fmt.Println(msg)
 
 	for _, err := range self.errors {

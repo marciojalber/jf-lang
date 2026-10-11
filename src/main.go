@@ -1,8 +1,9 @@
 package main
 
 import (
+	"fmt"
+
 	"github.com/marciojalber/dml4/src/basegen"
-	"github.com/marciojalber/dml4/src/generators/code/gogen"
 	"github.com/marciojalber/dml4/src/generators/data/jsongen"
 	"github.com/marciojalber/dml4/src/lexer"
 	"github.com/marciojalber/dml4/src/parse"
@@ -32,18 +33,22 @@ func main() {
 	// Go
 	targets := []any{
 		GenData[basegen.DataGenerator]{fname: "examples/curso_modulo.4dml", gen: &jsongen.DataGen{}},
-		GenData[basegen.CodeGenerator]{fname: "game/levels.4dml", gen: &gogen.CodeGen{}},
+		// GenData[basegen.CodeGenerator]{fname: "game/levels.4dml", gen: &gogen.CodeGen{}},
 	}
 
 	for _, item := range targets {
 		switch gen := item.(type) {
+
 		case GenData[basegen.DataGenerator]:
-			doParse[basegen.DataGenerator](gen.fname, gen.gen, aliases)
+			doParse(gen.fname, gen.gen, aliases)
+
+		case GenData[basegen.CodeGenerator]:
+			doParse(gen.fname, gen.gen, aliases)
 		}
 	}
 }
 
-func doParse[T any](fname string, gen T, aliases map[string]string) {
+func doParse(fname string, gen any, aliases map[string]string) {
 	scanner = lexer.NewScanner(fname, aliases)
 	ok := scanner.Scan()
 	scanner.DebugTokens()
@@ -54,6 +59,9 @@ func doParse[T any](fname string, gen T, aliases map[string]string) {
 	}
 
 	parser := parse.NewParser(scanner.Tokens(), gen)
+	msg := lexer.CBlue + "PARSING %s\n" + lexer.CNormal
+	msg = fmt.Sprintf(msg, fname)
+	fmt.Println(msg)
 	parser.Parse()
 	parser.DebugValues()
 	parser.DebugContent()
