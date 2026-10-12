@@ -55,6 +55,13 @@ func (self *Parser) Parse() {
 		p.parse()
 		self.cursor++
 	}
+
+	switch self.kind {
+	case DataParser:
+		self.genData.Translate(self.irs)
+	case CodeParser:
+		self.genCode.Translate(self.irs)
+	}
 }
 
 func (self *Parser) addHandler(newHandler StateHandler) {
@@ -130,13 +137,11 @@ func (self *Parser) DebugContent() {
 
 	case DataParser:
 		fmt.Println("\nDATA:")
+		fmt.Println(self.genData.GetData())
 
 	case CodeParser:
 		fmt.Println("\nCODE:")
-	}
-
-	for _, ir := range self.irs {
-		fmt.Println(ir)
+		fmt.Println(self.genCode.GetCode())
 	}
 
 	fmt.Println()

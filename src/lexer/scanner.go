@@ -79,7 +79,7 @@ func (self *TokenHandler) captureTokens() {
 			self.tick(1)
 
 		case ',':
-			if self.eol[1] != 0 {
+			if self.eol[0] != 0 {
 				msg := "Separator unexpected. End of line found at [%d:%d]"
 				self.errors = append(self.errors, TokenErr{
 					Lin: self.lin,
@@ -91,7 +91,9 @@ func (self *TokenHandler) captureTokens() {
 				continue
 			}
 
-			if self.sep[0] != 0 {
+			if self.token.Kind != T_NONE {
+				self.addToken()
+			} else if self.sep[0] != 0 {
 				msg := "One separator was already used at [%d:%d]"
 				self.errors = append(self.errors, TokenErr{
 					Lin: self.lin,
@@ -103,7 +105,8 @@ func (self *TokenHandler) captureTokens() {
 				continue
 			}
 
-			self.addToken()
+			lin := self.lin
+			col := self.col
 			self.token = Token{
 				Ini:  self.cursor,
 				Lin:  self.lin,
@@ -114,8 +117,7 @@ func (self *TokenHandler) captureTokens() {
 			self.addToken()
 			self.StmtOrder++
 
-			self.sep[0] = self.lin
-			self.sep[1] = self.col
+			self.sep = [2]int{lin, col}
 			continue
 
 		case '\n':
@@ -240,6 +242,15 @@ func (self *TokenHandler) CaptureSymbol() bool {
 			case T_CLOSE_BRACKET,
 				T_CLOSE_PAREN,
 				T_CLOSE_CURLY:
+
+				if self.sep[0] != 0 {
+					msg := "Expected some value after `%s`."
+					self.errors = append(self.errors, TokenErr{
+						Lin: self.sep[0],
+						Col: self.sep[1],
+						Msg: fmt.Sprintf(msg, T_SEP.Pattern()),
+					})
+				}
 
 				len_pending := len(self.scopePending)
 
@@ -392,8 +403,7 @@ func (self *TokenHandler) addToken() {
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
 	self.eol = [2]int{0, 0}
-	self.sep[0] = 0
-	self.sep[1] = 0
+	self.sep = [2]int{0, 0}
 }
 
 func (self *TokenHandler) tick(tot int) {

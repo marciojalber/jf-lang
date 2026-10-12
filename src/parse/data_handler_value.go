@@ -16,9 +16,11 @@ func (self *DataHandlerValue) parse() {
 
 	switch tk.Kind {
 	case lexer.T_OPEN_CURLY:
+		self.parser.addIR("obj-ini")
 		self.parser.changeHandler(&DataHandlerGetObject{})
 
 	case lexer.T_OPEN_BRACKET:
+		self.parser.addIR("list-ini")
 		self.parser.changeHandler(&DataHandlerGetList{})
 
 	case lexer.T_VAL_BOOL,
@@ -26,14 +28,18 @@ func (self *DataHandlerValue) parse() {
 		lexer.T_VAL_INT,
 		lexer.T_VAL_NIL,
 		lexer.T_VAL_STR:
-		if tk.Kind == lexer.T_VAL_STR {
-			ir := "push " + tk.Kind.StrCod() + " "
-			self.parser.addIR(ir + strings.Trim(fmt.Sprint([]byte(tk.Val)), "[]"))
-			self.parser.subHandler()
-			return
+
+		ir := "val-push "
+		switch tk.Kind {
+		case lexer.T_VAL_STR:
+			ir += tk.Kind.GetValName() + " " + strings.Trim(fmt.Sprint([]byte(tk.Val)), "[]")
+		case lexer.T_VAL_NIL:
+			ir += "nil"
+		default:
+			ir += "num " + tk.Val
 		}
 
-		self.parser.addIR("push " + tk.Kind.StrCod() + " " + tk.Val)
+		self.parser.addIR(ir)
 		self.parser.subHandler()
 	}
 }

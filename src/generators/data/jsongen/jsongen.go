@@ -1,98 +1,63 @@
 package jsongen
 
 import (
-	"encoding/json"
-	"log"
+	"strconv"
 	"strings"
 )
 
-const (
-	typeResNone uint8 = iota
-	typeResPrimitive
-	typeResArr
-	typeResObj
-)
-
 type DataGen struct {
-	typeRes   uint8
-	code      []string
-	exporting bool
-	exported  bool
-	firstItem []bool
-}
-
-func (self *DataGen) addCode(line string) {
-	self.code = append(self.code, line)
+	code []string
 }
 
 func (self *DataGen) GetData() string {
-	if self.typeRes == typeResObj {
-		return "{" + strings.Join(self.code, "") + "}"
-	}
-
 	return strings.Join(self.code, "")
 }
 
-func (self *DataGen) GenExportIni() {
-	if self.exported {
-		log.Fatal("Data was already exported.")
-	}
-
-	self.exporting = true
+func (self *DataGen) addCode(code string) {
+	self.code = append(self.code, code)
 }
 
-func (self *DataGen) GenObjectIni() {
-	code := self.GetSequentialComma() + "{"
+func (self *DataGen) Translate(irs []string) {
+	for _, ir := range irs {
+		parts := strings.Split(ir, " ")
+		switch parts[0] {
 
-	self.firstItem = append(self.firstItem, true)
-	self.addCode(code)
-}
+		case "list-ini":
+			self.addCode("[")
 
-func (self *DataGen) GenObjectAddValue(field_nm string) {
-	code := self.GetSequentialComma() + "\"" + field_nm + "\":"
-	self.addCode(code)
-}
+		case "list-end":
+			self.addCode("]")
 
-func (self *DataGen) GenObjectEnd() {
-	self.firstItem = self.firstItem[:len(self.firstItem)-1]
-	self.addCode("}")
-}
+		case "obj-ini":
+			self.addCode("{")
 
-func (self *DataGen) GenListIni() {
-	code := self.GetSequentialComma() + "["
-	self.addCode(code)
-}
+		case "obj-prop":
+			self.addCode("\"" + parts[1] + "\":")
 
-func (self *DataGen) GenListEnd() {
-	self.addCode("]")
-}
+		case "obj-end":
+			self.addCode("}")
 
-func (self *DataGen) GenAddSeparator() {
-	self.addCode("")
-}
+		case "items-sep":
+			self.addCode(",")
 
-func (self *DataGen) GenAddScalarValue(val string, is_string bool) {
-	if is_string {
-		b, _ := json.Marshal(val)
-		val = string(b)
-	}
+		case "val-push":
+			switch parts[1] {
+			case "str":
+				parts = parts[2:]
+				b := make([]byte, len(parts))
+				for _, numstr := range parts {
+					numint, _ := strconv.Atoi(numstr)
+					b = append(b, byte(numint))
+				}
+				self.addCode("\"" + string(b) + "\"")
+			case "nil":
+				self.addCode("null")
+			default:
+				self.addCode(parts[2])
+			}
 
-	self.addCode(val)
-}
-
-//
-// Auxiliar methods
-//
-
-func (self *DataGen) GetSequentialComma() string {
-	res := ""
-	last_item := len(self.firstItem)
-	if last_item != 0 {
-		if !self.firstItem[last_item-1] {
-			res = ","
+		default:
+			self.addCode(ir)
 		}
-		self.firstItem[last_item-1] = false
 	}
-
-	return res
 }

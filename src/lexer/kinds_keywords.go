@@ -516,6 +516,23 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 	}
 }
 
+func (self TokenKind) GetValName() string {
+	switch self {
+	case T_VAL_STR:
+		return "str"
+	case T_VAL_BOOL:
+		return "bool"
+	case T_VAL_INT:
+		return "int"
+	case T_VAL_FLOAT:
+		return "float"
+	case T_VAL_NIL:
+		return "nil"
+	default:
+		return ""
+	}
+}
+
 func (self TokenKind) GetScopeCloser() TokenKind {
 	switch self {
 

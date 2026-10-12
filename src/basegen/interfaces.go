@@ -1,22 +1,12 @@
 package basegen
 
 type DataGenerator interface {
+	Translate([]string)
 	GetData() string
-
-	GenExportIni()
-
-	GenObjectIni()
-	GenObjectAddValue(field_nm string)
-	GenObjectEnd()
-
-	GenListIni()
-	GenListEnd()
-
-	GenAddSeparator()
-	GenAddScalarValue(val string, is_string bool)
 }
 
 type CodeGenerator interface {
+	Translate([]string)
 	GetCode() string
 
 	GenMod(mod_nm string)

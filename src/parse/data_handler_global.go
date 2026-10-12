@@ -7,27 +7,28 @@ import (
 )
 
 type DataHandlerGlobal struct {
-	exported bool
+	exported [2]int
 	StateHandlerBasic
 }
 
-func (self DataHandlerGlobal) parse() {
-	if self.exported {
-		log.Fatal("Data was already exported.")
-	}
-
+func (self *DataHandlerGlobal) parse() {
 	tk := self.parser.getToken()
 
 	switch tk.Kind {
 
 	case lexer.T_EOL:
+		return
 
 	case lexer.T_EXPORT:
-		self.exported = true
-		self.parser.addIR("start exporting")
+		if self.exported[0] != 0 {
+			msg := "[%d:%d] Data was already exported at [%d:%d]"
+			log.Fatalf(msg, tk.Lin, tk.Col, self.exported[0], self.exported[1])
+		}
+
+		self.exported = [2]int{tk.Lin, tk.Col}
 		self.parser.addHandler(&DataHandlerValue{})
 
 	default:
-		log.Fatalf("Wasn't expected %s.", tk.Kind.Name())
+		self.expected("export")
 	}
 }
