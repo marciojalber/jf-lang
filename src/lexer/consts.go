@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func (self TokenHandler) GetConstVal(tk Token) string {
+func (self Scanner) GetConstVal(tk Token) string {
 	switch tk.Val {
 
 	case "FILE":

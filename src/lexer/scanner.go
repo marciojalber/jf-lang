@@ -12,7 +12,7 @@ type TokenErr struct {
 	Msg string
 }
 
-type TokenHandler struct {
+type Scanner struct {
 	filename string
 	data     []rune
 	length   int
@@ -36,7 +36,7 @@ type TokenHandler struct {
 	errors []TokenErr
 }
 
-func NewScanner(fname string, aliases map[string]string) *TokenHandler {
+func NewScanner(fname string, aliases map[string]string) *Scanner {
 	_data, err := os.ReadFile(fname)
 	if err != nil {
 		msg := "File [%s] not found."
@@ -47,7 +47,7 @@ func NewScanner(fname string, aliases map[string]string) *TokenHandler {
 	lin := 1
 	col := 1
 
-	return &TokenHandler{
+	return &Scanner{
 		filename: fname,
 		data:     data,
 		length:   len(data),
@@ -61,14 +61,22 @@ func NewScanner(fname string, aliases map[string]string) *TokenHandler {
 	}
 }
 
-func (self *TokenHandler) Scan() bool {
+func (self *Scanner) Filename() string {
+	return self.filename
+}
+
+func (self *Scanner) Tokens() []Token {
+	return self.tokens
+}
+
+func (self *Scanner) Scan() bool {
 	self.captureTokens()
 	self.captureScopeErrors()
 	self.captureCommentErrors()
 	return len(self.errors) == 0
 }
 
-func (self *TokenHandler) captureTokens() {
+func (self *Scanner) captureTokens() {
 	for self.cursor < self.length {
 		char := self.data[self.cursor]
 
@@ -191,7 +199,7 @@ func (self *TokenHandler) captureTokens() {
 	self.addToken()
 }
 
-func (self *TokenHandler) GetKindFromFirstChar() bool {
+func (self *Scanner) GetKindFromFirstChar() bool {
 	char := self.data[self.cursor]
 
 	if (char|32) >= 'a' && (char|32) <= 'z' || char == '_' {
@@ -209,7 +217,7 @@ func (self *TokenHandler) GetKindFromFirstChar() bool {
 	return false
 }
 
-func (self *TokenHandler) CaptureSymbol() bool {
+func (self *Scanner) CaptureSymbol() bool {
 	for i := range symbols {
 		if self.cursor+symbols[i].Length-1 >= self.length {
 			continue
@@ -315,7 +323,7 @@ func (self *TokenHandler) CaptureSymbol() bool {
 	return false
 }
 
-func (self *TokenHandler) GetKindFromSequentialChar() bool {
+func (self *Scanner) GetKindFromSequentialChar() bool {
 	char := self.data[self.cursor]
 
 	switch self.token.Kind {
@@ -364,7 +372,7 @@ func (self *TokenHandler) GetKindFromSequentialChar() bool {
 	return false
 }
 
-func (self *TokenHandler) addToken() {
+func (self *Scanner) addToken() {
 	if self.token.Kind == 0 {
 		return
 	}
@@ -406,11 +414,7 @@ func (self *TokenHandler) addToken() {
 	self.sep = [2]int{0, 0}
 }
 
-func (self *TokenHandler) tick(tot int) {
+func (self *Scanner) tick(tot int) {
 	self.col += tot
 	self.cursor += tot
-}
-
-func (self *TokenHandler) Tokens() []Token {
-	return self.tokens
 }

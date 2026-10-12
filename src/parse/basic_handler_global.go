@@ -2,7 +2,6 @@ package parse
 
 import (
 	"fmt"
-	"log"
 )
 
 type StateHandler interface {
@@ -26,7 +25,8 @@ func (self *StateHandlerBasic) sendError(msg string) {
 		mainMsg += ". " + msg
 	}
 
-	log.Fatalf(mainMsg)
+	tk := self.parser.getToken()
+	self.parser.addError(mainMsg, tk.Lin, tk.Col)
 }
 
 func (self *StateHandlerBasic) expected(msg string) {

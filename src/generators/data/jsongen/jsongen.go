@@ -3,42 +3,44 @@ package jsongen
 import (
 	"strconv"
 	"strings"
+
+	"github.com/marciojalber/dml4/src/basegen"
 )
 
 type DataGen struct {
-	code []string
+	basegen.BaseGen
 }
 
-func (self *DataGen) GetData() string {
-	return strings.Join(self.code, "")
+func (self *DataGen) Format() string {
+	return "JSON"
 }
 
-func (self *DataGen) addCode(code string) {
-	self.code = append(self.code, code)
+func (self *DataGen) GetResult() string {
+	return strings.Join(self.Code(), "")
 }
 
-func (self *DataGen) Translate(irs []string) {
+func (self *DataGen) Translate(irs []string) bool {
 	for _, ir := range irs {
 		parts := strings.Split(ir, " ")
 		switch parts[0] {
 
 		case "list-ini":
-			self.addCode("[")
+			self.AddCode("[")
 
 		case "list-end":
-			self.addCode("]")
+			self.AddCode("]")
 
 		case "obj-ini":
-			self.addCode("{")
+			self.AddCode("{")
 
 		case "obj-prop":
-			self.addCode("\"" + parts[1] + "\":")
+			self.AddCode("\"" + parts[1] + "\":")
 
 		case "obj-end":
-			self.addCode("}")
+			self.AddCode("}")
 
 		case "items-sep":
-			self.addCode(",")
+			self.AddCode(",")
 
 		case "val-push":
 			switch parts[1] {
@@ -49,15 +51,17 @@ func (self *DataGen) Translate(irs []string) {
 					numint, _ := strconv.Atoi(numstr)
 					b = append(b, byte(numint))
 				}
-				self.addCode("\"" + string(b) + "\"")
+				self.AddCode("\"" + string(b) + "\"")
 			case "nil":
-				self.addCode("null")
+				self.AddCode("null")
 			default:
-				self.addCode(parts[2])
+				self.AddCode(parts[2])
 			}
 
 		default:
-			self.addCode(ir)
+			self.AddError(ir)
 		}
 	}
+
+	return true
 }

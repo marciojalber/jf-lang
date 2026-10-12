@@ -3,10 +3,16 @@ package gogen
 import (
 	"encoding/json"
 	"strings"
+
+	"github.com/marciojalber/dml4/src/basegen"
 )
 
 type CodeGen struct {
-	code []string
+	basegen.BaseGen
+}
+
+func (self *CodeGen) Format() string {
+	return "Go"
 }
 
 func (self *CodeGen) goType(typ string) string {
@@ -22,40 +28,40 @@ func (self *CodeGen) goType(typ string) string {
 	return "[UNKOWN TYPE " + typ + "]"
 }
 
-func (self *CodeGen) addLine(line string) {
-	self.code = append(self.code, line)
-}
-
 //
 // IMPLEMENTATION OF CodeGenerator
 //
 
-func (self *CodeGen) GetCode() string {
-	return strings.Join(self.code, "\n")
+func (self *CodeGen) GetResult() string {
+	return strings.Join(self.Code(), "\n")
+}
+
+func (self *CodeGen) Translate(code []string) bool {
+	return false
 }
 
 func (self *CodeGen) GenMod(mod_nm string) {
-	self.addLine("package " + mod_nm + "\n")
+	self.AddCode("package " + mod_nm + "\n")
 }
 
 func (self *CodeGen) GenConstDeclare(symbol_nm, kind, val string) {
-	self.addLine("const " + symbol_nm + " " + kind + " = " + val)
+	self.AddCode("const " + symbol_nm + " " + kind + " = " + val)
 }
 
 func (self *CodeGen) GenStructDef(struct_nm string) {
-	self.addLine("type " + struct_nm + " struct {\n")
+	self.AddCode("type " + struct_nm + " struct {\n")
 }
 
 func (self *CodeGen) GenStructAddProp(field_nm, type_nm string) {
-	self.addLine("    " + field_nm + " " + self.goType(type_nm))
+	self.AddCode("    " + field_nm + " " + self.goType(type_nm))
 }
 
 func (self *CodeGen) GenStructEnd() {
-	self.addLine("}\n\n")
+	self.AddCode("}\n\n")
 }
 
 func (self *CodeGen) GenStructIni(struct_nm, instance_nm string) {
-	self.addLine("var " + struct_nm + instance_nm + " = " + struct_nm + "{")
+	self.AddCode("var " + struct_nm + instance_nm + " = " + struct_nm + "{")
 }
 
 func (self *CodeGen) GenStructInfoProp(field_nm, val string, is_string bool) {
@@ -64,5 +70,5 @@ func (self *CodeGen) GenStructInfoProp(field_nm, val string, is_string bool) {
 		val = string(b)
 	}
 
-	self.addLine("    " + field_nm + ": " + val + ",")
+	self.AddCode("    " + field_nm + ": " + val + ",")
 }

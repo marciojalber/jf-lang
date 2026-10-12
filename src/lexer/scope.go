@@ -2,7 +2,7 @@ package lexer
 
 import "fmt"
 
-func (self *TokenHandler) captureScopeErrors() {
+func (self *Scanner) captureScopeErrors() {
 	if len(self.scopePending) != 0 {
 		for _, val := range self.scopePending {
 			tk := self.tokens[val[0]]

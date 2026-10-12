@@ -19,7 +19,7 @@ const (
 	SUnder = "\033[4m"
 )
 
-func (self *TokenHandler) DebugTokens() {
+func (self *Scanner) DebugTokens() {
 	msg := CBlue + "\nLEXING %s - Tokens (%d):\n" + CNormal
 	msg = fmt.Sprintf(msg, self.filename, len(self.tokens))
 	fmt.Println(msg)
@@ -138,7 +138,7 @@ func (self *TokenHandler) DebugTokens() {
 	fmt.Println()
 }
 
-func (self *TokenHandler) DebugErrors() {
+func (self *Scanner) DebugErrors() {
 	if len(self.errors) == 0 {
 		return
 	}

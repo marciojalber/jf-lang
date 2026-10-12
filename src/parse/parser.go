@@ -1,51 +1,45 @@
 package parse
 
 import (
-	"fmt"
-	"log"
-
 	"github.com/marciojalber/dml4/src/basegen"
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
 type Parser struct {
-	cursor int
-	Tokens []lexer.Token
-	Consts map[string]basegen.Value
+	cursor  int
+	scanner lexer.Scanner
+	Consts  map[string]basegen.Value
 
-	kind    ParserKind
-	genData basegen.DataGenerator
-	genCode basegen.CodeGenerator
+	kind ParserKind
 
 	HandlerQueue []StateHandler
 	irs          []string
+	errors       []lexer.TokenErr
 }
 
-func NewParser(tokens []lexer.Token, generic_gen any) *Parser {
+func NewParser(scanner lexer.Scanner, kind basegen.GenKind) *Parser {
 	parser := &Parser{
-		Tokens: tokens,
-		Consts: map[string]basegen.Value{},
+		scanner: scanner,
+		Consts:  map[string]basegen.Value{},
 	}
 
-	switch generic_gen := generic_gen.(type) {
+	switch kind {
 
-	case basegen.DataGenerator:
+	case basegen.GenData:
 		parser.kind = DataParser
-		parser.genData = generic_gen
 		parser.addHandler(&DataHandlerGlobal{})
 
-	case basegen.CodeGenerator:
+	case basegen.GenCode:
 		parser.kind = CodeParser
-		parser.genCode = generic_gen
 		parser.addHandler(&CodeHandlerGlobal{})
 	}
 
 	return parser
 }
 
-func (self *Parser) Parse() {
-	for self.cursor < len(self.Tokens) {
-		tk := self.Tokens[self.cursor]
+func (self *Parser) Parse() bool {
+	for self.cursor < len(self.scanner.Tokens()) {
+		tk := self.scanner.Tokens()[self.cursor]
 		if tk.Ignore {
 			self.cursor++
 			continue
@@ -56,12 +50,15 @@ func (self *Parser) Parse() {
 		self.cursor++
 	}
 
-	switch self.kind {
-	case DataParser:
-		self.genData.Translate(self.irs)
-	case CodeParser:
-		self.genCode.Translate(self.irs)
-	}
+	return len(self.errors) == 0
+}
+
+func (self *Parser) addError(msg string, lin, col int) {
+	self.errors = append(self.errors, lexer.TokenErr{
+		Lin: lin,
+		Col: col,
+		Msg: msg,
+	})
 }
 
 func (self *Parser) addHandler(newHandler StateHandler) {
@@ -81,28 +78,30 @@ func (self *Parser) changeHandler(newHandler StateHandler) {
 func (self *Parser) subHandler() {
 	tot := len(self.HandlerQueue)
 	if tot == 0 {
-		log.Fatal("No parser in the queue to subtract.")
+		tk := self.getToken()
+		self.addError("No parser in the queue to subtract.", tk.Lin, tk.Col)
+		return
 	}
 
 	self.HandlerQueue = self.HandlerQueue[:tot-1]
 }
 
 func (self *Parser) getToken() lexer.Token {
-	return self.Tokens[self.cursor]
+	return self.scanner.Tokens()[self.cursor]
 }
 
 func (self *Parser) consume() lexer.Token {
 	for {
 		self.cursor++
-		if self.cursor >= len(self.Tokens) {
+		if self.cursor >= len(self.scanner.Tokens()) {
 			break
 		}
 
-		if self.Tokens[self.cursor].Ignore {
+		if self.scanner.Tokens()[self.cursor].Ignore {
 			continue
 		}
 
-		return self.Tokens[self.cursor]
+		return self.scanner.Tokens()[self.cursor]
 	}
 
 	return lexer.Token{}
@@ -112,37 +111,6 @@ func (self *Parser) addIR(ir string) {
 	self.irs = append(self.irs, ir)
 }
 
-func (self *Parser) GetResult() string {
-	switch self.kind {
-
-	case DataParser:
-		return self.genData.GetData()
-
-	case CodeParser:
-		return self.genCode.GetCode()
-
-	default:
-		return ""
-	}
-}
-
-func (self *Parser) DebugValues() {
-	fmt.Println("\nCONSTANTS:")
-	fmt.Println(self.Consts)
-	fmt.Println()
-}
-
-func (self *Parser) DebugContent() {
-	switch self.kind {
-
-	case DataParser:
-		fmt.Println("\nDATA:")
-		fmt.Println(self.genData.GetData())
-
-	case CodeParser:
-		fmt.Println("\nCODE:")
-		fmt.Println(self.genCode.GetCode())
-	}
-
-	fmt.Println()
+func (self *Parser) GetResult() []string {
+	return self.irs
 }

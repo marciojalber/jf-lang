@@ -4,18 +4,21 @@ import (
 	"fmt"
 
 	"github.com/marciojalber/dml4/src/basegen"
+	"github.com/marciojalber/dml4/src/generators/code/gogen"
 	"github.com/marciojalber/dml4/src/generators/data/jsongen"
+	"github.com/marciojalber/dml4/src/generators/data/tomlgen"
+	"github.com/marciojalber/dml4/src/generators/data/yamlgen"
 	"github.com/marciojalber/dml4/src/lexer"
 	"github.com/marciojalber/dml4/src/parse"
 )
 
-type GenData[T any] struct {
+type ToGen struct {
 	fname string
-	gen   T
+	gen   basegen.GenKind
 }
 
 var (
-	scanner *lexer.TokenHandler
+	scanner *lexer.Scanner
 )
 
 func main() {
@@ -31,24 +34,18 @@ func main() {
 	}
 
 	// Go
-	targets := []any{
-		GenData[basegen.DataGenerator]{fname: "examples/curso_modulo.4dml", gen: &jsongen.DataGen{}},
-		// GenData[basegen.CodeGenerator]{fname: "game/levels.4dml", gen: &gogen.CodeGen{}},
+	targets := []ToGen{
+		{fname: "examples/curso_modulo.4dml", gen: basegen.GenData},
+		// {fname: "game/levels.4dml", gen: basegen.GenCode},
 	}
 
 	for _, item := range targets {
-		switch gen := item.(type) {
-
-		case GenData[basegen.DataGenerator]:
-			doParse(gen.fname, gen.gen, aliases)
-
-		case GenData[basegen.CodeGenerator]:
-			doParse(gen.fname, gen.gen, aliases)
-		}
+		doParse(item.fname, item.gen, aliases)
 	}
 }
 
-func doParse(fname string, gen any, aliases map[string]string) {
+func doParse(fname string, gen basegen.GenKind, aliases map[string]string) {
+	// SCAN
 	scanner = lexer.NewScanner(fname, aliases)
 	ok := scanner.Scan()
 	scanner.DebugTokens()
@@ -58,11 +55,44 @@ func doParse(fname string, gen any, aliases map[string]string) {
 		return
 	}
 
-	parser := parse.NewParser(scanner.Tokens(), gen)
-	msg := lexer.CBlue + "PARSING %s\n" + lexer.CNormal
-	msg = fmt.Sprintf(msg, fname)
-	fmt.Println(msg)
-	parser.Parse()
-	parser.DebugValues()
-	parser.DebugContent()
+	// PARSE
+	parser := parse.NewParser(*scanner, basegen.GenData)
+	ok = parser.Parse()
+	parser.DebugIRs()
+
+	if !ok {
+		parser.DebugErrors()
+		return
+	}
+
+	// TRANSLATE
+	irs := parser.GetResult()
+
+	var translators []basegen.CodeGenerator
+
+	switch gen {
+
+	case basegen.GenData:
+		translators = []basegen.CodeGenerator{
+			&jsongen.DataGen{},
+			&tomlgen.DataGen{},
+			&yamlgen.DataGen{},
+		}
+
+	case basegen.GenCode:
+		translators = []basegen.CodeGenerator{&gogen.CodeGen{}}
+	}
+
+	for _, translator := range translators {
+		ok := translator.Translate(irs)
+		if !ok {
+			parser.DebugErrors()
+			continue
+		}
+
+		fmt.Println()
+		fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
+		fmt.Println(translator.GetResult())
+		fmt.Println()
+	}
 }

@@ -1,6 +1,6 @@
 package lexer
 
-func (self *TokenHandler) CaptureString() {
+func (self *Scanner) CaptureString() {
 	self.col++
 	self.token = Token{
 		Ini:  self.cursor,

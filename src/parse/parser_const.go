@@ -1,7 +1,7 @@
 package parse
 
 import (
-	"log"
+	"fmt"
 	"strconv"
 
 	"github.com/marciojalber/dml4/src/basegen"
@@ -48,7 +48,7 @@ func (self *Parser) handleConst() {
 		}
 
 	default:
-		msg := "[%d:%d] Type '%s' don't supported for consts."
-		log.Fatalf(msg, val.Lin, val.Col, val.Val)
+		msg := fmt.Sprintf("Type '%s' don't supported for consts.", val.Val)
+		self.addError(msg, val.Lin, val.Col)
 	}
 }

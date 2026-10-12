@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func (self *TokenHandler) CaptureLineComment() {
+func (self *Scanner) CaptureLineComment() {
 	self.tick(2)
 	self.token = Token{
 		Ini:    self.token.Ini,
@@ -38,7 +38,7 @@ func (self *TokenHandler) CaptureLineComment() {
 	}
 }
 
-func (self *TokenHandler) CaptureMultilineComment() {
+func (self *Scanner) CaptureMultilineComment() {
 	self.multiCmt = append(self.multiCmt, [2]int{self.lin, self.col})
 	self.tick(2)
 	self.token = Token{
@@ -83,7 +83,7 @@ func (self *TokenHandler) CaptureMultilineComment() {
 	}
 }
 
-func (self *TokenHandler) captureCommentErrors() {
+func (self *Scanner) captureCommentErrors() {
 	if len(self.multiCmt) != 0 {
 		for _, item := range self.multiCmt {
 			msg := "Multiline comment opened at [%d:%d] and not closed."
