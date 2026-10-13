@@ -68,31 +68,42 @@ func doParse(fname string, gen basegen.GenKind, aliases map[string]string) {
 	// TRANSLATE
 	irs := parser.GetResult()
 
-	var translators []basegen.CodeGenerator
-
 	switch gen {
 
 	case basegen.GenData:
-		translators = []basegen.CodeGenerator{
-			&jsongen.DataGen{},
-			&tomlgen.DataGen{},
-			&yamlgen.DataGen{},
+		translators := []basegen.DataGen{
+			basegen.NewDataGen(&jsongen.DataGen{}),
+			basegen.NewDataGen(&tomlgen.DataGen{}),
+			basegen.NewDataGen(&yamlgen.DataGen{}),
+		}
+
+		for _, translator := range translators {
+			ok := translator.Translate(irs)
+			if !ok {
+				parser.DebugErrors()
+				continue
+			}
+
+			fmt.Println()
+			fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
+			fmt.Println(translator.GetResult())
+			fmt.Println()
 		}
 
 	case basegen.GenCode:
-		translators = []basegen.CodeGenerator{&gogen.CodeGen{}}
-	}
+		translators := []basegen.Generator{&gogen.CodeGen{}}
 
-	for _, translator := range translators {
-		ok := translator.Translate(irs)
-		if !ok {
-			parser.DebugErrors()
-			continue
+		for _, translator := range translators {
+			ok := translator.Translate(irs)
+			if !ok {
+				parser.DebugErrors()
+				continue
+			}
+
+			fmt.Println()
+			fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
+			fmt.Println(translator.GetResult())
+			fmt.Println()
 		}
-
-		fmt.Println()
-		fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
-		fmt.Println(translator.GetResult())
-		fmt.Println()
 	}
 }

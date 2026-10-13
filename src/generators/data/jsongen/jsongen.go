@@ -1,67 +1,53 @@
 package jsongen
 
 import (
-	"strconv"
-	"strings"
-
 	"github.com/marciojalber/dml4/src/basegen"
 )
 
 type DataGen struct {
-	basegen.BaseGen
+	basegen.DataGen
 }
+
+//
+// Interface basegen.DataGen methods
+//
 
 func (self *DataGen) Format() string {
 	return "JSON"
 }
 
-func (self *DataGen) GetResult() string {
-	return strings.Join(self.Code(), "")
+func (self *DataGen) ListIni(gen *basegen.DataGen) {
+	gen.AddCode("[")
 }
 
-func (self *DataGen) Translate(irs []string) bool {
-	for _, ir := range irs {
-		parts := strings.Split(ir, " ")
-		switch parts[0] {
+func (self *DataGen) ListEnd(gen *basegen.DataGen) {
+	gen.AddCode("]")
+}
 
-		case "list-ini":
-			self.AddCode("[")
+func (self *DataGen) ObjIni(gen *basegen.DataGen) {
+	gen.AddCode("{")
+}
 
-		case "list-end":
-			self.AddCode("]")
+func (self *DataGen) ObjProp(gen *basegen.DataGen, name string) {
+	gen.AddCode("\"" + name + "\":")
+}
 
-		case "obj-ini":
-			self.AddCode("{")
+func (self *DataGen) ObjEnd(gen *basegen.DataGen) {
+	gen.AddCode("}")
+}
 
-		case "obj-prop":
-			self.AddCode("\"" + parts[1] + "\":")
+func (self *DataGen) ItemsSep(gen *basegen.DataGen) {
+	gen.AddCode(",")
+}
 
-		case "obj-end":
-			self.AddCode("}")
+func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
+	gen.AddCode("\"" + val + "\"")
+}
 
-		case "items-sep":
-			self.AddCode(",")
+func (self *DataGen) ValPushNil(gen *basegen.DataGen) {
+	gen.AddCode("null")
+}
 
-		case "val-push":
-			switch parts[1] {
-			case "str":
-				parts = parts[2:]
-				b := make([]byte, len(parts))
-				for _, numstr := range parts {
-					numint, _ := strconv.Atoi(numstr)
-					b = append(b, byte(numint))
-				}
-				self.AddCode("\"" + string(b) + "\"")
-			case "nil":
-				self.AddCode("null")
-			default:
-				self.AddCode(parts[2])
-			}
-
-		default:
-			self.AddError(ir)
-		}
-	}
-
-	return true
+func (self *DataGen) ValPushVal(gen *basegen.DataGen, val string) {
+	gen.AddCode(val)
 }

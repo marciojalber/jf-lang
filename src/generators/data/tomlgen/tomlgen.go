@@ -1,54 +1,53 @@
 package tomlgen
 
 import (
-	"strings"
-
 	"github.com/marciojalber/dml4/src/basegen"
 )
 
 type DataGen struct {
-	basegen.BaseGen
+	basegen.DataGen
 }
+
+//
+// Interface basegen.DataGen methods
+//
 
 func (self *DataGen) Format() string {
 	return "TOML"
 }
 
-func (self *DataGen) GetResult() string {
-	return "[TO IMPLEMENT]"
-	// return strings.Join(self.Code(), "")
+func (self *DataGen) ListIni(gen *basegen.DataGen) {
+	// To implement
 }
 
-func (self *DataGen) Translate(irs []string) bool {
-	for _, ir := range irs {
-		parts := strings.Split(ir, " ")
-		switch parts[0] {
+func (self *DataGen) ListEnd(gen *basegen.DataGen) {
+	// To implement
+}
 
-		case "list-ini":
-			// To implement
+func (self *DataGen) ObjIni(gen *basegen.DataGen) {
+	// To implement
+}
 
-		case "list-end":
-			// To implement
+func (self *DataGen) ObjProp(gen *basegen.DataGen, name string) {
+	// To implement
+}
 
-		case "obj-ini":
-			// To implement
+func (self *DataGen) ObjEnd(gen *basegen.DataGen) {
+	// To implement
+}
 
-		case "obj-prop":
-			// To implement
+func (self *DataGen) ItemsSep(gen *basegen.DataGen) {
+	// To implement
+}
 
-		case "obj-end":
-			// To implement
+func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
+	// To implement
+}
 
-		case "items-sep":
-			// To implement
+func (self *DataGen) ValPushNil(gen *basegen.DataGen) {
+	// To implement
+}
 
-		case "val-push":
-			// To implement
-
-		default:
-			self.AddError(ir)
-		}
-	}
-
-	return true
+func (self *DataGen) ValPushVal(gen *basegen.DataGen, val string) {
+	// To implement
 }

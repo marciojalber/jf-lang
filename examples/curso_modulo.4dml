@@ -1,7 +1,7 @@
 // Definir modelos
 exportar {
-    a 1
-    b 2
-    c [{a `1`, b 2},2,3]
-    d 4
+    a `A`
+    b `B`
+    c [{a `1`, b 2},3,4]
+    d `D`
 }

@@ -8,7 +8,7 @@ import (
 )
 
 type CodeGen struct {
-	basegen.BaseGen
+	basegen.CodeGen
 }
 
 func (self *CodeGen) Format() string {
