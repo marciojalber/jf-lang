@@ -110,7 +110,7 @@ func (self *DataGen) Translate(irs []string) bool {
 			self.AddCode("\n")
 
 		default:
-			self.AddError(ir)
+			self.AddError("No method implemented for: " + ir)
 		}
 	}
 
