@@ -235,56 +235,12 @@ func (self *Scanner) CaptureSymbol() bool {
 
 			switch kind {
 
-			case T_OPEN_ATTRIB,
-				T_OPEN_BRACKET,
-				T_OPEN_PAREN,
-				T_OPEN_CURLY:
-
-				self.scopePending = append(self.scopePending, [3]int{
-					len(self.tokens),
-					int(kind),
-					int(kind.GetScopeCloser()),
-				})
-				self.scopeIndexes[len(self.tokens)] = '+'
-
-			case T_CLOSE_BRACKET,
-				T_CLOSE_PAREN,
-				T_CLOSE_CURLY:
-
-				if self.sep[0] != 0 {
-					msg := "Expected some value after `%s`."
-					self.errors = append(self.errors, TokenErr{
-						Lin: self.sep[0],
-						Col: self.sep[1],
-						Msg: fmt.Sprintf(msg, T_SEP.Pattern()),
-					})
-				}
-
-				len_pending := len(self.scopePending)
-
-				if len_pending == 0 {
-					msg := "No scope opened to close with `%s`."
-					self.errors = append(self.errors, TokenErr{
-						Lin: self.token.Lin,
-						Col: self.token.Col,
-						Msg: fmt.Sprintf(msg, tptrn.Pattern),
-					})
-				} else {
-					last_pending := self.scopePending[len_pending-1]
-					opener := TokenKind(last_pending[1]).Pattern()
-					closer := TokenKind(last_pending[2])
-
-					if closer == kind {
-						self.scopePending = self.scopePending[:len_pending-1]
-						self.scopeIndexes[len(self.tokens)] = '-'
-					} else {
-						msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
-						token := self.tokens[last_pending[0]]
-						self.errors = append(self.errors, TokenErr{
-							Lin: self.token.Lin,
-							Col: self.token.Col,
-							Msg: fmt.Sprintf(msg, chars, opener, token.Lin, token.Col, closer.Pattern()),
-						})
+			case T_OPEN_PAREN:
+				len_tokens := len(self.tokens)
+				if len_tokens != 0 {
+					tk := self.tokens[len_tokens-1]
+					if tk.Kind == T_IDENT && tk.Lin == self.lin && tk.Col+tk.Len == self.col {
+						kind = T_OPEN_ARGS
 					}
 				}
 
@@ -385,13 +341,72 @@ func (self *Scanner) addToken() {
 		})
 	}
 
-	switch self.token.Kind {
-
-	case T_IDENT:
+	// CAPTURE THE KEYWORDS
+	if self.token.Kind == T_IDENT {
 		if newVal, ok := self.aliases[self.token.Val]; ok {
 			self.token.Val = newVal
 		}
 		self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
+	}
+
+	switch kind := self.token.Kind; kind {
+
+	case T_OPEN_ATTRIB,
+		T_OPEN_BRACKET,
+		T_OPEN_ARGS,
+		T_OPEN_PAREN,
+		T_OPEN_CURLY,
+		T_DO:
+
+		self.scopePending = append(self.scopePending, [3]int{
+			len(self.tokens),
+			int(kind),
+			int(kind.GetScopeCloser()),
+		})
+		self.scopeIndexes[len(self.tokens)] = '+'
+
+	case T_CLOSE_BRACKET,
+		T_CLOSE_PAREN,
+		T_CLOSE_CURLY,
+		T_END:
+
+		if self.sep[0] != 0 {
+			msg := "Expected some value after `%s`."
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.sep[0],
+				Col: self.sep[1],
+				Msg: fmt.Sprintf(msg, T_SEP.Pattern()),
+			})
+		}
+
+		len_pending := len(self.scopePending)
+
+		if len_pending == 0 {
+			msg := "No scope opened to close with `%s`."
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.token.Lin,
+				Col: self.token.Col,
+				Msg: fmt.Sprintf(msg, self.token.Val),
+			})
+			break
+		}
+
+		last_pending := self.scopePending[len_pending-1]
+		opener := TokenKind(last_pending[1]).Pattern()
+		closer := TokenKind(last_pending[2])
+
+		if closer == kind {
+			self.scopePending = self.scopePending[:len_pending-1]
+			self.scopeIndexes[len(self.tokens)] = '-'
+		} else {
+			msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
+			token := self.tokens[last_pending[0]]
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.token.Lin,
+				Col: self.token.Col,
+				Msg: fmt.Sprintf(msg, self.token.Val, opener, token.Lin, token.Col, closer.Pattern()),
+			})
+		}
 
 	case T_SIGN_CMTMULT_CLOSE:
 		self.errors = append(self.errors, TokenErr{

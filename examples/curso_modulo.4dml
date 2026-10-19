@@ -1,4 +1,9 @@
-// Definir modelos
+/*
+func teste1() do
+    teste()
+end
+*/
+
 exportar {
     a `A`
     b `B`

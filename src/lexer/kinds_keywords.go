@@ -42,6 +42,7 @@ const (
 	T_OPEN_CURLY
 	T_CLOSE_CURLY
 	T_OPEN_PAREN
+	T_OPEN_ARGS
 	T_CLOSE_PAREN
 	T_OPEN_ATTRIB
 	T_OPEN_BRACKET
@@ -58,6 +59,9 @@ const (
 	// Keywords
 	T_CONST
 	T_DEF
+	T_FUNC
+	T_DO
+	T_END
 	T_EXPORT
 	T_MOD
 	T_STRUCT
@@ -136,6 +140,9 @@ func (self TokenKind) Name() string {
 	case T_OPEN_PAREN:
 		return "T_OPEN_PAREN"
 
+	case T_OPEN_ARGS:
+		return "T_OPEN_ARGS"
+
 	case T_CLOSE_PAREN:
 		return "T_CLOSE_PAREN"
 
@@ -177,6 +184,15 @@ func (self TokenKind) Name() string {
 
 	case T_DEF:
 		return "T_DEF"
+
+	case T_FUNC:
+		return "T_FUNC"
+
+	case T_DO:
+		return "T_DO"
+
+	case T_END:
+		return "T_END"
 
 	case T_EXPORT:
 		return "T_EXPORT"
@@ -261,6 +277,9 @@ func (self TokenKind) StrCod() string {
 	case T_OPEN_PAREN:
 		return strconv.Itoa(int(T_OPEN_PAREN))
 
+	case T_OPEN_ARGS:
+		return strconv.Itoa(int(T_OPEN_ARGS))
+
 	case T_CLOSE_PAREN:
 		return strconv.Itoa(int(T_CLOSE_PAREN))
 
@@ -302,6 +321,15 @@ func (self TokenKind) StrCod() string {
 
 	case T_DEF:
 		return strconv.Itoa(int(T_DEF))
+
+	case T_FUNC:
+		return strconv.Itoa(int(T_FUNC))
+
+	case T_DO:
+		return strconv.Itoa(int(T_DO))
+
+	case T_END:
+		return strconv.Itoa(int(T_END))
 
 	case T_EXPORT:
 		return strconv.Itoa(int(T_EXPORT))
@@ -455,6 +483,9 @@ func (self TokenKind) Pattern() string {
 	case T_CLOSE_CURLY:
 		return "}"
 
+	case T_OPEN_ARGS:
+		return "("
+
 	case T_OPEN_PAREN:
 		return "("
 
@@ -469,6 +500,12 @@ func (self TokenKind) Pattern() string {
 
 	case T_CLOSE_BRACKET:
 		return "]"
+
+	case T_DO:
+		return "do"
+
+	case T_END:
+		return "end"
 
 	default:
 		return ""
@@ -489,6 +526,15 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 
 	case "def":
 		return T_DEF
+
+	case "func":
+		return T_FUNC
+
+	case "do":
+		return T_DO
+
+	case "end":
+		return T_END
 
 	case "export":
 		return T_EXPORT
@@ -536,6 +582,9 @@ func (self TokenKind) GetValName() string {
 func (self TokenKind) GetScopeCloser() TokenKind {
 	switch self {
 
+	case T_OPEN_ARGS:
+		return T_CLOSE_PAREN
+
 	case T_OPEN_PAREN:
 		return T_CLOSE_PAREN
 
@@ -544,6 +593,9 @@ func (self TokenKind) GetScopeCloser() TokenKind {
 
 	case T_OPEN_ATTRIB, T_OPEN_BRACKET:
 		return T_CLOSE_BRACKET
+
+	case T_DO:
+		return T_END
 
 	default:
 		return 0
