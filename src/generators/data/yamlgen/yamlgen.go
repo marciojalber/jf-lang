@@ -6,20 +6,14 @@ import (
 	"github.com/marciojalber/dml4/src/basegen"
 )
 
+const ident = "  "
+
 type DataGen struct {
-	stateQueue         []StateItem
-	firstItemObjInList bool
+	stateQueue []StateItem
 }
 
 func (self *DataGen) getIndent() string {
-	return strings.Repeat("  ", self.getState().identAdded)
-}
-
-func (self *DataGen) ListIni(gen *basegen.DataGen) {
-	if len(self.stateQueue) != 0 {
-		gen.AddCode("\n")
-	}
-	self.addState(StateList)
+	return strings.Repeat(ident, self.getState().identAdded)
 }
 
 //
@@ -30,22 +24,37 @@ func (self *DataGen) Format() string {
 	return "YAML"
 }
 
+func (self *DataGen) ListIni(gen *basegen.DataGen) {
+	lastState := self.getState()
+	if len(self.stateQueue) != 0 {
+		self.stateQueue[lastState.index].hasValue = true
+		gen.AddCode("\n")
+	}
+	self.addState(StateList)
+}
+
 func (self *DataGen) ListEnd(gen *basegen.DataGen) {
 	self.subState(gen)
 }
 
 func (self *DataGen) ObjIni(gen *basegen.DataGen) {
-	self.firstItemObjInList = false
-	if self.getState().state == StateList {
+	lastState := self.getState()
+	switch lastState.state {
+	case StateObject:
+		if !self.stateQueue[lastState.index].hasValue {
+			self.stateQueue[lastState.index].hasValue = true
+		}
+		gen.AddCode("\n" + self.getIndent() + ident)
+	case StateList:
+		self.stateQueue[lastState.index].hasValue = true
 		gen.AddCode(self.getIndent() + "- ")
-		self.firstItemObjInList = true
 	}
 	self.addState(StateObject)
 }
 
 func (self *DataGen) ObjProp(gen *basegen.DataGen, name string) {
-	if self.firstItemObjInList {
-		self.firstItemObjInList = false
+	lastState := self.getState()
+	if !self.stateQueue[lastState.index].hasValue {
 		gen.AddCode(name + ": ")
 		return
 	}
@@ -61,9 +70,42 @@ func (self *DataGen) ItemsSep(gen *basegen.DataGen) {
 	// Dismiss
 }
 
+func (self *DataGen) ListEmpty(gen *basegen.DataGen) {
+	code := ""
+	lastState := self.getState()
+	switch lastState.state {
+	case StateObject:
+		self.stateQueue[lastState.index].hasValue = true
+	case StateList:
+		self.stateQueue[lastState.index].hasValue = true
+		code += self.getIndent() + "- "
+	}
+
+	gen.AddCode(code + "[]")
+}
+
+func (self *DataGen) ObjEmpty(gen *basegen.DataGen) {
+	code := ""
+	lastState := self.getState()
+	switch lastState.state {
+	case StateObject:
+		self.stateQueue[lastState.index].hasValue = true
+	case StateList:
+		self.stateQueue[lastState.index].hasValue = true
+		code += self.getIndent() + "- "
+	}
+
+	gen.AddCode(code + "{}")
+}
+
 func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
 	code := ""
-	if self.getState().state == StateList {
+	lastState := self.getState()
+	switch lastState.state {
+	case StateObject:
+		self.stateQueue[lastState.index].hasValue = true
+	case StateList:
+		self.stateQueue[lastState.index].hasValue = true
 		code += self.getIndent() + "- "
 	}
 
@@ -72,7 +114,12 @@ func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
 
 func (self *DataGen) ValPushNil(gen *basegen.DataGen) {
 	code := ""
-	if self.getState().state == StateList {
+	lastState := self.getState()
+	switch lastState.state {
+	case StateObject:
+		self.stateQueue[lastState.index].hasValue = true
+	case StateList:
+		self.stateQueue[lastState.index].hasValue = true
 		code += self.getIndent() + "- "
 	}
 
@@ -81,7 +128,12 @@ func (self *DataGen) ValPushNil(gen *basegen.DataGen) {
 
 func (self *DataGen) ValPushVal(gen *basegen.DataGen, val string) {
 	code := ""
-	if self.getState().state == StateList {
+	lastState := self.getState()
+	switch lastState.state {
+	case StateObject:
+		self.stateQueue[lastState.index].hasValue = true
+	case StateList:
+		self.stateQueue[lastState.index].hasValue = true
 		code += self.getIndent() + "- "
 	}
 

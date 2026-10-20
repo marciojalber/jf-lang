@@ -40,6 +40,14 @@ func (self *DataGen) ItemsSep(gen *basegen.DataGen) {
 	// To implement
 }
 
+func (self *DataGen) ListEmpty(gen *basegen.DataGen) {
+	// To implement
+}
+
+func (self *DataGen) ObjEmpty(gen *basegen.DataGen) {
+	// To implement
+}
+
 func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
 	// To implement
 }

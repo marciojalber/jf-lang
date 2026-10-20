@@ -30,12 +30,15 @@ func (s State) Name() string {
 type StateItem struct {
 	state      State
 	identAdded int
+	hasValue   bool
+	index      int
 }
 
 func (self *DataGen) addState(state State) {
 	self.stateQueue = append(self.stateQueue, StateItem{
 		state:      state,
 		identAdded: len(self.stateQueue),
+		index:      len(self.stateQueue),
 	})
 }
 

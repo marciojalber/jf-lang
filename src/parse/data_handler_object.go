@@ -23,7 +23,12 @@ func (self *DataHandlerGetObject) parse() {
 
 		switch tk.Kind {
 		case lexer.T_CLOSE_CURLY:
-			self.parser.addIR("obj-end")
+			if self.hasValue {
+				self.parser.addIR("obj-end")
+			} else {
+				tot_tks := len(self.parser.irs)
+				self.parser.irs[tot_tks-1] = "obj-empty"
+			}
 			self.parser.subHandler()
 
 		case lexer.T_IDENT:

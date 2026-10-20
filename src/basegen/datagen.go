@@ -13,6 +13,8 @@ type DataInterpreter interface {
 	ObjProp(*DataGen, string)
 	ObjEnd(*DataGen)
 	ItemsSep(*DataGen)
+	ListEmpty(*DataGen)
+	ObjEmpty(*DataGen)
 	ValPushStr(*DataGen, string)
 	ValPushNil(*DataGen)
 	ValPushVal(*DataGen, string)
@@ -51,6 +53,12 @@ func (self *DataGen) Translate(irs []string) bool {
 
 		case "items-sep":
 			self.interpreter.ItemsSep(self)
+
+		case "list-empty":
+			self.interpreter.ListEmpty(self)
+
+		case "obj-empty":
+			self.interpreter.ObjEmpty(self)
 
 		case "val-push":
 			switch parts[1] {

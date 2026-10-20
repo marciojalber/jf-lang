@@ -5,6 +5,7 @@ import (
 
 	"github.com/marciojalber/dml4/src/basegen"
 	"github.com/marciojalber/dml4/src/generators/code/gogen"
+	"github.com/marciojalber/dml4/src/generators/data/inigen"
 	"github.com/marciojalber/dml4/src/generators/data/jsongen"
 	"github.com/marciojalber/dml4/src/generators/data/tomlgen"
 	"github.com/marciojalber/dml4/src/generators/data/yamlgen"
@@ -73,8 +74,9 @@ func doParse(fname string, gen basegen.GenKind, aliases map[string]string) {
 	case basegen.GenData:
 		translators := []basegen.DataGen{
 			basegen.NewDataGen(&jsongen.DataGen{}),
-			basegen.NewDataGen(&tomlgen.DataGen{}),
 			basegen.NewDataGen(&yamlgen.DataGen{}),
+			basegen.NewDataGen(&inigen.DataGen{}),
+			basegen.NewDataGen(&tomlgen.DataGen{}),
 		}
 
 		for _, translator := range translators {

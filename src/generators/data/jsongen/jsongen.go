@@ -40,6 +40,14 @@ func (self *DataGen) ItemsSep(gen *basegen.DataGen) {
 	gen.AddCode(",")
 }
 
+func (self *DataGen) ListEmpty(gen *basegen.DataGen) {
+	gen.AddCode("[]")
+}
+
+func (self *DataGen) ObjEmpty(gen *basegen.DataGen) {
+	gen.AddCode("{}")
+}
+
 func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
 	gen.AddCode("\"" + val + "\"")
 }

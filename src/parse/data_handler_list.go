@@ -22,7 +22,13 @@ func (self *DataHandlerGetList) parse() {
 
 		switch tk.Kind {
 		case lexer.T_CLOSE_BRACKET:
-			self.parser.addIR("list-end")
+			if self.hasValue {
+				self.parser.addIR("list-end")
+			} else {
+				tot_tks := len(self.parser.irs)
+				self.parser.irs[tot_tks-1] = "list-empty"
+			}
+
 			self.parser.subHandler()
 
 		case lexer.T_OPEN_CURLY,
