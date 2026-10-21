@@ -1,0 +1,117 @@
+package lexer
+
+import (
+	"fmt"
+	"strconv"
+)
+
+type TokenKind uint8
+
+const (
+	T_NONE TokenKind = iota{{range .Groups}}
+    
+    // {{.Desc}}{{range .Kinds}}
+    {{.Name}}{{if ne .Value ""}} = {{.Value}}{{end}}{{end}}{{end}}
+)
+
+func (self TokenKind) Name() string {
+	switch self { {{range .Groups}}
+
+    // {{.Desc}}{{range .Kinds}}
+    case {{.Name}}:
+        return "{{.Name}}"{{end}}{{end}}
+	
+    default:
+		return fmt.Sprintf("[%d: UNDEFINED]", self)
+	}
+}
+
+func (self TokenKind) StrCod() string {
+	switch self { {{range .Groups}}
+
+    // {{.Desc}}{{range .Kinds}}
+    case {{.Name}}:
+        return strconv.Itoa(int({{.Name}})){{end}}{{end}}
+	
+    default:
+		return fmt.Sprintf("[%d: UNDEFINED]", self)
+	}
+}
+
+func (self TokenKind) GetKeywordKind(val string) TokenKind {
+	switch val {
+
+	case "true", "false":
+		return T_VAL_BOOL
+
+	case "nil":
+		return T_VAL_NIL{{range .Keywords}}
+
+    case "{{index . 0}}":
+        return {{index . 1}}{{end}}
+
+	default:
+		return T_IDENT
+	}
+}
+
+func (self TokenKind) GetValName() string {
+	switch self { {{range .Vals}}
+
+    case {{index . 0}}:
+        return "{{index . 1}}"{{end}}
+	
+    default:
+		return ""
+	}
+}
+
+func (self TokenKind) GetScopeCloser() TokenKind {
+	switch self { {{range .Closers}}
+
+    case {{index . 0}}:
+        return {{index . 1}}{{end}}
+
+	default:
+		return 0
+	}
+}
+
+func (self TokenKind) Pattern() string {
+	switch self { {{range .Groups}}{{range .Kinds}}{{if ne .Pattern ""}}
+    
+    case {{.Name}}:
+        return "{{.Pattern}}"{{end}}{{end}}{{end}}
+	
+    default:
+		return ""
+	}
+}
+
+type TokenKindBySize struct {
+	Length   int
+	Patterns []TokenKind
+}
+
+var (
+	symbols = []TokenKindBySize{
+		{
+			Length: 3,
+			Patterns: []TokenKind{ {{range .SymbSize3}}
+                {{.}},{{end}}
+            },
+        },
+		{
+			Length: 2,
+			Patterns: []TokenKind{ {{range .SymbSize2}}
+                {{.}},{{end}}
+            },
+        },
+		{
+			Length: 1,
+			Patterns: []TokenKind{ {{range .SymbSize1}}
+                {{.}},{{end}}
+            },
+        },
+    }
+)

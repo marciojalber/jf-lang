@@ -225,13 +225,13 @@ func (self *Scanner) CaptureSymbol() bool {
 
 		chars := string(self.data[self.cursor : self.cursor+symbols[i].Length])
 		for _, tptrn := range symbols[i].Patterns {
-			if chars != tptrn.Pattern {
+			if chars != tptrn.Pattern() {
 				continue
 			}
 
 			self.addToken()
 			self.token.Ini = self.cursor
-			kind := tptrn.Kind
+			kind := tptrn
 
 			switch kind {
 
@@ -267,7 +267,7 @@ func (self *Scanner) CaptureSymbol() bool {
 				Lin:  self.lin,
 				Col:  self.col,
 				Kind: kind,
-				Val:  tptrn.Pattern,
+				Val:  tptrn.Pattern(),
 			}
 
 			self.tick(symbols[i].Length)

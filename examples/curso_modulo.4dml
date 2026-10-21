@@ -2,6 +2,11 @@
 func teste1() do
     teste()
 end
+*/
+
+== >= > < <= !=
+
+-> =>
 
 exportar {
     a `A`
@@ -9,6 +14,3 @@ exportar {
     c [{a `1`, b 2},3,4]
     d `D`
 }
-*/
-
-exportar [{a {b 1, c 2, d {e []}}}]
