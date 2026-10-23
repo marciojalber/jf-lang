@@ -1,6 +1,7 @@
 package yamlgen
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/marciojalber/dml4/src/basegen"
@@ -81,7 +82,7 @@ func (self *DataGen) ListEmpty(gen *basegen.DataGen) {
 		code += self.getIndent() + "- "
 	}
 
-	gen.AddCode(code + "[]")
+	gen.AddCode(code + "[]\n")
 }
 
 func (self *DataGen) ObjEmpty(gen *basegen.DataGen) {
@@ -95,7 +96,7 @@ func (self *DataGen) ObjEmpty(gen *basegen.DataGen) {
 		code += self.getIndent() + "- "
 	}
 
-	gen.AddCode(code + "{}")
+	gen.AddCode(code + "{}\n")
 }
 
 func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
@@ -109,7 +110,8 @@ func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
 		code += self.getIndent() + "- "
 	}
 
-	gen.AddCode(code + "\"" + val + "\"\n")
+	b, _ := json.Marshal(val)
+	gen.AddCode(string(b) + "\n")
 }
 
 func (self *DataGen) ValPushNil(gen *basegen.DataGen) {

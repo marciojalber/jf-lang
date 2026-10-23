@@ -56,7 +56,7 @@ func (self *CodeGen) Translate(irs []string) bool {
 			switch parts[1] {
 			case "str":
 				parts = parts[2:]
-				b := make([]byte, len(parts))
+				b := make([]byte, 0, len(parts))
 				for _, numstr := range parts {
 					numint, _ := strconv.Atoi(numstr)
 					b = append(b, byte(numint))

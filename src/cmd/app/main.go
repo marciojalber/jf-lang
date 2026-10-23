@@ -1,0 +1,147 @@
+package main
+
+import (
+	"fmt"
+	"os"
+
+	"github.com/marciojalber/dml4/src/basegen"
+	"github.com/marciojalber/dml4/src/generators/data/jsongen"
+	"github.com/marciojalber/dml4/src/generators/data/yamlgen"
+	"github.com/marciojalber/dml4/src/lexer"
+	"github.com/marciojalber/dml4/src/parse"
+)
+
+type ToGen struct {
+	fname string
+	gen   basegen.GenKind
+}
+
+var (
+	scanner *lexer.Scanner
+)
+
+func main() {
+	aliases := map[string]string{
+		"sim":     "true",
+		"nao":     "false",
+		"texto":   "str",
+		"inteiro": "int",
+		"decimal": "float",
+		"vazio":   "nil",
+
+		"definir":   "def",
+		"modulo":    "mod",
+		"estrutura": "struct",
+		"exportar":  "export",
+	}
+
+	switch len(os.Args) {
+	case 1:
+		fmt.Println("File to parse not infoed.")
+		os.Exit(1)
+	case 2:
+		fmt.Println("Targed format not infoed.")
+		os.Exit(1)
+	}
+
+	fname := os.Args[1]
+	_, err := os.Stat(fname)
+	if err != nil {
+		fmt.Println("File isn't accessible.")
+		os.Exit(1)
+	}
+
+	debug := len(os.Args) >= 4
+
+	switch os.Args[2] {
+
+	case "json":
+		if irs, ok := tokenize(fname, aliases, debug); ok {
+			interpretData(irs, basegen.NewDataGen(&jsongen.DataGen{}), debug)
+		}
+
+	case "yml", "yaml":
+		if irs, ok := tokenize(fname, aliases, debug); ok {
+			interpretData(irs, basegen.NewDataGen(&yamlgen.DataGen{}), debug)
+		}
+
+		/*
+			case "go":
+				if irs, ok := tokenize(fname, aliases); ok {
+					interpretCode(irs, basegen.NewCodeGen(&gogen.CodeGen{}))
+				}
+		*/
+
+	default:
+		fmt.Println("Target format invalid.")
+		os.Exit(1)
+	}
+}
+
+func tokenize(fname string, aliases map[string]string, debug bool) ([]string, bool) {
+	// SCAN
+	scanner = lexer.NewScanner(fname, aliases)
+	ok := scanner.Scan()
+
+	if debug {
+		scanner.DebugTokens()
+	}
+
+	if !ok {
+		scanner.DebugErrors()
+		return []string{}, false
+	}
+
+	// PARSE
+	parser := parse.NewParser(*scanner, basegen.GenData)
+	ok = parser.Parse()
+	if debug {
+		parser.DebugIRs()
+	}
+
+	if !ok {
+		parser.DebugErrors()
+		return []string{}, false
+	}
+
+	// TRANSLATE
+	return parser.GetResult(), true
+}
+
+/*
+func interpretCode(irs []string, translator basegen.CodeGen, debug bool) {
+	ok := translator.Translate(irs)
+	if !ok {
+		translator.DebugErrors()
+		return
+	}
+
+	if !debug {
+		fmt.Print(translator.GetResult())
+		return
+	}
+
+	fmt.Println()
+	fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
+	fmt.Print(translator.GetResult())
+	fmt.Println()
+}
+*/
+
+func interpretData(irs []string, translator basegen.DataGen, debug bool) {
+	ok := translator.Translate(irs)
+	if !ok {
+		translator.DebugErrors()
+		return
+	}
+
+	if !debug {
+		fmt.Print(translator.GetResult())
+		return
+	}
+
+	fmt.Println()
+	fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
+	fmt.Print(translator.GetResult())
+	fmt.Println()
+}

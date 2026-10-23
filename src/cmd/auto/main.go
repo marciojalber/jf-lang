@@ -47,7 +47,9 @@ func main() {
 				{Name: "T_SIGN_CMTMULT_CLOSE", Pattern: "*/", IsSymbol: true},
 				{Name: "T_SIGN_COMP_CONST", Pattern: "#", IsSymbol: true},
 				{Name: "T_SIGN_LABEL", Pattern: ":", IsSymbol: true},
-				{Name: "T_SIGN_STR", Pattern: "`", IsSymbol: true},
+				{Name: "T_SIGN_STR1", Pattern: "\"", IsSymbol: true},
+				{Name: "T_SIGN_STR2", Pattern: "'", IsSymbol: true},
+				{Name: "T_SIGN_STR3", Pattern: "`", IsSymbol: true},
 			},
 		},
 		{

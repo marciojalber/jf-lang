@@ -2,6 +2,7 @@ package lexer
 
 func (self *Scanner) CaptureString() {
 	self.col++
+	self.strSign = self.data[self.cursor]
 	self.token = Token{
 		Ini:  self.cursor,
 		Lin:  self.lin,
@@ -14,7 +15,17 @@ func (self *Scanner) CaptureString() {
 	for self.cursor < self.length {
 		char := self.data[self.cursor]
 
+		if self.strScaping {
+			self.token.Val += string(char)
+			self.tick(1)
+			self.strScaping = false
+			continue
+		}
+
 		switch char {
+
+		case '\\':
+			self.strScaping = true
 
 		case 13:
 		case 10:
@@ -22,7 +33,7 @@ func (self *Scanner) CaptureString() {
 			self.col = 0
 			self.token.Val += string(char)
 
-		case []rune(T_SIGN_STR.Pattern())[0]:
+		case self.strSign:
 			self.tick(1)
 			self.addToken()
 			self.token = Token{}

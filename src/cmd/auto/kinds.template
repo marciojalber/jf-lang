@@ -81,7 +81,7 @@ func (self TokenKind) Pattern() string {
 	switch self { {{range .Groups}}{{range .Kinds}}{{if ne .Pattern ""}}
     
     case {{.Name}}:
-        return "{{.Pattern}}"{{end}}{{end}}{{end}}
+        return {{printf "%q" .Pattern}}{{end}}{{end}}{{end}}
 	
     default:
 		return ""

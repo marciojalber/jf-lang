@@ -27,6 +27,9 @@ type Scanner struct {
 	sep      [2]int
 	multiCmt [][2]int
 
+	strSign    rune
+	strScaping bool
+
 	scopeIndexes map[int]rune
 	scopePending [][3]int
 
@@ -257,7 +260,7 @@ func (self *Scanner) CaptureSymbol() bool {
 				self.CaptureMultilineComment()
 				return true
 
-			case T_SIGN_STR:
+			case T_SIGN_STR1, T_SIGN_STR2, T_SIGN_STR3:
 				self.CaptureString()
 				return true
 			}

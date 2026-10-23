@@ -1,16 +1,40 @@
-/*
-func teste1() do
-    teste()
-end
-*/
+// Módulo
+modulo  `cursos/cadastrar`
 
-== >= > < <= !=
+importar `tempo`
 
--> =>
+def Curso obj
+    titulo          TipoTexto       @[exigido]
+    totVagas        TipoInteiro     @[exigido]
+    prazoInscricoes TipoTexto       @[exigido]
+fim
 
-exportar {
-    a `A`
-    b `B`
-    c [{a `1`, b 2},3,4]
-    d `D`
+def ReacaoAvaliacao obj
+    textoAbertura   TipoTexto       @[exigido]
+fim
+
+def ReacaoQuesito obj
+    assunto         TipoTexto       @[exigido]
+    criterios       TipoTexto       @[exigido]
+    quesitoObjetivo TipoBoleano     @[exigido]
+    opcoes          TipoLista
+    tamanhoRespSubj TipoInteiro
+fim
+
+espere CURSO            como Curso
+espere REACAO_AVALIACAO como Curso
+espere REACAO_QUESITO[] como ReacaoQuesito
+
+receber_dados_arquivo()
+
+CURSO.prazoInscricoes = tempo.brToSQL(CURSO.prazoInscricoes)
+var idCurso = gravar_curso(CURSO)
+
+REACAO_AVALIACAO.idCurso = idCurso
+var idReacao = gravar_reacao(REACAO_AVALIACAO)
+
+var item em REACAO_QUESITO {
+    item.idCurso            = idCurso
+    item.idReacaoAvaliacao  = idReacao
 }
+gravar_reacao_uqesitos(REACAO_QUESITO)

@@ -29,7 +29,9 @@ const (
     T_SIGN_CMTMULT_CLOSE
     T_SIGN_COMP_CONST
     T_SIGN_LABEL
-    T_SIGN_STR
+    T_SIGN_STR1
+    T_SIGN_STR2
+    T_SIGN_STR3
     
     // Scope
     T_OPEN_CURLY
@@ -122,8 +124,12 @@ func (self TokenKind) Name() string {
         return "T_SIGN_COMP_CONST"
     case T_SIGN_LABEL:
         return "T_SIGN_LABEL"
-    case T_SIGN_STR:
-        return "T_SIGN_STR"
+    case T_SIGN_STR1:
+        return "T_SIGN_STR1"
+    case T_SIGN_STR2:
+        return "T_SIGN_STR2"
+    case T_SIGN_STR3:
+        return "T_SIGN_STR3"
 
     // Scope
     case T_OPEN_CURLY:
@@ -262,8 +268,12 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_SIGN_COMP_CONST))
     case T_SIGN_LABEL:
         return strconv.Itoa(int(T_SIGN_LABEL))
-    case T_SIGN_STR:
-        return strconv.Itoa(int(T_SIGN_STR))
+    case T_SIGN_STR1:
+        return strconv.Itoa(int(T_SIGN_STR1))
+    case T_SIGN_STR2:
+        return strconv.Itoa(int(T_SIGN_STR2))
+    case T_SIGN_STR3:
+        return strconv.Itoa(int(T_SIGN_STR3))
 
     // Scope
     case T_OPEN_CURLY:
@@ -483,7 +493,13 @@ func (self TokenKind) Pattern() string {
     case T_SIGN_LABEL:
         return ":"
     
-    case T_SIGN_STR:
+    case T_SIGN_STR1:
+        return "\""
+    
+    case T_SIGN_STR2:
+        return "'"
+    
+    case T_SIGN_STR3:
         return "`"
     
     case T_OPEN_CURLY:
@@ -646,7 +662,9 @@ var (
 			Patterns: []TokenKind{ 
                 T_SIGN_COMP_CONST,
                 T_SIGN_LABEL,
-                T_SIGN_STR,
+                T_SIGN_STR1,
+                T_SIGN_STR2,
+                T_SIGN_STR3,
                 T_OPEN_CURLY,
                 T_CLOSE_CURLY,
                 T_OPEN_PAREN,

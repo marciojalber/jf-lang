@@ -27,6 +27,7 @@ func (self Token) IsOneOf(tokens ...TokenKind) bool {
 
 	return false
 }
+
 func (self Token) Debug() string {
 	lin := "    " + strconv.Itoa(self.Lin)
 	lin = lin[len(lin)-5:]

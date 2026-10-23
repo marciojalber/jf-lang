@@ -1,6 +1,7 @@
 package luagen
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/marciojalber/dml4/src/basegen"
@@ -67,7 +68,8 @@ func (self *DataGen) ObjEmpty(gen *basegen.DataGen) {
 }
 
 func (self *DataGen) ValPushStr(gen *basegen.DataGen, val string) {
-	gen.AddCode("\"" + val + "\"")
+	b, _ := json.Marshal(val)
+	gen.AddCode(string(b))
 }
 
 func (self *DataGen) ValPushNil(gen *basegen.DataGen) {
