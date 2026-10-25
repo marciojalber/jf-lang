@@ -87,7 +87,7 @@ func main() {
 }
 
 func tokenize(fname string, aliases map[string]string) (*lexer.Scanner, bool) {
-	scanner = lexer.NewScanner(fname, aliases, []string{})
+	scanner = lexer.NewScanner(fname, aliases)
 	ok := scanner.Scan()
 
 	if debug {

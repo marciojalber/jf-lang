@@ -14,12 +14,19 @@ type TokenErr struct {
 	Msg string
 }
 
-type Scanner struct {
+type FileSource struct {
 	filename string
 	data     []rune
 	length   int
-	cursor   int
-	aliases  map[string]string
+}
+
+type Scanner struct {
+	filesSource []FileSource
+	fileActive  int
+	filesMap    map[string]int
+	cursor      int
+
+	aliases map[string]string
 
 	token Token
 	lin   int
@@ -31,8 +38,6 @@ type Scanner struct {
 	scopeIndexes map[int]rune
 	scopePending [][3]int
 
-	StmtOrder uint16
-
 	hStateStack  []HandlerState
 	hStateActive HandlerState
 	fileChain    []string
@@ -43,47 +48,39 @@ type Scanner struct {
 	errors []TokenErr
 }
 
-func NewScanner(fname string, aliases map[string]string, fileChain []string) *Scanner {
+func NewScanner(fname string, aliases map[string]string) *Scanner {
 	fname = strings.ReplaceAll(fname, "\\", "/")
-	for i, fcalled := range fileChain {
-		if fcalled != fname {
-			continue
-		}
-		msg := "Loop cycle of calls:\n" + strings.Join(fileChain[i:], "\n")
-		msg += "\n-> " + fname
-		log.Fatal(msg)
-	}
-
 	_data, err := os.ReadFile(fname)
 	if err != nil {
 		msg := "File [%s] not found."
 		log.Fatalf(msg, fname)
 	}
 
-	abs_path, _ := filepath.Abs(fname)
-	fileChain = append(fileChain, abs_path)
-
 	data := []rune(string(_data))
 	lin := 1
 	col := 1
 
 	return &Scanner{
-		filename: fname,
-		data:     data,
-		length:   len(data),
-		aliases:  aliases,
+		filesMap: map[string]int{},
+		filesSource: []FileSource{
+			{
+				filename: fname,
+				data:     data,
+				length:   len(data),
+			},
+		},
+		aliases: aliases,
 
 		lin: lin,
 		col: col,
 		eol: [2]int{1, 0},
 
 		scopeIndexes: map[int]rune{},
-		fileChain:    fileChain,
 	}
 }
 
 func (self *Scanner) Filename() string {
-	return self.filename
+	return self.filesSource[0].filename
 }
 
 func (self *Scanner) Tokens() []Token {
@@ -120,7 +117,7 @@ func (self *Scanner) shiftState() {
 }
 
 func (self *Scanner) captureTokens() {
-	for self.cursor < self.length {
+	for self.cursor < self.filesSource[self.fileActive].length {
 		self.hStateActive.handle(self)
 	}
 
@@ -128,7 +125,7 @@ func (self *Scanner) captureTokens() {
 }
 
 func (self *Scanner) GetKindFromFirstChar() bool {
-	char := self.data[self.cursor]
+	char := self.filesSource[self.fileActive].data[self.cursor]
 
 	if (char|32) >= 'a' && (char|32) <= 'z' || char == '_' {
 		self.token.Kind = T_IDENT
@@ -147,11 +144,11 @@ func (self *Scanner) GetKindFromFirstChar() bool {
 
 func (self *Scanner) CaptureSymbol() bool {
 	for i := range symbols {
-		if self.cursor+symbols[i].Length-1 >= self.length {
+		if self.cursor+symbols[i].Length-1 >= self.filesSource[self.fileActive].length {
 			continue
 		}
 
-		chars := string(self.data[self.cursor : self.cursor+symbols[i].Length])
+		chars := string(self.filesSource[self.fileActive].data[self.cursor : self.cursor+symbols[i].Length])
 		for _, tptrn := range symbols[i].Patterns {
 			if chars != tptrn.Pattern() {
 				continue
@@ -185,6 +182,10 @@ func (self *Scanner) CaptureSymbol() bool {
 				self.addState(&HandlerStateCmtMulti{})
 				return true
 
+			case T_INI_IMPORT:
+				self.addState(&HandlerStateImport{})
+				return true
+
 			case T_SIGN_STR1, T_SIGN_STR2, T_SIGN_STR3:
 				self.addState(&HandlerStateString{})
 				return true
@@ -208,7 +209,7 @@ func (self *Scanner) CaptureSymbol() bool {
 }
 
 func (self *Scanner) GetKindFromSequentialChar() bool {
-	char := self.data[self.cursor]
+	char := self.filesSource[self.fileActive].data[self.cursor]
 
 	switch self.token.Kind {
 
@@ -225,8 +226,8 @@ func (self *Scanner) GetKindFromSequentialChar() bool {
 
 	case T_VAL_INT:
 		if char == '.' {
-			next_char := self.data[self.cursor+1]
-			if self.cursor+1 < self.length && next_char >= '0' && next_char <= '9' {
+			next_char := self.filesSource[self.fileActive].data[self.cursor+1]
+			if self.cursor+1 < self.filesSource[self.fileActive].length && next_char >= '0' && next_char <= '9' {
 				self.token.Kind = T_VAL_FLOAT
 				self.token.Val += string(char)
 				return true
@@ -280,7 +281,8 @@ func (self *Scanner) addToken() {
 	kind := self.token.Kind
 	switch kind {
 
-	case T_OPEN_ATTRIB,
+	case T_INI_IMPORT,
+		T_OPEN_ATTRIB,
 		T_OPEN_BRACKET,
 		T_OPEN_ARGS,
 		T_OPEN_PAREN,
@@ -294,7 +296,8 @@ func (self *Scanner) addToken() {
 		})
 		self.scopeIndexes[len(self.tokens)] = '+'
 
-	case T_CLOSE_BRACKET,
+	case T_END_IMPORT,
+		T_CLOSE_BRACKET,
 		T_CLOSE_PAREN,
 		T_CLOSE_CURLY,
 		T_END:
@@ -352,7 +355,7 @@ func (self *Scanner) addToken() {
 		if kind == T_VAL_STR {
 			self.tokens[len(self.tokens)-1].Ignore = true
 			self.token.Ignore = true
-			last_file := filepath.Dir(self.filename) + "/" + self.token.Val + ".4dml"
+			last_file := filepath.Dir(self.filesSource[self.fileActive].filename) + "/" + self.token.Val + ".4dml"
 			last_file, _ = filepath.Abs(last_file)
 			self.imports = append(self.imports, last_file)
 		} else {
@@ -368,7 +371,6 @@ func (self *Scanner) addToken() {
 	self.token.End = self.cursor
 	self.token.Len = len(self.token.Val)
 	self.token.ScopeLevel = uint8(len(self.scopePending))
-	self.token.StmtOrder = self.StmtOrder
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
 	self.waitingFile = false

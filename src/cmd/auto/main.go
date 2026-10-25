@@ -27,6 +27,7 @@ func main() {
 				{Name: "T_CMT_LINE"},
 				{Name: "T_CMT_MULTILINE"},
 				{Name: "T_COMP_CONST"},
+				{Name: "T_IMPORT"},
 			},
 		},
 		{
@@ -55,6 +56,8 @@ func main() {
 		{
 			Desc: "Scope",
 			Kinds: []Kind{
+				{Name: "T_INI_IMPORT", Pattern: "<:", IsSymbol: true},
+				{Name: "T_END_IMPORT", Pattern: ":>", IsSymbol: true},
 				{Name: "T_OPEN_CURLY", Pattern: "{", IsSymbol: true},
 				{Name: "T_CLOSE_CURLY", Pattern: "}", IsSymbol: true},
 				{Name: "T_OPEN_PAREN", Pattern: "(", IsSymbol: true},
@@ -111,7 +114,6 @@ func main() {
 				{Name: "T_TYPE_INT", Pattern: "int"},
 				{Name: "T_TYPE_FLOAT", Pattern: "float"},
 				{Name: "T_EXPORT", Pattern: "export"},
-				{Name: "T_IMPORT", Pattern: "import"},
 			},
 		},
 		{

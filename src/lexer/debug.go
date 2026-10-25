@@ -21,22 +21,22 @@ const (
 
 func (self *Scanner) DebugTokens() {
 	msg := CBlue + "\nLEXING %s - Tokens (%d):\n" + CNormal
-	msg = fmt.Sprintf(msg, self.filename, len(self.tokens))
+	msg = fmt.Sprintf(msg, self.filesSource[self.fileActive].filename, len(self.tokens))
 	fmt.Println(msg)
 
 	headers := []string{
+		"F.Nº",
 		"  INI-FIM  ",
 		"  LIN:COL  ",
-		"STMT ",
 		"SCOPE",
 		"TOKEN               ",
 		"LENGTH",
 		"CONTENT",
 	}
 	seps := []string{
+		"----",
 		"-----------",
 		"-----------",
-		"-----",
 		"-----",
 		"--------------------",
 		"------",
@@ -68,6 +68,11 @@ func (self *Scanner) DebugTokens() {
 		row := []string{}
 
 		// INI-FIM
+		fnum := strconv.Itoa(t.fileNum + 1)
+		fnum = (fnum + "   ")[:4]
+		row = append(row, fnum)
+
+		// INI-FIM
 		ini := strconv.Itoa(t.Ini)
 		ini = ("    " + ini)[len(ini)-1:]
 		end := strconv.Itoa(t.End)
@@ -82,11 +87,6 @@ func (self *Scanner) DebugTokens() {
 		col = (col + "     ")[:5]
 		lin_col := lin + ":" + col
 		row = append(row, lin_col)
-
-		// STMT
-		stmt := strconv.Itoa(int(t.StmtOrder) + 1)
-		stmt = (stmt + "    ")[len(stmt)-1:]
-		row = append(row, stmt)
 
 		// SCOPE
 		var scope string
@@ -128,7 +128,7 @@ func (self *Scanner) DebugTokens() {
 		row = append(row, val)
 
 		// PRINT
-		fmt.Printf(clr1 + strings.Join(row, " ") + clr3 + "\n")
+		fmt.Print(clr1 + strings.Join(row, " ") + clr3 + "\n")
 		if t.Kind == T_EOL || t.Kind == T_SEP {
 			fmt.Println()
 			continue
@@ -144,7 +144,7 @@ func (self *Scanner) DebugErrors() {
 	}
 
 	msg := CRed + "\nLEXING %s - Errors (%d):\n" + CNormal
-	msg = fmt.Sprintf(msg, self.filename, len(self.errors))
+	msg = fmt.Sprintf(msg, self.filesSource[self.fileActive].filename, len(self.errors))
 	fmt.Println(msg)
 
 	for _, err := range self.errors {

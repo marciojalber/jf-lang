@@ -34,6 +34,8 @@ const (
     T_SIGN_STR3
     
     // Scope
+    T_INI_IMPORT
+    T_END_IMPORT
     T_OPEN_CURLY
     T_CLOSE_CURLY
     T_OPEN_PAREN
@@ -129,6 +131,10 @@ func (self TokenKind) Name() string {
         return "T_SIGN_STR3"
 
     // Scope
+    case T_INI_IMPORT:
+        return "T_INI_IMPORT"
+    case T_END_IMPORT:
+        return "T_END_IMPORT"
     case T_OPEN_CURLY:
         return "T_OPEN_CURLY"
     case T_CLOSE_CURLY:
@@ -267,6 +273,10 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_SIGN_STR3))
 
     // Scope
+    case T_INI_IMPORT:
+        return strconv.Itoa(int(T_INI_IMPORT))
+    case T_END_IMPORT:
+        return strconv.Itoa(int(T_END_IMPORT))
     case T_OPEN_CURLY:
         return strconv.Itoa(int(T_OPEN_CURLY))
     case T_CLOSE_CURLY:
@@ -472,6 +482,12 @@ func (self TokenKind) Pattern() string {
     case T_SIGN_STR3:
         return "`"
     
+    case T_INI_IMPORT:
+        return "<:"
+    
+    case T_END_IMPORT:
+        return ":>"
+    
     case T_OPEN_CURLY:
         return "{"
     
@@ -607,6 +623,8 @@ var (
                 T_SIGN_CMT_LINE,
                 T_SIGN_CMT_MULTILINE,
                 T_SIGN_CMTMULT_CLOSE,
+                T_INI_IMPORT,
+                T_END_IMPORT,
                 T_OPEN_ATTRIB,
                 T_EQUAL,
                 T_DIFF,

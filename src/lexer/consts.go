@@ -9,7 +9,7 @@ func (self Scanner) GetConstVal(tk Token) string {
 	switch tk.Val {
 
 	case "FILE":
-		return self.filename
+		return self.filesSource[self.fileActive].filename
 
 	case "LINE":
 		return strconv.Itoa(tk.Lin)
