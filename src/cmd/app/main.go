@@ -18,10 +18,8 @@ type ToGen struct {
 
 var (
 	scanner *lexer.Scanner
-)
-
-func main() {
-	aliases := map[string]string{
+	debug   bool
+	aliases = map[string]string{
 		"sim":     "true",
 		"nao":     "false",
 		"texto":   "str",
@@ -34,7 +32,9 @@ func main() {
 		"estrutura": "struct",
 		"exportar":  "export",
 	}
+)
 
+func main() {
 	switch len(os.Args) {
 	case 1:
 		fmt.Println("File to parse not infoed.")
@@ -51,25 +51,33 @@ func main() {
 		os.Exit(1)
 	}
 
-	debug := len(os.Args) >= 4
+	debug = len(os.Args) >= 4
+
+	var scanner *lexer.Scanner
+	var ok bool
+	var irs []string
+
+	if scanner, ok = tokenize(fname, aliases); !ok {
+		return
+	}
+
+	if irs, ok = getAST(scanner); !ok {
+		return
+	}
+
+	os.Exit(0)
 
 	switch os.Args[2] {
 
 	case "json":
-		if irs, ok := tokenize(fname, aliases, debug); ok {
-			interpretData(irs, basegen.NewDataGen(&jsongen.DataGen{}), debug)
-		}
+		interpretData(irs, basegen.NewDataGen(&jsongen.DataGen{}), debug)
 
 	case "yml", "yaml":
-		if irs, ok := tokenize(fname, aliases, debug); ok {
-			interpretData(irs, basegen.NewDataGen(&yamlgen.DataGen{}), debug)
-		}
+		interpretData(irs, basegen.NewDataGen(&yamlgen.DataGen{}), debug)
 
 		/*
 			case "go":
-				if irs, ok := tokenize(fname, aliases); ok {
-					interpretCode(irs, basegen.NewCodeGen(&gogen.CodeGen{}))
-				}
+				interpretCode(irs, basegen.NewCodeGen(&gogen.CodeGen{}))
 		*/
 
 	default:
@@ -78,9 +86,8 @@ func main() {
 	}
 }
 
-func tokenize(fname string, aliases map[string]string, debug bool) ([]string, bool) {
-	// SCAN
-	scanner = lexer.NewScanner(fname, aliases)
+func tokenize(fname string, aliases map[string]string) (*lexer.Scanner, bool) {
+	scanner = lexer.NewScanner(fname, aliases, []string{})
 	ok := scanner.Scan()
 
 	if debug {
@@ -89,12 +96,15 @@ func tokenize(fname string, aliases map[string]string, debug bool) ([]string, bo
 
 	if !ok {
 		scanner.DebugErrors()
-		return []string{}, false
+		return nil, false
 	}
 
-	// PARSE
+	return scanner, true
+}
+
+func getAST(scanner *lexer.Scanner) ([]string, bool) {
 	parser := parse.NewParser(*scanner, basegen.GenData)
-	ok = parser.Parse()
+	ok := parser.Parse()
 	if debug {
 		parser.DebugIRs()
 	}
@@ -104,7 +114,6 @@ func tokenize(fname string, aliases map[string]string, debug bool) ([]string, bo
 		return []string{}, false
 	}
 
-	// TRANSLATE
 	return parser.GetResult(), true
 }
 

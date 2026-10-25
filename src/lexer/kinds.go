@@ -42,6 +42,8 @@ const (
     T_OPEN_ATTRIB
     T_OPEN_BRACKET
     T_CLOSE_BRACKET
+    T_OPEN_PROP
+    T_CLOSE_PROP
     
     // Comparators
     T_EQUAL
@@ -69,19 +71,14 @@ const (
     T_POW
     
     // Keywords
+    T_DO
+    T_END
     T_TYPE_STR
     T_TYPE_BOOL
     T_TYPE_INT
     T_TYPE_FLOAT
-    T_TYPE_ADDR
-    T_CONST
-    T_DEF
-    T_FUNC
-    T_DO
-    T_END
     T_EXPORT
-    T_MOD
-    T_STRUCT
+    T_IMPORT
     
     // Exceptions
     T_EOL
@@ -148,6 +145,10 @@ func (self TokenKind) Name() string {
         return "T_OPEN_BRACKET"
     case T_CLOSE_BRACKET:
         return "T_CLOSE_BRACKET"
+    case T_OPEN_PROP:
+        return "T_OPEN_PROP"
+    case T_CLOSE_PROP:
+        return "T_CLOSE_PROP"
 
     // Comparators
     case T_EQUAL:
@@ -194,6 +195,10 @@ func (self TokenKind) Name() string {
         return "T_POW"
 
     // Keywords
+    case T_DO:
+        return "T_DO"
+    case T_END:
+        return "T_END"
     case T_TYPE_STR:
         return "T_TYPE_STR"
     case T_TYPE_BOOL:
@@ -202,24 +207,10 @@ func (self TokenKind) Name() string {
         return "T_TYPE_INT"
     case T_TYPE_FLOAT:
         return "T_TYPE_FLOAT"
-    case T_TYPE_ADDR:
-        return "T_TYPE_ADDR"
-    case T_CONST:
-        return "T_CONST"
-    case T_DEF:
-        return "T_DEF"
-    case T_FUNC:
-        return "T_FUNC"
-    case T_DO:
-        return "T_DO"
-    case T_END:
-        return "T_END"
     case T_EXPORT:
         return "T_EXPORT"
-    case T_MOD:
-        return "T_MOD"
-    case T_STRUCT:
-        return "T_STRUCT"
+    case T_IMPORT:
+        return "T_IMPORT"
 
     // Exceptions
     case T_EOL:
@@ -292,6 +283,10 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_OPEN_BRACKET))
     case T_CLOSE_BRACKET:
         return strconv.Itoa(int(T_CLOSE_BRACKET))
+    case T_OPEN_PROP:
+        return strconv.Itoa(int(T_OPEN_PROP))
+    case T_CLOSE_PROP:
+        return strconv.Itoa(int(T_CLOSE_PROP))
 
     // Comparators
     case T_EQUAL:
@@ -338,6 +333,10 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_POW))
 
     // Keywords
+    case T_DO:
+        return strconv.Itoa(int(T_DO))
+    case T_END:
+        return strconv.Itoa(int(T_END))
     case T_TYPE_STR:
         return strconv.Itoa(int(T_TYPE_STR))
     case T_TYPE_BOOL:
@@ -346,24 +345,10 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_TYPE_INT))
     case T_TYPE_FLOAT:
         return strconv.Itoa(int(T_TYPE_FLOAT))
-    case T_TYPE_ADDR:
-        return strconv.Itoa(int(T_TYPE_ADDR))
-    case T_CONST:
-        return strconv.Itoa(int(T_CONST))
-    case T_DEF:
-        return strconv.Itoa(int(T_DEF))
-    case T_FUNC:
-        return strconv.Itoa(int(T_FUNC))
-    case T_DO:
-        return strconv.Itoa(int(T_DO))
-    case T_END:
-        return strconv.Itoa(int(T_END))
     case T_EXPORT:
         return strconv.Itoa(int(T_EXPORT))
-    case T_MOD:
-        return strconv.Itoa(int(T_MOD))
-    case T_STRUCT:
-        return strconv.Itoa(int(T_STRUCT))
+    case T_IMPORT:
+        return strconv.Itoa(int(T_IMPORT))
 
     // Exceptions
     case T_EOL:
@@ -385,6 +370,12 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 	case "nil":
 		return T_VAL_NIL
 
+    case "do":
+        return T_DO
+
+    case "end":
+        return T_END
+
     case "str":
         return T_TYPE_STR
 
@@ -397,32 +388,11 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
     case "float":
         return T_TYPE_FLOAT
 
-    case "ptr":
-        return T_TYPE_ADDR
-
-    case "const":
-        return T_CONST
-
-    case "def":
-        return T_DEF
-
-    case "func":
-        return T_FUNC
-
-    case "do":
-        return T_DO
-
-    case "end":
-        return T_END
-
     case "export":
         return T_EXPORT
 
-    case "mod":
-        return T_MOD
-
-    case "struct":
-        return T_STRUCT
+    case "import":
+        return T_IMPORT
 
 	default:
 		return T_IDENT
@@ -526,6 +496,12 @@ func (self TokenKind) Pattern() string {
     case T_CLOSE_BRACKET:
         return "]"
     
+    case T_OPEN_PROP:
+        return "["
+    
+    case T_CLOSE_PROP:
+        return "]"
+    
     case T_EQUAL:
         return "=="
     
@@ -583,6 +559,12 @@ func (self TokenKind) Pattern() string {
     case T_POW:
         return "**"
     
+    case T_DO:
+        return "do"
+    
+    case T_END:
+        return "end"
+    
     case T_TYPE_STR:
         return "str"
     
@@ -595,32 +577,11 @@ func (self TokenKind) Pattern() string {
     case T_TYPE_FLOAT:
         return "float"
     
-    case T_TYPE_ADDR:
-        return "ptr"
-    
-    case T_CONST:
-        return "const"
-    
-    case T_DEF:
-        return "def"
-    
-    case T_FUNC:
-        return "func"
-    
-    case T_DO:
-        return "do"
-    
-    case T_END:
-        return "end"
-    
     case T_EXPORT:
         return "export"
     
-    case T_MOD:
-        return "mod"
-    
-    case T_STRUCT:
-        return "struct"
+    case T_IMPORT:
+        return "import"
 	
     default:
 		return ""

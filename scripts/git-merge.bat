@@ -2,9 +2,16 @@
 setlocal enabledelayedexpansion
 chcp 65001 >nul
 
-set user_text=Small updates
-if not "%~1"=="" set user_text=%~1
+if not "%~1" == "" goto :executar
 
+echo No message infoed. Try:
+echo scritps/git-merge "[MESSAGE]"
+goto :fim
+
+:executar
+set user_text=%~1
 git add .
 git commit -m "%user_text%"
 git push origin main
+
+:fim

@@ -1,0 +1,10 @@
+export {
+  import "window"
+  
+  window {
+    size {
+      x 640
+      y 320
+    }
+  }
+}

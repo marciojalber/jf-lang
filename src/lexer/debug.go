@@ -52,17 +52,17 @@ func (self *Scanner) DebugTokens() {
 		if t.Ignore {
 			clr1 = CGrey
 			clr3 = CNormal
-		}
-
-		switch t.Kind {
-		case T_EOL, T_SEP:
-			clr1 = CBlue
-		case T_VAL_STR, T_VAL_INT, T_VAL_FLOAT:
-			clr2 = CPink
-		case T_INVALID:
-			clr1 = CRed
-		default:
-			clr3 = CNormal
+		} else {
+			switch t.Kind {
+			case T_EOL, T_SEP:
+				clr1 = CBlue
+			case T_VAL_STR, T_VAL_INT, T_VAL_FLOAT:
+				clr2 = CPink
+			case T_INVALID:
+				clr1 = CRed
+			default:
+				clr3 = CNormal
+			}
 		}
 
 		row := []string{}

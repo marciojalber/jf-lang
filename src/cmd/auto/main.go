@@ -63,6 +63,8 @@ func main() {
 				{Name: "T_OPEN_ATTRIB", Pattern: "@[", IsSymbol: true},
 				{Name: "T_OPEN_BRACKET", Pattern: "[", IsSymbol: true},
 				{Name: "T_CLOSE_BRACKET", Pattern: "]", IsSymbol: true},
+				{Name: "T_OPEN_PROP", Pattern: "["},
+				{Name: "T_CLOSE_PROP", Pattern: "]"},
 			},
 		},
 		{
@@ -102,19 +104,14 @@ func main() {
 		{
 			Desc: "Keywords",
 			Kinds: []Kind{
+				{Name: "T_DO", Pattern: "do"},
+				{Name: "T_END", Pattern: "end"},
 				{Name: "T_TYPE_STR", Pattern: "str"},
 				{Name: "T_TYPE_BOOL", Pattern: "bool"},
 				{Name: "T_TYPE_INT", Pattern: "int"},
 				{Name: "T_TYPE_FLOAT", Pattern: "float"},
-				{Name: "T_TYPE_ADDR", Pattern: "ptr"},
-				{Name: "T_CONST", Pattern: "const"},
-				{Name: "T_DEF", Pattern: "def"},
-				{Name: "T_FUNC", Pattern: "func"},
-				{Name: "T_DO", Pattern: "do"},
-				{Name: "T_END", Pattern: "end"},
 				{Name: "T_EXPORT", Pattern: "export"},
-				{Name: "T_MOD", Pattern: "mod"},
-				{Name: "T_STRUCT", Pattern: "struct"},
+				{Name: "T_IMPORT", Pattern: "import"},
 			},
 		},
 		{

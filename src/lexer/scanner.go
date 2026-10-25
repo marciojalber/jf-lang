@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
+	"strings"
 )
 
 type TokenErr struct {
@@ -23,28 +25,43 @@ type Scanner struct {
 	lin   int
 	col   int
 
-	eol      [2]int
-	sep      [2]int
-	multiCmt [][2]int
-
-	strSign    rune
-	strScaping bool
+	eol [2]int
+	sep [2]int
 
 	scopeIndexes map[int]rune
 	scopePending [][3]int
 
 	StmtOrder uint16
 
+	hStateStack  []HandlerState
+	hStateActive HandlerState
+	fileChain    []string
+	imports      []string
+	waitingFile  bool
+
 	tokens []Token
 	errors []TokenErr
 }
 
-func NewScanner(fname string, aliases map[string]string) *Scanner {
+func NewScanner(fname string, aliases map[string]string, fileChain []string) *Scanner {
+	fname = strings.ReplaceAll(fname, "\\", "/")
+	for i, fcalled := range fileChain {
+		if fcalled != fname {
+			continue
+		}
+		msg := "Loop cycle of calls:\n" + strings.Join(fileChain[i:], "\n")
+		msg += "\n-> " + fname
+		log.Fatal(msg)
+	}
+
 	_data, err := os.ReadFile(fname)
 	if err != nil {
 		msg := "File [%s] not found."
 		log.Fatalf(msg, fname)
 	}
+
+	abs_path, _ := filepath.Abs(fname)
+	fileChain = append(fileChain, abs_path)
 
 	data := []rune(string(_data))
 	lin := 1
@@ -61,6 +78,7 @@ func NewScanner(fname string, aliases map[string]string) *Scanner {
 		eol: [2]int{1, 0},
 
 		scopeIndexes: map[int]rune{},
+		fileChain:    fileChain,
 	}
 }
 
@@ -73,130 +91,37 @@ func (self *Scanner) Tokens() []Token {
 }
 
 func (self *Scanner) Scan() bool {
+	self.addState(HandlerStateGlobal{})
 	self.captureTokens()
 	self.captureScopeErrors()
-	self.captureCommentErrors()
-	return len(self.errors) == 0
+	self.captureHandlerStateErrors()
+
+	fmt.Println(self.fileChain)
+	fmt.Println(self.imports)
+
+	self.hStateStack = []HandlerState{}
+	if len(self.errors) != 0 {
+		return false
+	}
+
+	return self.getImports()
+}
+
+func (self *Scanner) addState(state HandlerState) {
+	self.hStateActive = state
+	self.hStateActive.init(self)
+	self.hStateStack = append(self.hStateStack, state)
+}
+
+func (self *Scanner) shiftState() {
+	last_states := len(self.hStateStack) - 1
+	self.hStateStack = self.hStateStack[:last_states]
+	self.hStateActive = self.hStateStack[last_states-1]
 }
 
 func (self *Scanner) captureTokens() {
 	for self.cursor < self.length {
-		char := self.data[self.cursor]
-
-		switch char {
-
-		case '\r', ' ':
-			self.addToken()
-			self.tick(1)
-
-		case ',':
-			if self.eol[0] != 0 {
-				msg := "Separator unexpected. End of line found at [%d:%d]"
-				self.errors = append(self.errors, TokenErr{
-					Lin: self.lin,
-					Col: self.col,
-					Msg: fmt.Sprintf(msg, self.eol[0], self.eol[1]),
-				})
-				self.addToken()
-				self.tick(1)
-				continue
-			}
-
-			if self.token.Kind != T_NONE {
-				self.addToken()
-			} else if self.sep[0] != 0 {
-				msg := "One separator was already used at [%d:%d]"
-				self.errors = append(self.errors, TokenErr{
-					Lin: self.lin,
-					Col: self.col,
-					Msg: fmt.Sprintf(msg, self.sep[0], self.sep[1]),
-				})
-				self.addToken()
-				self.tick(1)
-				continue
-			}
-
-			lin := self.lin
-			col := self.col
-			self.token = Token{
-				Ini:  self.cursor,
-				Lin:  self.lin,
-				Col:  self.col,
-				Kind: T_SEP,
-			}
-			self.tick(1)
-			self.addToken()
-			self.StmtOrder++
-
-			self.sep = [2]int{lin, col}
-			continue
-
-		case '\n':
-			self.addToken()
-
-			if self.sep[0] != 0 {
-				msg := "After separator was expected something at [%d:%d]"
-				self.errors = append(self.errors, TokenErr{
-					Lin: self.lin,
-					Col: self.col,
-					Msg: fmt.Sprintf(msg, self.sep[0], self.sep[1]),
-				})
-			}
-
-			if self.eol[0] == 0 {
-				self.token = Token{
-					Ini:  self.cursor,
-					Lin:  self.lin,
-					Col:  self.col,
-					Kind: T_EOL,
-				}
-				self.cursor++
-				self.addToken()
-				self.eol = [2]int{self.lin, self.col}
-				self.StmtOrder++
-			} else {
-				self.cursor++
-			}
-
-			self.lin++
-			self.col = 1
-			continue
-
-		default:
-			if self.token.Kind == 0 {
-				self.token = Token{
-					Lin: self.lin,
-					Col: self.col,
-					Ini: self.cursor,
-				}
-
-				if self.GetKindFromFirstChar() {
-					continue
-				}
-
-				if self.CaptureSymbol() {
-					continue
-				}
-
-				self.token.Kind = T_INVALID
-				self.token.Val += string(char)
-				self.tick(1)
-				continue
-			}
-
-			if self.GetKindFromSequentialChar() {
-				self.tick(1)
-				continue
-			}
-
-			if self.CaptureSymbol() {
-				continue
-			}
-
-			self.token.Kind = T_INVALID
-			self.token.Val += string(self.data[self.cursor])
-			self.tick(1)
-		}
+		self.hStateActive.handle(self)
 	}
 
 	self.addToken()
@@ -253,15 +178,15 @@ func (self *Scanner) CaptureSymbol() bool {
 				return true
 
 			case T_SIGN_CMT_LINE:
-				self.CaptureLineComment()
+				self.addState(&HandlerStateCmtLine{})
 				return true
 
 			case T_SIGN_CMT_MULTILINE:
-				self.CaptureMultilineComment()
+				self.addState(&HandlerStateCmtMulti{})
 				return true
 
 			case T_SIGN_STR1, T_SIGN_STR2, T_SIGN_STR3:
-				self.CaptureString()
+				self.addState(&HandlerStateString{})
 				return true
 			}
 
@@ -352,7 +277,8 @@ func (self *Scanner) addToken() {
 		self.token.Kind = self.token.Kind.GetKeywordKind(self.token.Val)
 	}
 
-	switch kind := self.token.Kind; kind {
+	kind := self.token.Kind
+	switch kind {
 
 	case T_OPEN_ATTRIB,
 		T_OPEN_BRACKET,
@@ -422,17 +348,56 @@ func (self *Scanner) addToken() {
 		self.token.Val = self.GetConstVal(self.token)
 	}
 
+	if self.waitingFile {
+		if kind == T_VAL_STR {
+			self.tokens[len(self.tokens)-1].Ignore = true
+			self.token.Ignore = true
+			last_file := filepath.Dir(self.filename) + "/" + self.token.Val + ".4dml"
+			last_file, _ = filepath.Abs(last_file)
+			self.imports = append(self.imports, last_file)
+		} else {
+			msg := "Was expected file name instead of"
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.token.Lin,
+				Col: self.token.Col,
+				Msg: msg,
+			})
+		}
+	}
+
 	self.token.End = self.cursor
 	self.token.Len = len(self.token.Val)
 	self.token.ScopeLevel = uint8(len(self.scopePending))
 	self.token.StmtOrder = self.StmtOrder
 	self.tokens = append(self.tokens, self.token)
 	self.token = Token{}
+	self.waitingFile = false
 	self.eol = [2]int{0, 0}
 	self.sep = [2]int{0, 0}
+
+	if kind == T_IMPORT {
+		self.waitingFile = true
+	}
 }
 
 func (self *Scanner) tick(tot int) {
 	self.col += tot
 	self.cursor += tot
+}
+
+func (self *Scanner) captureHandlerStateErrors() {
+	for {
+		len_hstates := len(self.hStateStack)
+		if len_hstates == 0 {
+			break
+		}
+		len_hstates--
+		state := self.hStateStack[len_hstates]
+		self.hStateStack = self.hStateStack[:len_hstates]
+		state.captureErrors(self)
+	}
+}
+
+func (self *Scanner) getImports() bool {
+	return true
 }
