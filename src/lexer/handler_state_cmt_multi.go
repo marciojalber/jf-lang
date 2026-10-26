@@ -21,7 +21,7 @@ func (self *HandlerStateCmtMulti) init(scanner *Scanner) {
 }
 
 func (self *HandlerStateCmtMulti) handle(scanner *Scanner) {
-	char := scanner.filesSource[scanner.fileActive].data[scanner.cursor]
+	char := scanner.fileRef.data[scanner.cursor]
 
 	switch char {
 
@@ -31,12 +31,12 @@ func (self *HandlerStateCmtMulti) handle(scanner *Scanner) {
 		scanner.col = 0
 
 	case '/':
-		if scanner.cursor+1 < scanner.filesSource[scanner.fileActive].length && scanner.filesSource[scanner.fileActive].data[scanner.cursor+1] == '*' {
+		if scanner.cursor+1 < scanner.fileRef.length && scanner.fileRef.data[scanner.cursor+1] == '*' {
 			self.multiCmt = append(self.multiCmt, [2]int{scanner.lin, scanner.col})
 		}
 
 	case '*':
-		if scanner.cursor+1 < scanner.filesSource[scanner.fileActive].length && scanner.filesSource[scanner.fileActive].data[scanner.cursor+1] == '/' {
+		if scanner.cursor+1 < scanner.fileRef.length && scanner.fileRef.data[scanner.cursor+1] == '/' {
 			tot_cmt_stack := len(self.multiCmt) - 1
 			self.multiCmt = self.multiCmt[:tot_cmt_stack]
 			if tot_cmt_stack == 0 {

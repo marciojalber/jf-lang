@@ -13,7 +13,7 @@ func (self *HandlerStateImport) init(scanner *Scanner) {
 	self.colIni = scanner.col
 	len_kind := len(T_END_IMPORT.Pattern())
 	scanner.col += len_kind
-	self.strSign = scanner.filesSource[scanner.fileActive].data[scanner.cursor]
+	self.strSign = scanner.fileRef.data[scanner.cursor]
 	scanner.token = Token{
 		Ini:    scanner.cursor,
 		Lin:    scanner.lin,
@@ -26,7 +26,7 @@ func (self *HandlerStateImport) init(scanner *Scanner) {
 }
 
 func (self *HandlerStateImport) handle(scanner *Scanner) {
-	lenght := scanner.filesSource[scanner.fileActive].length
+	lenght := scanner.fileRef.length
 	if scanner.cursor+1 >= lenght {
 		if scanner.token.Kind != T_INVALID {
 			scanner.token.Kind = T_INVALID
@@ -34,8 +34,8 @@ func (self *HandlerStateImport) handle(scanner *Scanner) {
 		}
 	}
 
-	char := scanner.filesSource[scanner.fileActive].data[scanner.cursor]
-	chars := scanner.filesSource[scanner.fileActive].data[scanner.cursor : scanner.cursor+2]
+	char := scanner.fileRef.data[scanner.cursor]
+	chars := scanner.fileRef.data[scanner.cursor : scanner.cursor+2]
 
 	if string(chars) == T_END_IMPORT.Pattern() {
 		scanner.tick(2)

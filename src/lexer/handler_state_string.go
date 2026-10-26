@@ -12,7 +12,7 @@ func (self *HandlerStateString) init(scanner *Scanner) {
 	self.linIni = scanner.lin
 	self.colIni = scanner.col
 	scanner.col++
-	self.strSign = scanner.filesSource[scanner.fileActive].data[scanner.cursor]
+	self.strSign = scanner.fileRef.data[scanner.cursor]
 	scanner.token = Token{
 		Ini:  scanner.cursor,
 		Lin:  scanner.lin,
@@ -24,7 +24,7 @@ func (self *HandlerStateString) init(scanner *Scanner) {
 }
 
 func (self *HandlerStateString) handle(scanner *Scanner) {
-	char := scanner.filesSource[scanner.fileActive].data[scanner.cursor]
+	char := scanner.fileRef.data[scanner.cursor]
 
 	if self.strScaping {
 		scanner.token.Val += string(char)

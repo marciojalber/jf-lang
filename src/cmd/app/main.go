@@ -65,8 +65,6 @@ func main() {
 		return
 	}
 
-	os.Exit(0)
-
 	switch os.Args[2] {
 
 	case "json":

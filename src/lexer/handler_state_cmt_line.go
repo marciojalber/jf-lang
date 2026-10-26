@@ -18,7 +18,7 @@ func (HandlerStateCmtLine) init(scanner *Scanner) {
 }
 
 func (HandlerStateCmtLine) handle(scanner *Scanner) {
-	char := scanner.filesSource[scanner.fileActive].data[scanner.cursor]
+	char := scanner.fileRef.data[scanner.cursor]
 
 	switch char {
 

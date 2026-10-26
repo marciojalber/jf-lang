@@ -8,7 +8,7 @@ func (state HandlerStateGlobal) init(*Scanner)          {}
 func (state HandlerStateGlobal) captureErrors(*Scanner) {}
 
 func (state HandlerStateGlobal) handle(scanner *Scanner) {
-	char := scanner.filesSource[scanner.fileActive].data[scanner.cursor]
+	char := scanner.fileRef.data[scanner.cursor]
 
 	switch char {
 
@@ -119,7 +119,7 @@ func (state HandlerStateGlobal) handle(scanner *Scanner) {
 		}
 
 		scanner.token.Kind = T_INVALID
-		scanner.token.Val += string(scanner.filesSource[scanner.fileActive].data[scanner.cursor])
+		scanner.token.Val += string(scanner.fileRef.data[scanner.cursor])
 		scanner.tick(1)
 	}
 }

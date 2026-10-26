@@ -6,7 +6,6 @@ import (
 )
 
 type Token struct {
-	fileNum    int
 	Lin        int
 	Col        int
 	Ini        int
