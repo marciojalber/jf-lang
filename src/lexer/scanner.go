@@ -44,12 +44,15 @@ type Scanner struct {
 	filename string
 	aliases  map[string]string
 	cursor   int
+	parsed   bool
+	tokens   []Token
 
-	fileTrack   []FileTrack
-	filesSource []FileSource
-	filesMap    map[string]int
-	replaces    []FileReplace
-	fileRef     *FileSource
+	fileTrack     []FileTrack
+	filesSource   []FileSource
+	filesMap      map[string]int
+	replaces      []FileReplace
+	replacesCount map[string]int
+	fileRef       *FileSource
 
 	token Token
 	lin   int
@@ -70,9 +73,10 @@ type Scanner struct {
 func NewScanner(fname string, aliases map[string]string) *Scanner {
 	fname, _ = filepath.Abs(fname)
 	scanner := &Scanner{
-		filename: fname,
-		filesMap: map[string]int{},
-		aliases:  aliases,
+		filename:      fname,
+		filesMap:      map[string]int{},
+		replacesCount: map[string]int{},
+		aliases:       aliases,
 	}
 
 	return scanner
@@ -83,22 +87,7 @@ func (self *Scanner) Filename() string {
 }
 
 func (self *Scanner) Tokens() []Token {
-	cur := len(self.replaces)
-	ftokens := map[string][]Token{}
-	for i := range self.filesSource {
-		ftokens[self.filesSource[i].filename] = self.filesSource[i].tokens
-	}
-
-	for ; cur > 0; cur-- {
-		replace := self.replaces[cur-1]
-		ftokens[replace.fsource] = slices.Concat(
-			ftokens[replace.fsource][:replace.pos],
-			ftokens[replace.fimported],
-			ftokens[replace.fsource][replace.pos:],
-		)
-	}
-
-	return ftokens[self.filename]
+	return self.tokens
 }
 
 func (self *Scanner) Scan() bool {
@@ -106,6 +95,35 @@ func (self *Scanner) Scan() bool {
 	if len(self.errors) != 0 {
 		return false
 	}
+
+	cur := len(self.replaces)
+	ftokens := map[string][]Token{
+		self.filename: self.filesSource[0].tokens,
+	}
+
+	for ; cur > 0; cur-- {
+		replace := self.replaces[cur-1]
+
+		if _, ok := ftokens[replace.fsource]; !ok {
+			ftokens[replace.fsource] = self.filesSource[self.filesMap[replace.fsource]].tokens
+		}
+
+		if _, ok := ftokens[replace.fimported]; !ok {
+			ftokens[replace.fimported] = self.filesSource[self.filesMap[replace.fimported]].tokens
+		}
+
+		ftokens[replace.fsource] = slices.Concat(
+			ftokens[replace.fsource][:replace.pos],
+			ftokens[replace.fimported],
+			ftokens[replace.fsource][replace.pos:],
+		)
+
+		self.replacesCount[replace.fimported]--
+		if self.replacesCount[replace.fimported] == 0 {
+			delete(self.replacesCount, replace.fimported)
+		}
+	}
+	self.tokens = ftokens[self.filename]
 
 	return true
 }
@@ -437,6 +455,10 @@ func (self *Scanner) addToken() {
 			fsource:   self.fileRef.filename,
 			fimported: fImport,
 		})
+		if _, ok := self.replacesCount[fImport]; !ok {
+			self.replacesCount[fImport] = 0
+		}
+		self.replacesCount[fImport]++
 
 		add_import := true
 		for _, file := range self.fileRef.imports {
