@@ -47,7 +47,7 @@ func main() {
 	fname := os.Args[1]
 	_, err := os.Stat(fname)
 	if err != nil {
-		fmt.Println("File isn't accessible.")
+		fmt.Println("File [" + fname + "] isn't accessible.")
 		os.Exit(1)
 	}
 

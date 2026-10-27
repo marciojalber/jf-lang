@@ -22,7 +22,7 @@ const (
 func (self *Scanner) DebugTokens() {
 	for _, source := range self.filesSource {
 		msg := CBlue + "\nLEXING %s - Tokens (%d):\n" + CNormal
-		msg = fmt.Sprintf(msg, self.fileRef.filename, len(source.tokens))
+		msg = fmt.Sprintf(msg, self.filesSource[self.fileRef].filename, len(source.tokens))
 		fmt.Println(msg)
 
 		headers := []string{
@@ -139,7 +139,7 @@ func (self *Scanner) DebugErrors() {
 	}
 
 	msg := CRed + "\nLEXING %s - Errors (%d):\n" + CNormal
-	msg = fmt.Sprintf(msg, self.fileRef.filename, len(self.errors))
+	msg = fmt.Sprintf(msg, self.filesSource[self.fileRef].filename, len(self.errors))
 	fmt.Println(msg)
 
 	for _, err := range self.errors {

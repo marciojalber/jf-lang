@@ -4,43 +4,42 @@ import "fmt"
 
 type HandlerStateImport struct {
 	linIni, colIni int
-	strSign        rune
-	strScaping     bool
+	importSign     rune
 }
 
-func (self *HandlerStateImport) init(scanner *Scanner) {
-	self.linIni = scanner.lin
-	self.colIni = scanner.col
+func (self *Scanner) initStateImport() {
+	self.linIni = self.lin
+	self.colIni = self.col
 	len_kind := len(T_END_IMPORT.Pattern())
-	scanner.col += len_kind
-	self.strSign = scanner.fileRef.data[scanner.cursor]
-	scanner.token = Token{
-		Ini:    scanner.cursor,
-		Lin:    scanner.lin,
-		Col:    scanner.col,
+	self.col += len_kind
+	self.importSign = self.filesSource[self.fileRef].data[self.cursor]
+	self.token = Token{
+		Ini:    self.cursor,
+		Lin:    self.lin,
+		Col:    self.col,
 		Kind:   T_IMPORT,
 		Ignore: true,
 	}
 
-	scanner.cursor += len_kind
+	self.cursor += len_kind
 }
 
-func (self *HandlerStateImport) handle(scanner *Scanner) {
-	lenght := scanner.fileRef.length
-	if scanner.cursor+1 >= lenght {
-		if scanner.token.Kind != T_INVALID {
-			scanner.token.Kind = T_INVALID
-			scanner.token.Col -= len(T_END_IMPORT.Pattern())
+func (self *Scanner) handleStateImport() {
+	lenght := self.filesSource[self.fileRef].length
+	if self.cursor+1 >= lenght {
+		if self.token.Kind != T_INVALID {
+			self.token.Kind = T_INVALID
+			self.token.Col -= len(T_END_IMPORT.Pattern())
 		}
 	}
 
-	char := scanner.fileRef.data[scanner.cursor]
-	chars := scanner.fileRef.data[scanner.cursor : scanner.cursor+2]
+	char := self.filesSource[self.fileRef].data[self.cursor]
+	chars := self.filesSource[self.fileRef].data[self.cursor : self.cursor+2]
 
 	if string(chars) == T_END_IMPORT.Pattern() {
-		scanner.tick(2)
-		scanner.addToken()
-		scanner.shiftState()
+		self.tick(2)
+		self.addToken()
+		self.shiftState()
 		return
 	}
 
@@ -48,22 +47,22 @@ func (self *HandlerStateImport) handle(scanner *Scanner) {
 
 	case 13:
 	case 10:
-		scanner.lin++
-		scanner.col = 0
-		scanner.token.Val += string(char)
+		self.lin++
+		self.col = 0
+		self.token.Val += string(char)
 
 	default:
-		scanner.token.Val += string(char)
+		self.token.Val += string(char)
 	}
 
-	scanner.tick(1)
+	self.tick(1)
 }
 
-func (self *HandlerStateImport) captureErrors(scanner *Scanner) {
+func (self *Scanner) errorsStateImport() {
 	msg := "String opened at [%d:%d] with [%s] and not closed."
-	scanner.errors = append(scanner.errors, TokenErr{
-		Lin: scanner.lin,
-		Col: scanner.col,
-		Msg: fmt.Sprintf(msg, self.linIni, self.colIni, string(self.strSign)),
+	self.errors = append(self.errors, TokenErr{
+		Lin: self.lin,
+		Col: self.col,
+		Msg: fmt.Sprintf(msg, self.linIni, self.colIni, string(self.importSign)),
 	})
 }

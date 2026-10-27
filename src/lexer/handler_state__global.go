@@ -2,124 +2,119 @@ package lexer
 
 import "fmt"
 
-type HandlerStateGlobal struct{}
-
-func (state HandlerStateGlobal) init(*Scanner)          {}
-func (state HandlerStateGlobal) captureErrors(*Scanner) {}
-
-func (state HandlerStateGlobal) handle(scanner *Scanner) {
-	char := scanner.fileRef.data[scanner.cursor]
+func (self *Scanner) handleStateGlobal() {
+	char := self.filesSource[self.fileRef].data[self.cursor]
 
 	switch char {
 
 	case '\r', ' ':
-		scanner.addToken()
-		scanner.tick(1)
+		self.addToken()
+		self.tick(1)
 
 	case ',':
-		if scanner.eol[0] != 0 {
+		if self.eol[0] != 0 {
 			msg := "Separator unexpected. End of line found at [%d:%d]"
-			scanner.errors = append(scanner.errors, TokenErr{
-				Lin: scanner.lin,
-				Col: scanner.col,
-				Msg: fmt.Sprintf(msg, scanner.eol[0], scanner.eol[1]),
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.lin,
+				Col: self.col,
+				Msg: fmt.Sprintf(msg, self.eol[0], self.eol[1]),
 			})
-			scanner.addToken()
-			scanner.tick(1)
+			self.addToken()
+			self.tick(1)
 			return
 		}
 
-		if scanner.token.Kind != T_NONE {
-			scanner.addToken()
-		} else if scanner.sep[0] != 0 {
+		if self.token.Kind != T_NONE {
+			self.addToken()
+		} else if self.sep[0] != 0 {
 			msg := "One separator was already used at [%d:%d]"
-			scanner.errors = append(scanner.errors, TokenErr{
-				Lin: scanner.lin,
-				Col: scanner.col,
-				Msg: fmt.Sprintf(msg, scanner.sep[0], scanner.sep[1]),
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.lin,
+				Col: self.col,
+				Msg: fmt.Sprintf(msg, self.sep[0], self.sep[1]),
 			})
-			scanner.addToken()
-			scanner.tick(1)
+			self.addToken()
+			self.tick(1)
 			return
 		}
 
-		lin := scanner.lin
-		col := scanner.col
-		scanner.token = Token{
-			Ini:  scanner.cursor,
-			Lin:  scanner.lin,
-			Col:  scanner.col,
+		lin := self.lin
+		col := self.col
+		self.token = Token{
+			Ini:  self.cursor,
+			Lin:  self.lin,
+			Col:  self.col,
 			Kind: T_SEP,
 		}
-		scanner.tick(1)
-		scanner.addToken()
+		self.tick(1)
+		self.addToken()
 
-		scanner.sep = [2]int{lin, col}
+		self.sep = [2]int{lin, col}
 		return
 
 	case '\n':
-		scanner.addToken()
+		self.addToken()
 
-		if scanner.sep[0] != 0 {
+		if self.sep[0] != 0 {
 			msg := "After separator was expected something at [%d:%d]"
-			scanner.errors = append(scanner.errors, TokenErr{
-				Lin: scanner.lin,
-				Col: scanner.col,
-				Msg: fmt.Sprintf(msg, scanner.sep[0], scanner.sep[1]),
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.lin,
+				Col: self.col,
+				Msg: fmt.Sprintf(msg, self.sep[0], self.sep[1]),
 			})
 		}
 
-		if scanner.eol[0] == 0 {
-			scanner.token = Token{
-				Ini:  scanner.cursor,
-				Lin:  scanner.lin,
-				Col:  scanner.col,
+		if self.eol[0] == 0 {
+			self.token = Token{
+				Ini:  self.cursor,
+				Lin:  self.lin,
+				Col:  self.col,
 				Kind: T_EOL,
 			}
-			scanner.cursor++
-			scanner.addToken()
-			scanner.eol = [2]int{scanner.lin, scanner.col}
+			self.cursor++
+			self.addToken()
+			self.eol = [2]int{self.lin, self.col}
 		} else {
-			scanner.cursor++
+			self.cursor++
 		}
 
-		scanner.lin++
-		scanner.col = 1
+		self.lin++
+		self.col = 1
 		return
 
 	default:
-		if scanner.token.Kind == 0 {
-			scanner.token = Token{
-				Lin: scanner.lin,
-				Col: scanner.col,
-				Ini: scanner.cursor,
+		if self.token.Kind == 0 {
+			self.token = Token{
+				Lin: self.lin,
+				Col: self.col,
+				Ini: self.cursor,
 			}
 
-			if scanner.GetKindFromFirstChar() {
+			if self.GetKindFromFirstChar() {
 				return
 			}
 
-			if scanner.CaptureSymbol() {
+			if self.CaptureSymbol() {
 				return
 			}
 
-			scanner.token.Kind = T_INVALID
-			scanner.token.Val += string(char)
-			scanner.tick(1)
+			self.token.Kind = T_INVALID
+			self.token.Val += string(char)
+			self.tick(1)
 			return
 		}
 
-		if scanner.GetKindFromSequentialChar() {
-			scanner.tick(1)
+		if self.GetKindFromSequentialChar() {
+			self.tick(1)
 			return
 		}
 
-		if scanner.CaptureSymbol() {
+		if self.CaptureSymbol() {
 			return
 		}
 
-		scanner.token.Kind = T_INVALID
-		scanner.token.Val += string(scanner.fileRef.data[scanner.cursor])
-		scanner.tick(1)
+		self.token.Kind = T_INVALID
+		self.token.Val += string(self.filesSource[self.fileRef].data[self.cursor])
+		self.tick(1)
 	}
 }

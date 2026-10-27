@@ -8,59 +8,59 @@ type HandlerStateCmtMulti struct {
 	multiCmt [][2]int
 }
 
-func (self *HandlerStateCmtMulti) init(scanner *Scanner) {
-	self.multiCmt = append(self.multiCmt, [2]int{scanner.lin, scanner.col})
-	scanner.tick(2)
-	scanner.token = Token{
-		Ini:    scanner.token.Ini,
-		Lin:    scanner.lin,
-		Col:    scanner.col,
+func (self *Scanner) initStateCmtMulti() {
+	self.multiCmt = append(self.multiCmt, [2]int{self.lin, self.col})
+	self.tick(2)
+	self.token = Token{
+		Ini:    self.token.Ini,
+		Lin:    self.lin,
+		Col:    self.col,
 		Kind:   T_CMT_MULTILINE,
 		Ignore: true,
 	}
 }
 
-func (self *HandlerStateCmtMulti) handle(scanner *Scanner) {
-	char := scanner.fileRef.data[scanner.cursor]
+func (self *Scanner) handleStateCmtMulti() {
+	char := self.filesSource[self.fileRef].data[self.cursor]
 
 	switch char {
 
 	case 13:
 	case 10:
-		scanner.lin++
-		scanner.col = 0
+		self.lin++
+		self.col = 0
 
 	case '/':
-		if scanner.cursor+1 < scanner.fileRef.length && scanner.fileRef.data[scanner.cursor+1] == '*' {
-			self.multiCmt = append(self.multiCmt, [2]int{scanner.lin, scanner.col})
+		if self.cursor+1 < self.filesSource[self.fileRef].length && self.filesSource[self.fileRef].data[self.cursor+1] == '*' {
+			self.multiCmt = append(self.multiCmt, [2]int{self.lin, self.col})
 		}
 
 	case '*':
-		if scanner.cursor+1 < scanner.fileRef.length && scanner.fileRef.data[scanner.cursor+1] == '/' {
+		if self.cursor+1 < self.filesSource[self.fileRef].length && self.filesSource[self.fileRef].data[self.cursor+1] == '/' {
 			tot_cmt_stack := len(self.multiCmt) - 1
 			self.multiCmt = self.multiCmt[:tot_cmt_stack]
 			if tot_cmt_stack == 0 {
-				scanner.tick(2)
-				scanner.addToken()
-				scanner.shiftState()
+				self.tick(2)
+				self.addToken()
+				self.shiftState()
 				return
 			}
 		}
 
 	default:
-		scanner.token.Val += string(char)
+		self.token.Val += string(char)
 	}
 
-	scanner.tick(1)
+	self.tick(1)
 }
 
-func (self *HandlerStateCmtMulti) captureErrors(scanner *Scanner) {
+func (self *Scanner) errorsStateCmtMulti() {
 	if len(self.multiCmt) != 0 {
 		for _, item := range self.multiCmt {
 			msg := "Multiline comment opened at [%d:%d] and not closed."
-			scanner.errors = append(scanner.errors, TokenErr{
-				Lin: scanner.lin,
-				Col: scanner.col,
+			self.errors = append(self.errors, TokenErr{
+				Lin: self.lin,
+				Col: self.col,
 				Msg: fmt.Sprintf(msg, item[0], item[1]),
 			})
 		}

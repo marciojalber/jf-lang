@@ -3,32 +3,32 @@ package lexer
 import "fmt"
 
 type HandlerStateString struct {
-	linIni, colIni int
-	strSign        rune
-	strScaping     bool
+	strLinIni, strColIni int
+	strSign              rune
+	strScaping           bool
 }
 
-func (self *HandlerStateString) init(scanner *Scanner) {
-	self.linIni = scanner.lin
-	self.colIni = scanner.col
-	scanner.col++
-	self.strSign = scanner.fileRef.data[scanner.cursor]
-	scanner.token = Token{
-		Ini:  scanner.cursor,
-		Lin:  scanner.lin,
-		Col:  scanner.col,
+func (self *Scanner) initStateString() {
+	self.strLinIni = self.lin
+	self.strColIni = self.col
+	self.col++
+	self.strSign = self.filesSource[self.fileRef].data[self.cursor]
+	self.token = Token{
+		Ini:  self.cursor,
+		Lin:  self.lin,
+		Col:  self.col,
 		Kind: T_VAL_STR,
 	}
 
-	scanner.cursor++
+	self.cursor++
 }
 
-func (self *HandlerStateString) handle(scanner *Scanner) {
-	char := scanner.fileRef.data[scanner.cursor]
+func (self *Scanner) handleStateString() {
+	char := self.filesSource[self.fileRef].data[self.cursor]
 
 	if self.strScaping {
-		scanner.token.Val += string(char)
-		scanner.tick(1)
+		self.token.Val += string(char)
+		self.tick(1)
 		self.strScaping = false
 		return
 	}
@@ -40,28 +40,28 @@ func (self *HandlerStateString) handle(scanner *Scanner) {
 
 	case 13:
 	case 10:
-		scanner.lin++
-		scanner.col = 0
-		scanner.token.Val += string(char)
+		self.lin++
+		self.col = 0
+		self.token.Val += string(char)
 
 	case self.strSign:
-		scanner.tick(1)
-		scanner.addToken()
-		scanner.shiftState()
+		self.tick(1)
+		self.addToken()
+		self.shiftState()
 		return
 
 	default:
-		scanner.token.Val += string(char)
+		self.token.Val += string(char)
 	}
 
-	scanner.tick(1)
+	self.tick(1)
 }
 
-func (self *HandlerStateString) captureErrors(scanner *Scanner) {
+func (self *Scanner) errorsStateString() {
 	msg := "String opened at [%d:%d] with [%s] and not closed."
-	scanner.errors = append(scanner.errors, TokenErr{
-		Lin: scanner.lin,
-		Col: scanner.col,
-		Msg: fmt.Sprintf(msg, self.linIni, self.colIni, string(self.strSign)),
+	self.errors = append(self.errors, TokenErr{
+		Lin: self.lin,
+		Col: self.col,
+		Msg: fmt.Sprintf(msg, self.strLinIni, self.strColIni, string(self.strSign)),
 	})
 }

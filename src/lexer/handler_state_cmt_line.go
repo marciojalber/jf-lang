@@ -4,40 +4,36 @@ import (
 	"strings"
 )
 
-type HandlerStateCmtLine struct{}
-
-func (HandlerStateCmtLine) init(scanner *Scanner) {
-	scanner.tick(2)
-	scanner.token = Token{
-		Ini:    scanner.token.Ini,
-		Lin:    scanner.lin,
-		Col:    scanner.col,
+func (self *Scanner) initStateCmLine() {
+	self.tick(2)
+	self.token = Token{
+		Ini:    self.token.Ini,
+		Lin:    self.lin,
+		Col:    self.col,
 		Kind:   T_CMT_LINE,
 		Ignore: true,
 	}
 }
 
-func (HandlerStateCmtLine) handle(scanner *Scanner) {
-	char := scanner.fileRef.data[scanner.cursor]
+func (self *Scanner) handleStateCmtLine() {
+	char := self.filesSource[self.fileRef].data[self.cursor]
 
 	switch char {
 
 	case 13:
 	case 10:
-		scanner.token.Val = strings.TrimSpace(scanner.token.Val)
-		scanner.addToken()
-		scanner.lin++
-		scanner.col = 1
-		scanner.cursor++
-		scanner.token = Token{}
-		scanner.shiftState()
+		self.token.Val = strings.TrimSpace(self.token.Val)
+		self.addToken()
+		self.lin++
+		self.col = 1
+		self.cursor++
+		self.token = Token{}
+		self.shiftState()
 		return
 
 	default:
-		scanner.token.Val += string(char)
+		self.token.Val += string(char)
 	}
 
-	scanner.tick(1)
+	self.tick(1)
 }
-
-func (self *HandlerStateCmtLine) captureErrors(scanner *Scanner) {}
