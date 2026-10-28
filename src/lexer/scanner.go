@@ -8,10 +8,9 @@ import (
 )
 
 type TokenErr struct {
-	Lin     int
-	Col     int
-	Msg     string
-	FileIdx int
+	Lin int
+	Col int
+	Msg string
 }
 
 type Scanner struct {
@@ -28,7 +27,6 @@ type Scanner struct {
 	eol [2]int
 	sep [2]int
 
-	HandlerScope
 	HandlerInclude
 
 	HandlerState
@@ -36,7 +34,7 @@ type Scanner struct {
 	HandlerStateString
 	HandlerStateCmtMulti
 
-	errors []TokenErr
+	hasErrors bool
 }
 
 func (self *Scanner) Filename() string {
@@ -61,7 +59,7 @@ func NewScanner(fname string, aliases map[string]string) *Scanner {
 func (self *Scanner) Scan() bool {
 	self.addFileSource(self.filename, false)
 	self.scanFile(0)
-	if len(self.errors) != 0 {
+	if self.hasErrors {
 		return false
 	}
 
@@ -92,14 +90,14 @@ func (self *Scanner) scanFile(fIdx int) {
 	self.fileTrack = append(self.fileTrack, FileTrack{
 		fileIdx: fIdx,
 	})
-	self.fileRef = len_track
+	self.fileRef = fIdx
+	self.filesSource[self.fileRef].scopeIndexes = map[int]rune{}
 
 	// Init parser
 	self.cursor = 0
 	self.lin = 1
 	self.col = 1
 	self.eol = [2]int{1, 0}
-	self.scopeIndexes = map[int]rune{}
 
 	self.addState(StateGlobal)
 	self.captureTokens()
@@ -147,12 +145,7 @@ func (self *Scanner) addToken() {
 	}
 
 	if self.token.Kind == T_INVALID {
-		self.errors = append(self.errors, TokenErr{
-			Lin:     self.token.Lin,
-			Col:     self.token.Col,
-			Msg:     "Token invalid.",
-			FileIdx: self.filesMap[self.filesSource[self.fileRef].filename],
-		})
+		self.addError(self.token.Lin, self.token.Col, "Token invalid.")
 	}
 
 	// CAPTURE THE KEYWORDS
@@ -185,11 +178,7 @@ func (self *Scanner) addToken() {
 		self.scopeClose(kind)
 
 	case T_SIGN_CMTMULT_CLOSE:
-		self.errors = append(self.errors, TokenErr{
-			Lin: self.token.Lin,
-			Col: self.token.Col,
-			Msg: "Closing multiline without previous opening.",
-		})
+		self.addError(self.token.Lin, self.token.Col, "Closing multiline without previous opening.")
 
 	case T_COMP_CONST:
 		self.token.Val = self.GetConstVal(self.token)
@@ -197,7 +186,7 @@ func (self *Scanner) addToken() {
 
 	self.token.End = self.cursor
 	self.token.Len = len(self.token.Val)
-	self.token.ScopeLevel = uint8(len(self.scopePending))
+	self.token.ScopeLevel = uint8(len(self.filesSource[self.fileRef].scopePending))
 	self.filesSource[self.fileRef].tokens = append(self.filesSource[self.fileRef].tokens, self.token)
 	self.token = Token{}
 	self.eol = [2]int{0, 0}
@@ -207,4 +196,13 @@ func (self *Scanner) addToken() {
 func (self *Scanner) tick(tot int) {
 	self.col += tot
 	self.cursor += tot
+}
+
+func (self *Scanner) addError(lin, col int, msg string) {
+	self.hasErrors = true
+	self.filesSource[self.fileRef].errors = append(self.filesSource[self.fileRef].errors, TokenErr{
+		Lin: lin,
+		Col: col,
+		Msg: msg,
+	})
 }

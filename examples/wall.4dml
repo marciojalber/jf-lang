@@ -1,0 +1,7 @@
+wall {
+  color "red"
+  size {
+    x 32
+    y 32
+  }
+}

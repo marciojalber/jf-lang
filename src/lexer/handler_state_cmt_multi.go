@@ -58,7 +58,7 @@ func (self *Scanner) errorsStateCmtMulti() {
 	if len(self.multiCmt) != 0 {
 		for _, item := range self.multiCmt {
 			msg := "Multiline comment opened at [%d:%d] and not closed."
-			self.errors = append(self.errors, TokenErr{
+			self.filesSource[self.fileRef].errors = append(self.filesSource[self.fileRef].errors, TokenErr{
 				Lin: self.lin,
 				Col: self.col,
 				Msg: fmt.Sprintf(msg, item[0], item[1]),

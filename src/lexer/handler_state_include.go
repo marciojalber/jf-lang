@@ -61,9 +61,6 @@ func (self *Scanner) handleStateInclude() {
 
 func (self *Scanner) errorsStateImport() {
 	msg := "String opened at [%d:%d] with [%s] and not closed."
-	self.errors = append(self.errors, TokenErr{
-		Lin: self.lin,
-		Col: self.col,
-		Msg: fmt.Sprintf(msg, self.linIni, self.colIni, string(self.includeSign)),
-	})
+	msg = fmt.Sprintf(msg, self.linIni, self.colIni, string(self.includeSign))
+	self.addError(self.lin, self.col, msg)
 }

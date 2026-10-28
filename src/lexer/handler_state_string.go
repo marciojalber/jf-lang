@@ -59,9 +59,6 @@ func (self *Scanner) handleStateString() {
 
 func (self *Scanner) errorsStateString() {
 	msg := "String opened at [%d:%d] with [%s] and not closed."
-	self.errors = append(self.errors, TokenErr{
-		Lin: self.lin,
-		Col: self.col,
-		Msg: fmt.Sprintf(msg, self.strLinIni, self.strColIni, string(self.strSign)),
-	})
+	msg = fmt.Sprintf(msg, self.strLinIni, self.strColIni, string(self.strSign))
+	self.addError(self.lin, self.col, msg)
 }

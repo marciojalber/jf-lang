@@ -22,7 +22,7 @@ const (
 func (self *Scanner) DebugTokens() {
 	for _, source := range self.filesSource {
 		msg := CBlue + "\nLEXING %s - Tokens (%d):\n" + CNormal
-		msg = fmt.Sprintf(msg, self.filesSource[self.fileRef].filename, len(source.tokens))
+		msg = fmt.Sprintf(msg, source.filename, len(source.tokens))
 		fmt.Println(msg)
 
 		headers := []string{
@@ -84,7 +84,7 @@ func (self *Scanner) DebugTokens() {
 
 			// SCOPE
 			var scope string
-			if val, ok := self.scopeIndexes[i]; !ok {
+			if val, ok := source.scopeIndexes[i]; !ok {
 				scope = " "
 			} else {
 				scope = string(val)
@@ -134,18 +134,25 @@ func (self *Scanner) DebugTokens() {
 }
 
 func (self *Scanner) DebugErrors() {
-	if len(self.errors) == 0 {
+	if !self.hasErrors {
 		return
 	}
 
-	msg := CRed + "\nLEXING %s - Errors (%d):\n" + CNormal
-	msg = fmt.Sprintf(msg, self.filesSource[self.fileRef].filename, len(self.errors))
-	fmt.Println(msg)
+	for _, source := range self.filesSource {
+		if len(source.errors) == 0 {
+			continue
+		}
 
-	for _, err := range self.errors {
-		msg := "   %d:%d - %s"
-		msg = fmt.Sprintf(msg, err.Lin, err.Col, err.Msg)
+		msg := CRed + "\nLEXING %s - Errors (%d):\n" + CNormal
+		msg = fmt.Sprintf(msg, source.filename, len(source.errors))
 		fmt.Println(msg)
+
+		for _, err := range source.errors {
+			msg := "   %d:%d - %s"
+			msg = fmt.Sprintf(msg, err.Lin, err.Col, err.Msg)
+			fmt.Println(msg)
+		}
+		fmt.Println()
 	}
 
 	fmt.Println()
