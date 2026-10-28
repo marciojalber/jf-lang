@@ -2,41 +2,42 @@ package lexer
 
 import "fmt"
 
-type HandlerStateImport struct {
+type HandlerStateInclude struct {
 	linIni, colIni int
-	importSign     rune
+	includeSign    rune
 }
 
-func (self *Scanner) initStateImport() {
+func (self *Scanner) initStateInclude() {
 	self.linIni = self.lin
 	self.colIni = self.col
-	len_kind := len(T_END_IMPORT.Pattern())
+	len_kind := len(T_END_INCLUDE.Pattern())
 	self.col += len_kind
-	self.importSign = self.filesSource[self.fileRef].data[self.cursor]
+	self.includeSign = self.filesSource[self.fileRef].data[self.cursor]
 	self.token = Token{
 		Ini:    self.cursor,
 		Lin:    self.lin,
 		Col:    self.col,
-		Kind:   T_IMPORT,
+		Kind:   T_INCLUDE,
 		Ignore: true,
 	}
 
 	self.cursor += len_kind
 }
 
-func (self *Scanner) handleStateImport() {
+func (self *Scanner) handleStateInclude() {
 	lenght := self.filesSource[self.fileRef].length
 	if self.cursor+1 >= lenght {
 		if self.token.Kind != T_INVALID {
 			self.token.Kind = T_INVALID
-			self.token.Col -= len(T_END_IMPORT.Pattern())
+			self.token.Col -= len(T_END_INCLUDE.Pattern())
 		}
 	}
 
 	char := self.filesSource[self.fileRef].data[self.cursor]
 	chars := self.filesSource[self.fileRef].data[self.cursor : self.cursor+2]
 
-	if string(chars) == T_END_IMPORT.Pattern() {
+	if string(chars) == T_END_INCLUDE.Pattern() {
+		self.addInclude()
 		self.tick(2)
 		self.addToken()
 		self.shiftState()
@@ -63,6 +64,6 @@ func (self *Scanner) errorsStateImport() {
 	self.errors = append(self.errors, TokenErr{
 		Lin: self.lin,
 		Col: self.col,
-		Msg: fmt.Sprintf(msg, self.linIni, self.colIni, string(self.importSign)),
+		Msg: fmt.Sprintf(msg, self.linIni, self.colIni, string(self.includeSign)),
 	})
 }

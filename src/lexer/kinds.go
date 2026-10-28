@@ -15,6 +15,7 @@ const (
     T_CMT_LINE
     T_CMT_MULTILINE
     T_COMP_CONST
+    T_INCLUDE
     
     // Value types
     T_VAL_STR
@@ -34,8 +35,8 @@ const (
     T_SIGN_STR3
     
     // Scope
-    T_INI_IMPORT
-    T_END_IMPORT
+    T_INI_INCLUDE
+    T_END_INCLUDE
     T_OPEN_CURLY
     T_CLOSE_CURLY
     T_OPEN_PAREN
@@ -80,7 +81,6 @@ const (
     T_TYPE_INT
     T_TYPE_FLOAT
     T_EXPORT
-    T_IMPORT
     
     // Exceptions
     T_EOL
@@ -99,6 +99,8 @@ func (self TokenKind) Name() string {
         return "T_CMT_MULTILINE"
     case T_COMP_CONST:
         return "T_COMP_CONST"
+    case T_INCLUDE:
+        return "T_INCLUDE"
 
     // Value types
     case T_VAL_STR:
@@ -131,10 +133,10 @@ func (self TokenKind) Name() string {
         return "T_SIGN_STR3"
 
     // Scope
-    case T_INI_IMPORT:
-        return "T_INI_IMPORT"
-    case T_END_IMPORT:
-        return "T_END_IMPORT"
+    case T_INI_INCLUDE:
+        return "T_INI_INCLUDE"
+    case T_END_INCLUDE:
+        return "T_END_INCLUDE"
     case T_OPEN_CURLY:
         return "T_OPEN_CURLY"
     case T_CLOSE_CURLY:
@@ -215,8 +217,6 @@ func (self TokenKind) Name() string {
         return "T_TYPE_FLOAT"
     case T_EXPORT:
         return "T_EXPORT"
-    case T_IMPORT:
-        return "T_IMPORT"
 
     // Exceptions
     case T_EOL:
@@ -241,6 +241,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_CMT_MULTILINE))
     case T_COMP_CONST:
         return strconv.Itoa(int(T_COMP_CONST))
+    case T_INCLUDE:
+        return strconv.Itoa(int(T_INCLUDE))
 
     // Value types
     case T_VAL_STR:
@@ -273,10 +275,10 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_SIGN_STR3))
 
     // Scope
-    case T_INI_IMPORT:
-        return strconv.Itoa(int(T_INI_IMPORT))
-    case T_END_IMPORT:
-        return strconv.Itoa(int(T_END_IMPORT))
+    case T_INI_INCLUDE:
+        return strconv.Itoa(int(T_INI_INCLUDE))
+    case T_END_INCLUDE:
+        return strconv.Itoa(int(T_END_INCLUDE))
     case T_OPEN_CURLY:
         return strconv.Itoa(int(T_OPEN_CURLY))
     case T_CLOSE_CURLY:
@@ -357,8 +359,6 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_TYPE_FLOAT))
     case T_EXPORT:
         return strconv.Itoa(int(T_EXPORT))
-    case T_IMPORT:
-        return strconv.Itoa(int(T_IMPORT))
 
     // Exceptions
     case T_EOL:
@@ -400,9 +400,6 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 
     case "export":
         return T_EXPORT
-
-    case "import":
-        return T_IMPORT
 
 	default:
 		return T_IDENT
@@ -482,10 +479,10 @@ func (self TokenKind) Pattern() string {
     case T_SIGN_STR3:
         return "`"
     
-    case T_INI_IMPORT:
+    case T_INI_INCLUDE:
         return "<:"
     
-    case T_END_IMPORT:
+    case T_END_INCLUDE:
         return ":>"
     
     case T_OPEN_CURLY:
@@ -595,9 +592,6 @@ func (self TokenKind) Pattern() string {
     
     case T_EXPORT:
         return "export"
-    
-    case T_IMPORT:
-        return "import"
 	
     default:
 		return ""
@@ -623,8 +617,8 @@ var (
                 T_SIGN_CMT_LINE,
                 T_SIGN_CMT_MULTILINE,
                 T_SIGN_CMTMULT_CLOSE,
-                T_INI_IMPORT,
-                T_END_IMPORT,
+                T_INI_INCLUDE,
+                T_END_INCLUDE,
                 T_OPEN_ATTRIB,
                 T_EQUAL,
                 T_DIFF,

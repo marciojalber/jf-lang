@@ -118,3 +118,140 @@ func (self *Scanner) handleStateGlobal() {
 		self.tick(1)
 	}
 }
+
+func (self *Scanner) GetKindFromFirstChar() bool {
+	char := self.filesSource[self.fileRef].data[self.cursor]
+
+	if (char|32) >= 'a' && (char|32) <= 'z' || char == '_' {
+		self.token.Kind = T_IDENT
+	} else if char >= '0' && char <= '9' {
+		self.token.Kind = T_VAL_INT
+	}
+
+	if self.token.Kind != T_NONE {
+		self.token.Val += string(char)
+		self.tick(1)
+		return true
+	}
+
+	return false
+}
+
+func (self *Scanner) GetKindFromSequentialChar() bool {
+	char := self.filesSource[self.fileRef].data[self.cursor]
+
+	switch self.token.Kind {
+
+	case T_IDENT, T_COMP_CONST:
+		if char == '_' || (char|32) >= 'a' && (char|32) <= 'z' {
+			self.token.Val += string(char)
+			return true
+		}
+
+		if (char) >= '0' && char <= '9' {
+			self.token.Val += string(char)
+			return true
+		}
+
+	case T_VAL_INT:
+		if char == '.' {
+			next_char := self.filesSource[self.fileRef].data[self.cursor+1]
+			if self.cursor+1 < self.filesSource[self.fileRef].length && next_char >= '0' && next_char <= '9' {
+				self.token.Kind = T_VAL_FLOAT
+				self.token.Val += string(char)
+				return true
+			}
+		}
+
+		if char == '_' {
+			return true
+		}
+
+		if char >= '0' && char <= '9' {
+			self.token.Val += string(char)
+			return true
+		}
+
+	case T_VAL_FLOAT:
+		if char == '_' {
+			return true
+		}
+
+		if char >= '0' && char <= '9' {
+			self.token.Val += string(char)
+			return true
+		}
+	}
+
+	return false
+}
+
+func (self *Scanner) CaptureSymbol() bool {
+	for i := range symbols {
+		if self.cursor+symbols[i].Length-1 >= self.filesSource[self.fileRef].length {
+			continue
+		}
+
+		chars := string(self.filesSource[self.fileRef].data[self.cursor : self.cursor+symbols[i].Length])
+		for _, tptrn := range symbols[i].Patterns {
+			if chars != tptrn.Pattern() {
+				continue
+			}
+
+			self.addToken()
+			self.token.Ini = self.cursor
+			kind := tptrn
+
+			switch kind {
+
+			case T_OPEN_PAREN:
+				len_tokens := len(self.filesSource[self.fileRef].tokens)
+				if len_tokens != 0 {
+					tk := self.filesSource[self.fileRef].tokens[len_tokens-1]
+					if tk.Kind == T_IDENT && tk.Lin == self.lin && tk.Col+tk.Len == self.col {
+						kind = T_OPEN_ARGS
+					}
+				}
+
+			case T_SIGN_COMP_CONST:
+				self.token.Kind = T_COMP_CONST
+				self.tick(symbols[i].Length)
+				return true
+
+			case T_SIGN_CMT_LINE:
+				self.initStateCmtLine()
+				self.addState(StateCmtLine)
+				return true
+
+			case T_SIGN_CMT_MULTILINE:
+				self.initStateCmtMulti()
+				self.addState(StateCmtMulti)
+				return true
+
+			case T_INI_INCLUDE:
+				self.initStateInclude()
+				self.addState(StateInclude)
+				return true
+
+			case T_SIGN_STR1, T_SIGN_STR2, T_SIGN_STR3:
+				self.initStateString()
+				self.addState(StateString)
+				return true
+			}
+
+			self.token = Token{
+				Ini:  self.cursor,
+				Lin:  self.lin,
+				Col:  self.col,
+				Kind: kind,
+				Val:  tptrn.Pattern(),
+			}
+
+			self.tick(symbols[i].Length)
+			self.addToken()
+			return true
+		}
+	}
+
+	return false
+}

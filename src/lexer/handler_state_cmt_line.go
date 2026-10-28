@@ -4,7 +4,7 @@ import (
 	"strings"
 )
 
-func (self *Scanner) initStateCmLine() {
+func (self *Scanner) initStateCmtLine() {
 	self.tick(2)
 	self.token = Token{
 		Ini:    self.token.Ini,
