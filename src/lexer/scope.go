@@ -44,7 +44,7 @@ func (self *Scanner) scopeClose(kind TokenKind) {
 	}
 
 	msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
-	token := self.filesSource[self.fileRef].tokens[last_pending[0]]
+	token := self._tokens[self.filesSource[self.fileRef].tokens[last_pending[0]]]
 	self.filesSource[self.fileRef].errors = append(self.filesSource[self.fileRef].errors, TokenErr{
 		Lin: self.token.Lin,
 		Col: self.token.Col,
@@ -59,7 +59,7 @@ func (self *Scanner) captureScopeErrors() {
 	}
 
 	for _, val := range source.scopePending {
-		tk := source.tokens[val[0]]
+		tk := self._tokens[source.tokens[val[0]]]
 		msg := "Scope opened and not closed. To close `%s` use `%s`."
 		opener := TokenKind(val[1]).Pattern()
 		closer := TokenKind(val[2]).Pattern()

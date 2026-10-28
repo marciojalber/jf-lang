@@ -14,11 +14,13 @@ type TokenErr struct {
 }
 
 type Scanner struct {
-	filename string
-	aliases  map[string]string
-	cursor   int
-	parsed   bool
-	tokens   []Token
+	evaluated bool
+	filename  string
+	aliases   map[string]string
+	cursor    int
+	parsed    bool
+	_tokens   []Token
+	tokens    []Token
 
 	token Token
 	lin   int
@@ -57,6 +59,10 @@ func NewScanner(fname string, aliases map[string]string) *Scanner {
 }
 
 func (self *Scanner) Scan() bool {
+	if self.evaluated {
+		return self.hasErrors
+	}
+
 	self.addFileSource(self.filename, false)
 	self.scanFile(0)
 	if self.hasErrors {
@@ -187,7 +193,11 @@ func (self *Scanner) addToken() {
 	self.token.End = self.cursor
 	self.token.Len = len(self.token.Val)
 	self.token.ScopeLevel = uint8(len(self.filesSource[self.fileRef].scopePending))
-	self.filesSource[self.fileRef].tokens = append(self.filesSource[self.fileRef].tokens, self.token)
+
+	lastTkIdx := len(self._tokens)
+	self._tokens = append(self._tokens, self.token)
+	self.filesSource[self.fileRef].tokens = append(self.filesSource[self.fileRef].tokens, lastTkIdx)
+
 	self.token = Token{}
 	self.eol = [2]int{0, 0}
 	self.sep = [2]int{0, 0}

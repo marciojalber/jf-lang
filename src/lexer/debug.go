@@ -43,7 +43,8 @@ func (self *Scanner) DebugTokens() {
 		}
 		fmt.Println(strings.Join(headers, " "))
 		fmt.Println(strings.Join(seps, " "))
-		for i, t := range source.tokens {
+		for i := range source.tokens {
+			t := self._tokens[i]
 			clr1 := ""
 			clr2 := ""
 			clr3 := CNormal

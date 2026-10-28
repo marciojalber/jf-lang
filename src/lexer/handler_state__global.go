@@ -198,7 +198,7 @@ func (self *Scanner) CaptureSymbol() bool {
 			case T_OPEN_PAREN:
 				len_tokens := len(self.filesSource[self.fileRef].tokens)
 				if len_tokens != 0 {
-					tk := self.filesSource[self.fileRef].tokens[len_tokens-1]
+					tk := self._tokens[self.filesSource[self.fileRef].tokens[len_tokens-1]]
 					if tk.Kind == T_IDENT && tk.Lin == self.lin && tk.Col+tk.Len == self.col {
 						kind = T_OPEN_ARGS
 					}

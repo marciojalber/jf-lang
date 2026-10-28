@@ -26,7 +26,7 @@ type FileSource struct {
 	data         []rune
 	length       int
 	includes     []FileInclude
-	tokens       []Token
+	tokens       []int
 	scopeIndexes map[int]rune
 	scopePending [][3]int
 	errors       []TokenErr
@@ -112,7 +112,7 @@ func (self *Scanner) addInclude() {
 }
 func (self *Scanner) execReplaces() {
 	cur := len(self.replaces)
-	ftokens := make([][]Token, len(self.filesSource))
+	ftokens := make([][]int, len(self.filesSource))
 	ftokens[0] = self.filesSource[0].tokens
 
 	for ; cur > 0; cur-- {
@@ -134,8 +134,11 @@ func (self *Scanner) execReplaces() {
 
 		self.replacesCount[replace.includedIdx]--
 		if self.replacesCount[replace.includedIdx] == 0 {
-			ftokens[replace.includedIdx] = []Token{}
+			ftokens[replace.includedIdx] = []int{}
 		}
 	}
-	self.tokens = ftokens[0]
+	self.tokens = make([]Token, len(ftokens[0]))
+	for i, tkIdx := range ftokens[0] {
+		self.tokens[i] = self._tokens[tkIdx]
+	}
 }
