@@ -76,7 +76,7 @@ func (self *Scanner) addFileSource(fname string, importing bool) int {
 	self.filesSource = append(self.filesSource, FileSource{
 		filename: fname,
 		data:     data_txt,
-		length:   len(data),
+		length:   len(data_txt),
 	})
 	self.replacesCount = append(self.replacesCount, 0)
 
