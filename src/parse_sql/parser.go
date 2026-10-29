@@ -45,8 +45,6 @@ func (self *Parser) Parse() bool {
 			self.handleStateGlobal(tk)
 		case StateTable:
 			self.handleStateTable(tk)
-		case StateField:
-			self.handleStateField(tk)
 		case StateConstraint:
 			self.handleStateConstraint(tk)
 		}
@@ -61,6 +59,13 @@ func (self *Parser) Parse() bool {
 		self.addIR("obj-ini")
 		for iTb, table := range self.tables {
 			self.addIR("obj-prop " + table.name)
+			self.addIR("obj-ini")
+			if table.comment != "" {
+				self.addIR("obj-prop Comment")
+				self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(table.comment)), "[]"))
+				self.addIR("items-sep")
+			}
+			self.addIR("obj-prop Fields")
 			if len(table.fields) == 0 {
 				self.addIR("obj-empty")
 			} else {
@@ -68,11 +73,13 @@ func (self *Parser) Parse() bool {
 				for iField, field := range table.fields {
 					self.addIR("obj-prop " + field.Name)
 					self.addIR("obj-ini")
-					self.addIR("obj-prop type")
+					self.addIR("obj-prop Type")
 					self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Type)), "[]"))
-					self.addIR("items-sep")
-					self.addIR("obj-prop comment")
-					self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Comment)), "[]"))
+					if field.Comment != "" {
+						self.addIR("items-sep")
+						self.addIR("obj-prop Comment")
+						self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Comment)), "[]"))
+					}
 					self.addIR("obj-end")
 
 					if iField+1 != len(table.fields) {
@@ -81,6 +88,7 @@ func (self *Parser) Parse() bool {
 				}
 				self.addIR("obj-end")
 			}
+			self.addIR("obj-end")
 			if iTb+1 != len(self.tables) {
 				self.addIR("items-sep")
 			}

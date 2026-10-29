@@ -100,6 +100,7 @@ func (self *Parser) handleStateGlobal(tk lexer.Token) {
 				comment: self.sGlobalComment,
 				fields:  self.fields,
 			})
+			self.fields = []Field{}
 			self.restartStateGlobal()
 		}
 	}

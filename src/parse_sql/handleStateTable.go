@@ -53,22 +53,26 @@ func (self *Parser) handleStateTable(tk lexer.Token) {
 			self.sTableState = sTableFieldNamed
 			tk = self.consume()
 			self.sTableFieldType = tk.Val
-			switch self.sTableFieldType {
-			case "char", "varchar", "tinytext", "smalltext", "mediumtext", "longtext":
-				self.sTableFieldType = "string"
-			}
 			tk = self.consume()
 			if tk.Kind == lexer.T_OPEN_PAREN || tk.Kind == lexer.T_OPEN_ARGS {
+				self.sTableFieldType += string(tk.Val)
+			loop1:
 				for {
 					tk = self.consume()
-					if tk.Kind == lexer.T_CLOSE_PAREN {
-						break
+					switch tk.Kind {
+					case lexer.T_SEP:
+						self.sTableFieldType += lexer.T_SEP.Pattern()
+					case lexer.T_CLOSE_PAREN:
+						self.sTableFieldType += string(tk.Val)
+						break loop1
+					default:
+						self.sTableFieldType += string(tk.Val)
 					}
 				}
 			}
 
 			subState := false
-		loop:
+		loop2:
 			for {
 				tk = self.consume()
 				switch tk.Kind {
@@ -78,10 +82,10 @@ func (self *Parser) handleStateTable(tk lexer.Token) {
 						self.sTableFieldCmt = tk.Val
 					}
 				case lexer.T_SEP:
-					break loop
+					break loop2
 				case lexer.T_CLOSE_PAREN:
 					subState = true
-					break loop
+					break loop2
 				}
 			}
 

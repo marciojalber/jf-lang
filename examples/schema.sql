@@ -11,6 +11,7 @@ CREATE TABLE `avaliacao_definicao` (
   `totTentativas` tinyint(1) NOT NULL COMMENT 'Total de tentativas permitidas'
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Definições de avaliação de aprendizado';
 
+
 CREATE TABLE `avaliacao_modulo` (
   `id` int unsigned NOT NULL COMMENT 'ID',
   `idAvaliacaoDefinicao` int(10) unsigned NOT NULL COMMENT 'ID da definição',

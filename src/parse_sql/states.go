@@ -9,7 +9,6 @@ type State uint8
 const (
 	StateGlobal State = iota
 	StateTable
-	StateField
 	StateConstraint
 )
 
@@ -19,8 +18,6 @@ func (state State) Name() string {
 		return "StateGlobal"
 	case StateTable:
 		return "StateTable"
-	case StateField:
-		return "StateField"
 	case StateConstraint:
 		return "StateConstraint"
 	default:
