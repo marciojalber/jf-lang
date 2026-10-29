@@ -64,6 +64,7 @@ const (
     T_RANGE
     T_DOT
     T_SEP
+    T_STMT_END
     
     // Operators
     T_PLUS
@@ -187,6 +188,8 @@ func (self TokenKind) Name() string {
         return "T_DOT"
     case T_SEP:
         return "T_SEP"
+    case T_STMT_END:
+        return "T_STMT_END"
 
     // Operators
     case T_PLUS:
@@ -329,6 +332,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_DOT))
     case T_SEP:
         return strconv.Itoa(int(T_SEP))
+    case T_STMT_END:
+        return strconv.Itoa(int(T_STMT_END))
 
     // Operators
     case T_PLUS:
@@ -554,6 +559,9 @@ func (self TokenKind) Pattern() string {
     case T_SEP:
         return ","
     
+    case T_STMT_END:
+        return ";"
+    
     case T_PLUS:
         return "+"
     
@@ -649,6 +657,7 @@ var (
                 T_ASSIGN,
                 T_DOT,
                 T_SEP,
+                T_STMT_END,
                 T_PLUS,
                 T_MINUS,
                 T_MUL,

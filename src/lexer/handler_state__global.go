@@ -49,12 +49,6 @@ func (self *Scanner) handleStateGlobal() {
 	case '\n':
 		self.addToken()
 
-		if self.sep[0] != 0 {
-			msg := "After separator was expected something at [%d:%d]"
-			msg = fmt.Sprintf(msg, self.sep[0], self.sep[1])
-			self.addError(self.lin, self.col, msg)
-		}
-
 		if self.eol[0] == 0 {
 			self.token = Token{
 				Ini:  self.cursor,

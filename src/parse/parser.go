@@ -12,7 +12,7 @@ type Parser struct {
 
 	kind ParserKind
 
-	HandlerQueue []StateHandler
+	HandlerStack []StateHandler
 	irs          []string
 	errors       []lexer.TokenErr
 }
@@ -38,7 +38,8 @@ func NewParser(scanner lexer.Scanner, kind basegen.GenKind) *Parser {
 }
 
 func (self *Parser) Parse() bool {
-	for self.cursor < len(self.scanner.Tokens()) {
+	tot := len(self.scanner.Tokens())
+	for self.cursor < tot {
 		tk := self.scanner.Tokens()[self.cursor]
 		if tk.Ignore {
 			self.cursor++
@@ -63,27 +64,27 @@ func (self *Parser) addError(msg string, lin, col int) {
 
 func (self *Parser) addHandler(newHandler StateHandler) {
 	newHandler.setParser(self)
-	self.HandlerQueue = append(self.HandlerQueue, newHandler)
+	self.HandlerStack = append(self.HandlerStack, newHandler)
 }
 
 func (self *Parser) getHandler() StateHandler {
-	return self.HandlerQueue[len(self.HandlerQueue)-1]
+	return self.HandlerStack[len(self.HandlerStack)-1]
 }
 
 func (self *Parser) changeHandler(newHandler StateHandler) {
 	newHandler.setParser(self)
-	self.HandlerQueue[len(self.HandlerQueue)-1] = newHandler
+	self.HandlerStack[len(self.HandlerStack)-1] = newHandler
 }
 
 func (self *Parser) subHandler() {
-	tot := len(self.HandlerQueue)
+	tot := len(self.HandlerStack)
 	if tot == 0 {
 		tk := self.getToken()
-		self.addError("No parser in the queue to subtract.", tk.Lin, tk.Col)
+		self.addError("No parser in the stack to subtract.", tk.Lin, tk.Col)
 		return
 	}
 
-	self.HandlerQueue = self.HandlerQueue[:tot-1]
+	self.HandlerStack = self.HandlerStack[:tot-1]
 }
 
 func (self *Parser) getToken() lexer.Token {

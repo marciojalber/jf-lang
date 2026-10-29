@@ -91,6 +91,7 @@ func main() {
 				{Name: "T_RANGE", Pattern: "..", IsSymbol: true},
 				{Name: "T_DOT", Pattern: ".", IsSymbol: true},
 				{Name: "T_SEP", Pattern: ",", IsSymbol: true},
+				{Name: "T_STMT_END", Pattern: ";", IsSymbol: true},
 			},
 		},
 		{

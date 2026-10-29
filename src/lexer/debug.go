@@ -124,7 +124,7 @@ func (self *Scanner) DebugTokens() {
 
 			// PRINT
 			fmt.Print(clr1 + strings.Join(row, " ") + clr3 + "\n")
-			if t.Kind == T_EOL || t.Kind == T_SEP {
+			if t.Kind == T_EOL {
 				fmt.Println()
 				continue
 			}

@@ -9,6 +9,7 @@ import (
 	"github.com/marciojalber/dml4/src/generators/data/yamlgen"
 	"github.com/marciojalber/dml4/src/lexer"
 	"github.com/marciojalber/dml4/src/parse"
+	"github.com/marciojalber/dml4/src/parse_sql"
 )
 
 type ToGen struct {
@@ -61,13 +62,22 @@ func main() {
 		return
 	}
 
-	if irs, ok = getAST(scanner); !ok {
-		return
+	switch os.Args[2] {
+
+	case "sql2json":
+		if irs, ok = getASTFromSQL(scanner); !ok {
+			return
+		}
+
+	default:
+		if irs, ok = getAST(scanner); !ok {
+			return
+		}
 	}
 
 	switch os.Args[2] {
 
-	case "json":
+	case "json", "sql2json":
 		interpretData(irs, basegen.NewDataGen(&jsongen.DataGen{}), debug)
 
 	case "yml", "yaml":
@@ -102,6 +112,21 @@ func tokenize(fname string, aliases map[string]string) (*lexer.Scanner, bool) {
 
 func getAST(scanner *lexer.Scanner) ([]string, bool) {
 	parser := parse.NewParser(*scanner, basegen.GenData)
+	ok := parser.Parse()
+	if debug {
+		parser.DebugIRs()
+	}
+
+	if !ok {
+		parser.DebugErrors()
+		return []string{}, false
+	}
+
+	return parser.GetResult(), true
+}
+
+func getASTFromSQL(scanner *lexer.Scanner) ([]string, bool) {
+	parser := parse_sql.NewParser(*scanner)
 	ok := parser.Parse()
 	if debug {
 		parser.DebugIRs()
