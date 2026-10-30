@@ -75,6 +75,16 @@ func (self *Parser) Parse() bool {
 					self.addIR("obj-ini")
 					self.addIR("obj-prop Type")
 					self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Type)), "[]"))
+					if field.Nullable {
+						self.addIR("items-sep")
+						self.addIR("obj-prop nullable")
+						self.addIR("val-push bool true")
+					}
+					if field.Unsigned {
+						self.addIR("items-sep")
+						self.addIR("obj-prop unsigned")
+						self.addIR("val-push bool true")
+					}
 					if field.Comment != "" {
 						self.addIR("items-sep")
 						self.addIR("obj-prop Comment")

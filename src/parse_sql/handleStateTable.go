@@ -1,6 +1,8 @@
 package parse_sql
 
 import (
+	"strings"
+
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
@@ -23,17 +25,21 @@ func (state sTableState) Name() string {
 }
 
 type Field struct {
-	Name    string
-	Type    string
-	Comment string
+	Name     string
+	Type     string
+	Unsigned bool
+	Nullable bool
+	Comment  string
 }
 
 type handlerStateTable struct {
-	sTableState     sTableState
-	sTableParents   int
-	sTableFieldName string
-	sTableFieldType string
-	sTableFieldCmt  string
+	sTableState         sTableState
+	sTableParents       int
+	sTableFieldName     string
+	sTableFieldType     string
+	sTableFieldUnsigned bool
+	sTableFieldRequired bool
+	sTableFieldCmt      string
 
 	fields []Field
 }
@@ -77,7 +83,12 @@ func (self *Parser) handleStateTable(tk lexer.Token) {
 				tk = self.consume()
 				switch tk.Kind {
 				case lexer.T_IDENT:
-					if tk.Val == "COMMENT" {
+					switch strings.ToUpper(tk.Val) {
+					case "UNSIGNED":
+						self.sTableFieldUnsigned = true
+					case "NOT":
+						self.sTableFieldRequired = true
+					case "COMMENT":
 						tk = self.consume()
 						self.sTableFieldCmt = tk.Val
 					}
@@ -90,13 +101,17 @@ func (self *Parser) handleStateTable(tk lexer.Token) {
 			}
 
 			self.fields = append(self.fields, Field{
-				Name:    self.sTableFieldName,
-				Type:    self.sTableFieldType,
-				Comment: self.sTableFieldCmt,
+				Name:     self.sTableFieldName,
+				Type:     self.sTableFieldType,
+				Unsigned: self.sTableFieldUnsigned,
+				Nullable: !self.sTableFieldRequired,
+				Comment:  self.sTableFieldCmt,
 			})
 
 			self.sTableFieldName = ""
 			self.sTableFieldType = ""
+			self.sTableFieldUnsigned = false
+			self.sTableFieldRequired = false
 			self.sTableFieldCmt = ""
 
 			if subState {
