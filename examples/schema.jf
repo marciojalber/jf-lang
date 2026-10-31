@@ -1,0 +1,3 @@
+exportar {
+  tables <:schema.sql:>
+}

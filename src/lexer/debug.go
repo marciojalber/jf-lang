@@ -26,6 +26,7 @@ func (self *Scanner) DebugTokens() {
 		fmt.Println(msg)
 
 		headers := []string{
+			"LANG",
 			"  INI-FIM  ",
 			"  LIN:COL  ",
 			"SCOPE",
@@ -34,6 +35,7 @@ func (self *Scanner) DebugTokens() {
 			"CONTENT",
 		}
 		seps := []string{
+			"----",
 			"-----------",
 			"-----------",
 			"-----",
@@ -43,7 +45,7 @@ func (self *Scanner) DebugTokens() {
 		}
 		fmt.Println(strings.Join(headers, " "))
 		fmt.Println(strings.Join(seps, " "))
-		for i := range source.tokens {
+		for _, i := range source.tokens {
 			t := self._tokens[i]
 			clr1 := ""
 			clr2 := ""
@@ -66,6 +68,11 @@ func (self *Scanner) DebugTokens() {
 			}
 
 			row := []string{}
+
+			// LANGUAGE
+			lang := t.Lang.Name()
+			lang = (lang + "  ")[:4]
+			row = append(row, lang)
 
 			// INI-FIM
 			ini := strconv.Itoa(t.Ini)

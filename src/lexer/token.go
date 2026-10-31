@@ -5,14 +5,44 @@ import (
 	"strconv"
 )
 
+type Lang uint8
+
+const (
+	LangJF Lang = iota
+	LangSQL
+)
+
+func (self Lang) Name() string {
+	switch self {
+	case LangJF:
+		return "jf"
+	case LangSQL:
+		return "SQL"
+	default:
+		return ""
+	}
+}
+
+func (self Lang) Ext() string {
+	switch self {
+	case LangJF:
+		return "jf"
+	case LangSQL:
+		return "sql"
+	default:
+		return ""
+	}
+}
+
 type Token struct {
+	Lang       Lang
+	Ignore     bool
 	Lin        int
 	Col        int
 	Ini        int
 	End        int
 	Kind       TokenKind
 	Len        int
-	Ignore     bool
 	ScopeLevel uint8
 	Val        string
 }

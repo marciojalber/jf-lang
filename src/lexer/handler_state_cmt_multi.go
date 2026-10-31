@@ -11,13 +11,13 @@ type HandlerStateCmtMulti struct {
 func (self *Scanner) initStateCmtMulti() {
 	self.multiCmt = append(self.multiCmt, [2]int{self.lin, self.col})
 	self.tick(2)
-	self.token = Token{
-		Ini:    self.token.Ini,
-		Lin:    self.lin,
-		Col:    self.col,
-		Kind:   T_CMT_MULTILINE,
-		Ignore: true,
-	}
+	ini := self.token.Ini
+	self.token = self.NewToken()
+	self.token.Ini = ini
+	self.token.Lin = self.lin
+	self.token.Col = self.col
+	self.token.Kind = T_CMT_MULTILINE
+	self.token.Ignore = true
 }
 
 func (self *Scanner) handleStateCmtMulti() {

@@ -13,12 +13,11 @@ func (self *Scanner) initStateString() {
 	self.strColIni = self.col
 	self.col++
 	self.strSign = self.filesSource[self.fileRef].data[self.cursor]
-	self.token = Token{
-		Ini:  self.cursor,
-		Lin:  self.lin,
-		Col:  self.col,
-		Kind: T_VAL_STR,
-	}
+	self.token = self.NewToken()
+	self.token.Ini = self.cursor
+	self.token.Lin = self.lin
+	self.token.Col = self.col
+	self.token.Kind = T_VAL_STR
 
 	self.cursor++
 }

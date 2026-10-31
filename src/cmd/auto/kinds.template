@@ -67,7 +67,7 @@ func (self TokenKind) GetValName() string {
 }
 
 func (self TokenKind) GetScopeCloser() TokenKind {
-	switch self { {{range .Closers}}
+	switch self { {{range .ScopeClosers}}
 
     case {{index . 0}}:
         return {{index . 1}}{{end}}
@@ -95,6 +95,18 @@ type TokenKindBySize struct {
 
 var (
 	symbols = []TokenKindBySize{
+		{
+			Length: 5,
+			Patterns: []TokenKind{ {{range .SymbSize5}}
+                {{.}},{{end}}
+            },
+        },
+		{
+			Length: 4,
+			Patterns: []TokenKind{ {{range .SymbSize4}}
+                {{.}},{{end}}
+            },
+        },
 		{
 			Length: 3,
 			Patterns: []TokenKind{ {{range .SymbSize3}}

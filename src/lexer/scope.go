@@ -1,14 +1,26 @@
 package lexer
 
-import "fmt"
+import (
+	"fmt"
+)
+
+type scopeHandler struct {
+	scopeIndexes map[int]rune
+	scopePending [][4]int
+}
 
 func (self *Scanner) scopeOpen(kind TokenKind) {
-	self.filesSource[self.fileRef].scopePending = append(self.filesSource[self.fileRef].scopePending, [3]int{
+	self.filesSource[self.fileRef].scopePending = append(self.filesSource[self.fileRef].scopePending, [4]int{
 		len(self.filesSource[self.fileRef].tokens),
 		int(kind),
 		int(kind.GetScopeCloser()),
+		int(self.filesSource[self.fileRef].lang),
 	})
 	self.filesSource[self.fileRef].scopeIndexes[len(self.filesSource[self.fileRef].tokens)] = '+'
+	if kind == T_INI_MODESQL {
+		self.filesSource[self.fileRef].lang = LangSQL
+		self.token.Ignore = true
+	}
 }
 
 func (self *Scanner) scopeClose(kind TokenKind) {
@@ -37,19 +49,25 @@ func (self *Scanner) scopeClose(kind TokenKind) {
 	opener := TokenKind(last_pending[1]).Pattern()
 	closer := TokenKind(last_pending[2])
 
-	if closer == kind {
-		self.filesSource[self.fileRef].scopePending = self.filesSource[self.fileRef].scopePending[:len_pending-1]
-		self.filesSource[self.fileRef].scopeIndexes[len(self.filesSource[self.fileRef].tokens)] = '-'
+	if closer != kind {
+		msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
+		token := self._tokens[self.filesSource[self.fileRef].tokens[last_pending[0]]]
+		self.filesSource[self.fileRef].errors = append(self.filesSource[self.fileRef].errors, TokenErr{
+			Lin: self.token.Lin,
+			Col: self.token.Col,
+			Msg: fmt.Sprintf(msg, self.token.Val, opener, token.Lin, token.Col, closer.Pattern()),
+		})
 		return
 	}
 
-	msg := "Closer `%s` unexpected. To close `%s`, opened at [%d:%d], was expected `%s`."
-	token := self._tokens[self.filesSource[self.fileRef].tokens[last_pending[0]]]
-	self.filesSource[self.fileRef].errors = append(self.filesSource[self.fileRef].errors, TokenErr{
-		Lin: self.token.Lin,
-		Col: self.token.Col,
-		Msg: fmt.Sprintf(msg, self.token.Val, opener, token.Lin, token.Col, closer.Pattern()),
-	})
+	new_lang := Lang(self.filesSource[self.fileRef].scopePending[len_pending-1][3])
+	if self.filesSource[self.fileRef].lang != new_lang {
+		self.filesSource[self.fileRef].lang = new_lang
+		self.token.Lang = new_lang
+		self.token.Ignore = true
+	}
+	self.filesSource[self.fileRef].scopePending = self.filesSource[self.fileRef].scopePending[:len_pending-1]
+	self.filesSource[self.fileRef].scopeIndexes[len(self.filesSource[self.fileRef].tokens)] = '-'
 }
 
 func (self *Scanner) captureScopeErrors() {

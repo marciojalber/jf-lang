@@ -165,7 +165,8 @@ func (self *Scanner) addToken() {
 	kind := self.token.Kind
 	switch kind {
 
-	case T_INI_INCLUDE,
+	case T_INI_MODESQL,
+		T_INI_INCLUDE,
 		T_OPEN_ATTRIB,
 		T_OPEN_BRACKET,
 		T_OPEN_ARGS,
@@ -198,9 +199,15 @@ func (self *Scanner) addToken() {
 	self._tokens = append(self._tokens, self.token)
 	self.filesSource[self.fileRef].tokens = append(self.filesSource[self.fileRef].tokens, lastTkIdx)
 
-	self.token = Token{}
+	self.token = self.NewToken()
 	self.eol = [2]int{0, 0}
 	self.sep = [2]int{0, 0}
+}
+
+func (self *Scanner) NewToken() Token {
+	return Token{
+		Lang: self.filesSource[self.fileRef].lang,
+	}
 }
 
 func (self *Scanner) tick(tot int) {

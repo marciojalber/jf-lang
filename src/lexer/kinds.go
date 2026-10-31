@@ -25,6 +25,7 @@ const (
     T_VAL_NIL
     
     // Signs
+    T_CMT_LINE_SQL
     T_SIGN_CMT_LINE
     T_SIGN_CMT_MULTILINE
     T_SIGN_CMTMULT_CLOSE
@@ -35,6 +36,7 @@ const (
     T_SIGN_STR3
     
     // Scope
+    T_INI_MODESQL
     T_INI_INCLUDE
     T_END_INCLUDE
     T_OPEN_CURLY
@@ -116,6 +118,8 @@ func (self TokenKind) Name() string {
         return "T_VAL_NIL"
 
     // Signs
+    case T_CMT_LINE_SQL:
+        return "T_CMT_LINE_SQL"
     case T_SIGN_CMT_LINE:
         return "T_SIGN_CMT_LINE"
     case T_SIGN_CMT_MULTILINE:
@@ -134,6 +138,8 @@ func (self TokenKind) Name() string {
         return "T_SIGN_STR3"
 
     // Scope
+    case T_INI_MODESQL:
+        return "T_INI_MODESQL"
     case T_INI_INCLUDE:
         return "T_INI_INCLUDE"
     case T_END_INCLUDE:
@@ -260,6 +266,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_VAL_NIL))
 
     // Signs
+    case T_CMT_LINE_SQL:
+        return strconv.Itoa(int(T_CMT_LINE_SQL))
     case T_SIGN_CMT_LINE:
         return strconv.Itoa(int(T_SIGN_CMT_LINE))
     case T_SIGN_CMT_MULTILINE:
@@ -278,6 +286,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_SIGN_STR3))
 
     // Scope
+    case T_INI_MODESQL:
+        return strconv.Itoa(int(T_INI_MODESQL))
     case T_INI_INCLUDE:
         return strconv.Itoa(int(T_INI_INCLUDE))
     case T_END_INCLUDE:
@@ -437,6 +447,9 @@ func (self TokenKind) GetValName() string {
 func (self TokenKind) GetScopeCloser() TokenKind {
 	switch self { 
 
+    case T_INI_MODESQL:
+        return T_CLOSE_CURLY
+
     case T_OPEN_ARGS:
         return T_CLOSE_PAREN
 
@@ -459,6 +472,9 @@ func (self TokenKind) GetScopeCloser() TokenKind {
 
 func (self TokenKind) Pattern() string {
 	switch self { 
+    
+    case T_CMT_LINE_SQL:
+        return "--"
     
     case T_SIGN_CMT_LINE:
         return "//"
@@ -483,6 +499,9 @@ func (self TokenKind) Pattern() string {
     
     case T_SIGN_STR3:
         return "`"
+    
+    case T_INI_MODESQL:
+        return "@sql{"
     
     case T_INI_INCLUDE:
         return "<:"
@@ -614,6 +633,17 @@ type TokenKindBySize struct {
 var (
 	symbols = []TokenKindBySize{
 		{
+			Length: 5,
+			Patterns: []TokenKind{ 
+                T_INI_MODESQL,
+            },
+        },
+		{
+			Length: 4,
+			Patterns: []TokenKind{ 
+            },
+        },
+		{
 			Length: 3,
 			Patterns: []TokenKind{ 
                 T_VARIADIC,
@@ -622,6 +652,7 @@ var (
 		{
 			Length: 2,
 			Patterns: []TokenKind{ 
+                T_CMT_LINE_SQL,
                 T_SIGN_CMT_LINE,
                 T_SIGN_CMT_MULTILINE,
                 T_SIGN_CMTMULT_CLOSE,

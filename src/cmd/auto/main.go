@@ -43,6 +43,7 @@ func main() {
 		{
 			Desc: "Signs",
 			Kinds: []Kind{
+				{Name: "T_CMT_LINE_SQL", Pattern: "--", IsSymbol: true},
 				{Name: "T_SIGN_CMT_LINE", Pattern: "//", IsSymbol: true},
 				{Name: "T_SIGN_CMT_MULTILINE", Pattern: "/*", IsSymbol: true},
 				{Name: "T_SIGN_CMTMULT_CLOSE", Pattern: "*/", IsSymbol: true},
@@ -56,6 +57,7 @@ func main() {
 		{
 			Desc: "Scope",
 			Kinds: []Kind{
+				{Name: "T_INI_MODESQL", Pattern: "@sql{", IsSymbol: true},
 				{Name: "T_INI_INCLUDE", Pattern: "<:", IsSymbol: true},
 				{Name: "T_END_INCLUDE", Pattern: ":>", IsSymbol: true},
 				{Name: "T_OPEN_CURLY", Pattern: "{", IsSymbol: true},
@@ -139,21 +141,26 @@ func main() {
 	}
 
 	data := struct {
-		Groups    []KindGroup
-		SymbSize1 []string
-		SymbSize2 []string
-		SymbSize3 []string
-		Vals      [][2]string
-		Keywords  [][2]string
-		Closers   [][2]string
+		Groups       []KindGroup
+		SymbSize1    []string
+		SymbSize2    []string
+		SymbSize3    []string
+		SymbSize4    []string
+		SymbSize5    []string
+		Vals         [][2]string
+		Keywords     [][2]string
+		ScopeClosers [][2]string
 	}{
 		Groups:    groups,
 		SymbSize1: []string{},
 		SymbSize2: []string{},
 		SymbSize3: []string{},
+		SymbSize4: []string{},
+		SymbSize5: []string{},
 		Vals:      [][2]string{},
 		Keywords:  [][2]string{},
-		Closers: [][2]string{
+		ScopeClosers: [][2]string{
+			{"T_INI_MODESQL", "T_CLOSE_CURLY"},
 			{"T_OPEN_ARGS", "T_CLOSE_PAREN"},
 			{"T_OPEN_PAREN", "T_CLOSE_PAREN"},
 			{"T_OPEN_CURLY", "T_CLOSE_CURLY"},
@@ -169,6 +176,10 @@ func main() {
 			}
 
 			switch len(kind.Pattern) {
+			case 5:
+				data.SymbSize5 = append(data.SymbSize5, kind.Name)
+			case 4:
+				data.SymbSize4 = append(data.SymbSize4, kind.Name)
 			case 3:
 				data.SymbSize3 = append(data.SymbSize3, kind.Name)
 			case 2:

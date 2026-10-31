@@ -22,14 +22,14 @@ type FileInclude struct {
 }
 
 type FileSource struct {
-	filename     string
-	data         []rune
-	length       int
-	includes     []FileInclude
-	tokens       []int
-	scopeIndexes map[int]rune
-	scopePending [][3]int
-	errors       []TokenErr
+	lang     Lang
+	filename string
+	data     []rune
+	length   int
+	includes []FileInclude
+	tokens   []int
+	scopeHandler
+	errors []TokenErr
 }
 
 type FileReplace struct {
@@ -46,7 +46,7 @@ type FileTrack struct {
 func (self *Scanner) addFileSource(fname string, importing bool) int {
 	if importing {
 		basepath := filepath.Dir(self.filename)
-		fname = basepath + "/" + fname + ".4dml"
+		fname = basepath + "/" + fname
 	}
 
 	// Gets the absolute path

@@ -6,13 +6,13 @@ import (
 
 func (self *Scanner) initStateCmtLine() {
 	self.tick(2)
-	self.token = Token{
-		Ini:    self.token.Ini,
-		Lin:    self.lin,
-		Col:    self.col,
-		Kind:   T_CMT_LINE,
-		Ignore: true,
-	}
+	ini := self.token.Ini
+	self.token = self.NewToken()
+	self.token.Ignore = true
+	self.token.Ini = ini
+	self.token.Lin = self.lin
+	self.token.Col = self.col
+	self.token.Kind = T_CMT_LINE
 }
 
 func (self *Scanner) handleStateCmtLine() {
@@ -27,7 +27,7 @@ func (self *Scanner) handleStateCmtLine() {
 		self.lin++
 		self.col = 1
 		self.cursor++
-		self.token = Token{}
+		self.token = self.NewToken()
 		self.shiftState()
 		return
 

@@ -34,12 +34,11 @@ func (self *Scanner) handleStateGlobal() {
 
 		lin := self.lin
 		col := self.col
-		self.token = Token{
-			Ini:  self.cursor,
-			Lin:  self.lin,
-			Col:  self.col,
-			Kind: T_SEP,
-		}
+		self.token = self.NewToken()
+		self.token.Ini = self.cursor
+		self.token.Lin = self.lin
+		self.token.Col = self.col
+		self.token.Kind = T_SEP
 		self.tick(1)
 		self.addToken()
 
@@ -50,12 +49,11 @@ func (self *Scanner) handleStateGlobal() {
 		self.addToken()
 
 		if self.eol[0] == 0 {
-			self.token = Token{
-				Ini:  self.cursor,
-				Lin:  self.lin,
-				Col:  self.col,
-				Kind: T_EOL,
-			}
+			self.token = self.NewToken()
+			self.token.Ini = self.cursor
+			self.token.Lin = self.lin
+			self.token.Col = self.col
+			self.token.Kind = T_EOL
 			self.cursor++
 			self.addToken()
 			self.eol = [2]int{self.lin, self.col}
@@ -69,11 +67,10 @@ func (self *Scanner) handleStateGlobal() {
 
 	default:
 		if self.token.Kind == 0 {
-			self.token = Token{
-				Lin: self.lin,
-				Col: self.col,
-				Ini: self.cursor,
-			}
+			self.token = self.NewToken()
+			self.token.Lin = self.lin
+			self.token.Col = self.col
+			self.token.Ini = self.cursor
 
 			if self.GetKindFromFirstChar() {
 				return
@@ -203,10 +200,19 @@ func (self *Scanner) CaptureSymbol() bool {
 				self.tick(symbols[i].Length)
 				return true
 
+			case T_CMT_LINE_SQL:
+				if self.filesSource[self.fileRef].lang == LangSQL {
+					self.initStateCmtLine()
+					self.addState(StateCmtLine)
+					return true
+				}
+
 			case T_SIGN_CMT_LINE:
-				self.initStateCmtLine()
-				self.addState(StateCmtLine)
-				return true
+				if self.filesSource[self.fileRef].lang != LangSQL {
+					self.initStateCmtLine()
+					self.addState(StateCmtLine)
+					return true
+				}
 
 			case T_SIGN_CMT_MULTILINE:
 				self.initStateCmtMulti()
@@ -224,13 +230,12 @@ func (self *Scanner) CaptureSymbol() bool {
 				return true
 			}
 
-			self.token = Token{
-				Ini:  self.cursor,
-				Lin:  self.lin,
-				Col:  self.col,
-				Kind: kind,
-				Val:  tptrn.Pattern(),
-			}
+			self.token = self.NewToken()
+			self.token.Ini = self.cursor
+			self.token.Lin = self.lin
+			self.token.Col = self.col
+			self.token.Kind = kind
+			self.token.Val = tptrn.Pattern()
 
 			self.tick(symbols[i].Length)
 			self.addToken()
