@@ -7,21 +7,15 @@ import (
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
-type DataHandlerValue struct {
-	StateHandlerBasic
-}
-
-func (self *DataHandlerValue) parse() {
-	tk := self.parser.getToken()
-
+func (self *Parser) handleStateJfValue(tk lexer.Token) {
 	switch tk.Kind {
 	case lexer.T_OPEN_CURLY:
-		self.parser.addIR("obj-ini")
-		self.parser.changeHandler(&DataHandlerGetObject{})
+		self.addIR("obj-ini")
+		self.changeStateJfObject()
 
 	case lexer.T_OPEN_BRACKET:
-		self.parser.addIR("list-ini")
-		self.parser.changeHandler(&DataHandlerGetList{})
+		self.addIR("list-ini")
+		self.changeStateJfList()
 
 	case lexer.T_VAL_BOOL,
 		lexer.T_VAL_FLOAT,
@@ -39,7 +33,7 @@ func (self *DataHandlerValue) parse() {
 			ir += "num " + tk.Val
 		}
 
-		self.parser.addIR(ir)
-		self.parser.subHandler()
+		self.addIR(ir)
+		self.shiftState()
 	}
 }

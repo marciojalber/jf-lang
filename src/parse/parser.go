@@ -1,6 +1,8 @@
 package parse
 
 import (
+	"fmt"
+
 	"github.com/marciojalber/dml4/src/basegen"
 	"github.com/marciojalber/dml4/src/lexer"
 )
@@ -8,101 +10,121 @@ import (
 type Parser struct {
 	cursor  int
 	scanner lexer.Scanner
-	Consts  map[string]basegen.Value
+	length  int
 
-	kind ParserKind
+	HandlerState
 
-	HandlerStack []StateHandler
-	irs          []string
-	errors       []lexer.TokenErr
+	HandlerStateJfGlobal
+	handlerStateJfObject
+	handlerStateJfList
+
+	handlerStateSqlGlobal
+	handlerStateSqlTable
+
+	irs    []string
+	errors []lexer.TokenErr
 }
 
 func NewParser(scanner lexer.Scanner, kind basegen.GenKind) *Parser {
-	parser := &Parser{
+	parser := Parser{
 		scanner: scanner,
-		Consts:  map[string]basegen.Value{},
+		length:  scanner.Length(),
 	}
 
-	switch kind {
-
-	case basegen.GenData:
-		parser.kind = DataParser
-		parser.addHandler(&DataHandlerGlobal{})
-
-	case basegen.GenCode:
-		parser.kind = CodeParser
-		parser.addHandler(&CodeHandlerGlobal{})
-	}
-
-	return parser
+	parser.addState(StateJfGlobal)
+	return &parser
 }
 
 func (self *Parser) Parse() bool {
 	tot := len(self.scanner.Tokens())
 	for self.cursor < tot {
-		tk := self.scanner.Tokens()[self.cursor]
+		tk := self.getToken()
 		if tk.Ignore {
 			self.cursor++
 			continue
 		}
 
-		p := self.getHandler()
-		p.parse()
+		if tk.Kind == lexer.T_LANG_CHANGE {
+			switch tk.Val {
+
+			case "sql":
+				self.addState(StateSqlGlobal)
+
+			case "":
+				self.shiftState()
+				continue
+			}
+		}
+
+		switch self.hStateActive {
+
+		// JF
+		case StateJfGlobal:
+			self.handleStateJfGlobal(tk)
+
+		case StateJfValue:
+			self.handleStateJfValue(tk)
+
+		case StateJfList:
+			self.handleStateJfList(tk)
+
+		case StateJfObject:
+			self.handleStateJfObject(tk)
+
+		// SQL
+		case StateSqlGlobal:
+			self.handleStateSqlGlobal(tk)
+
+		case StateSqlTable:
+			self.handleStateSqlTable(tk)
+
+		case StateSqlConstr:
+			self.handleStateSqlConstr(tk)
+		}
 		self.cursor++
 	}
 
 	return len(self.errors) == 0
 }
 
-func (self *Parser) addError(msg string, lin, col int) {
+func (self *Parser) getToken() lexer.Token {
+	return self.scanner.GetToken(self.cursor)
+}
+
+func (self *Parser) addError(msg string) {
+	tk := self.getToken()
 	self.errors = append(self.errors, lexer.TokenErr{
-		Lin: lin,
-		Col: col,
+		Lin: tk.Lin,
+		Col: tk.Col,
 		Msg: msg,
 	})
 }
 
-func (self *Parser) addHandler(newHandler StateHandler) {
-	newHandler.setParser(self)
-	self.HandlerStack = append(self.HandlerStack, newHandler)
-}
-
-func (self *Parser) getHandler() StateHandler {
-	return self.HandlerStack[len(self.HandlerStack)-1]
-}
-
-func (self *Parser) changeHandler(newHandler StateHandler) {
-	newHandler.setParser(self)
-	self.HandlerStack[len(self.HandlerStack)-1] = newHandler
-}
-
-func (self *Parser) subHandler() {
-	tot := len(self.HandlerStack)
-	if tot == 0 {
-		tk := self.getToken()
-		self.addError("No parser in the stack to subtract.", tk.Lin, tk.Col)
-		return
+func (self *Parser) unexpected(msg string) {
+	mainMsg := fmt.Sprintf("Wasn't expected %s", self.getToken().Val)
+	if msg != "" {
+		mainMsg += ". " + msg
 	}
 
-	self.HandlerStack = self.HandlerStack[:tot-1]
+	self.addError(mainMsg)
 }
 
-func (self *Parser) getToken() lexer.Token {
-	return self.scanner.Tokens()[self.cursor]
+func (self *Parser) expected(msg string) {
+	self.unexpected("Expected " + msg + " instead.")
 }
 
 func (self *Parser) consume() lexer.Token {
 	for {
 		self.cursor++
-		if self.cursor >= len(self.scanner.Tokens()) {
+		if self.cursor >= self.length {
 			break
 		}
 
-		if self.scanner.Tokens()[self.cursor].Ignore {
+		if self.getToken().Ignore {
 			continue
 		}
 
-		return self.scanner.Tokens()[self.cursor]
+		return self.getToken()
 	}
 
 	return lexer.Token{}

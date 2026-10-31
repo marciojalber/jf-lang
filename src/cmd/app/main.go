@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 
 	"github.com/marciojalber/dml4/src/basegen"
@@ -9,7 +10,6 @@ import (
 	"github.com/marciojalber/dml4/src/generators/data/yamlgen"
 	"github.com/marciojalber/dml4/src/lexer"
 	"github.com/marciojalber/dml4/src/parse"
-	"github.com/marciojalber/dml4/src/parse_sql"
 )
 
 type ToGen struct {
@@ -38,18 +38,15 @@ var (
 func main() {
 	switch len(os.Args) {
 	case 1:
-		fmt.Println("File to parse not infoed.")
-		os.Exit(1)
+		log.Fatalln("File to parse not infoed.")
 	case 2:
-		fmt.Println("Targed format not infoed.")
-		os.Exit(1)
+		log.Fatalln("Targed format not infoed.")
 	}
 
 	fname := os.Args[1]
 	_, err := os.Stat(fname)
 	if err != nil {
-		fmt.Println("File [" + fname + "] isn't accessible.")
-		os.Exit(1)
+		log.Fatalln("File [" + fname + "] isn't accessible.")
 	}
 
 	debug = len(os.Args) >= 4
@@ -62,22 +59,13 @@ func main() {
 		return
 	}
 
-	switch os.Args[2] {
-
-	case "sql2json":
-		if irs, ok = getASTFromSQL(scanner); !ok {
-			return
-		}
-
-	default:
-		if irs, ok = getAST(scanner); !ok {
-			return
-		}
+	if irs, ok = getAST(scanner); !ok {
+		return
 	}
 
 	switch os.Args[2] {
 
-	case "json", "sql2json":
+	case "json":
 		interpretData(irs, basegen.NewDataGen(&jsongen.DataGen{}), debug)
 
 	case "yml", "yaml":
@@ -89,8 +77,7 @@ func main() {
 		*/
 
 	default:
-		fmt.Println("Target format invalid.")
-		os.Exit(1)
+		log.Fatalln("Target format invalid.")
 	}
 }
 
@@ -124,41 +111,6 @@ func getAST(scanner *lexer.Scanner) ([]string, bool) {
 
 	return parser.GetResult(), true
 }
-
-func getASTFromSQL(scanner *lexer.Scanner) ([]string, bool) {
-	parser := parse_sql.NewParser(*scanner)
-	ok := parser.Parse()
-	if debug {
-		parser.DebugIRs()
-	}
-
-	if !ok {
-		parser.DebugErrors()
-		return []string{}, false
-	}
-
-	return parser.GetResult(), true
-}
-
-/*
-func interpretCode(irs []string, translator basegen.CodeGen, debug bool) {
-	ok := translator.Translate(irs)
-	if !ok {
-		translator.DebugErrors()
-		return
-	}
-
-	if !debug {
-		fmt.Print(translator.GetResult())
-		return
-	}
-
-	fmt.Println()
-	fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
-	fmt.Print(translator.GetResult())
-	fmt.Println()
-}
-*/
 
 func interpretData(irs []string, translator basegen.DataGen, debug bool) {
 	ok := translator.Translate(irs)

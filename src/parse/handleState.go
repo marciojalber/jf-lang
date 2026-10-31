@@ -1,0 +1,40 @@
+package parse
+
+type State uint8
+
+const (
+	StateJfGlobal State = iota
+	StateJfValue
+	StateJfObject
+	StateJfList
+
+	StateSqlGlobal
+	StateSqlTable
+	StateSqlConstr
+)
+
+type HandlerState struct {
+	hStateStack  []State
+	hStateActive State
+}
+
+func (self *Parser) addState(state State) {
+	self.hStateActive = state
+	self.hStateStack = append(self.hStateStack, state)
+}
+
+func (self *Parser) changeState(state State) {
+	self.hStateActive = state
+	self.hStateStack[len(self.hStateStack)-1] = state
+}
+
+func (self *Parser) shiftState() {
+	lastState := len(self.hStateStack)
+	if lastState == 1 {
+		self.addError("No parser in the stack to subtract.")
+		return
+	}
+	lastState--
+	self.hStateStack = self.hStateStack[:lastState]
+	self.hStateActive = self.hStateStack[lastState-1]
+}

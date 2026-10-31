@@ -28,6 +28,7 @@ func main() {
 				{Name: "T_CMT_MULTILINE"},
 				{Name: "T_COMP_CONST"},
 				{Name: "T_INCLUDE"},
+				{Name: "T_LANG_CHANGE"},
 			},
 		},
 		{

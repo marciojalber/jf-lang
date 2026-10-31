@@ -35,6 +35,7 @@ func (self Lang) Ext() string {
 }
 
 type Token struct {
+	FileIdx    int
 	Lang       Lang
 	Ignore     bool
 	Lin        int

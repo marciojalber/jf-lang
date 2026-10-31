@@ -1,13 +1,6 @@
 package parse
 
-import (
-	"fmt"
-	"strconv"
-
-	"github.com/marciojalber/dml4/src/basegen"
-	"github.com/marciojalber/dml4/src/lexer"
-)
-
+/*
 func (self *Parser) handleConst() {
 	name := self.consume()
 	val := self.consume()
@@ -52,3 +45,4 @@ func (self *Parser) handleConst() {
 		self.addError(msg, val.Lin, val.Col)
 	}
 }
+*/

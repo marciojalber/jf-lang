@@ -6,14 +6,11 @@ import (
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
-type DataHandlerGlobal struct {
+type HandlerStateJfGlobal struct {
 	exported [2]int
-	StateHandlerBasic
 }
 
-func (self *DataHandlerGlobal) parse() {
-	tk := self.parser.getToken()
-
+func (self *Parser) handleStateJfGlobal(tk lexer.Token) {
 	switch tk.Kind {
 
 	case lexer.T_EOL:
@@ -23,11 +20,11 @@ func (self *DataHandlerGlobal) parse() {
 		if self.exported[0] != 0 {
 			msg := "Data was already exported at [%d:%d]"
 			msg = fmt.Sprintf(msg, self.exported[0], self.exported[1])
-			self.sendError(msg)
+			self.unexpected(msg)
 		}
 
 		self.exported = [2]int{tk.Lin, tk.Col}
-		self.parser.addHandler(&DataHandlerValue{})
+		self.addState(StateJfValue)
 
 	default:
 		self.expected("export")

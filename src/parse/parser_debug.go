@@ -13,9 +13,11 @@ func (self *Parser) DebugIRs() {
 	fmt.Println(header)
 	fmt.Println()
 
-	fmt.Println(lexer.SUnder + "CONSTANTS" + lexer.CNormal + ":\n")
-	fmt.Println(self.Consts)
-	fmt.Println()
+	/*
+		fmt.Println(lexer.SUnder + "CONSTANTS" + lexer.CNormal + ":\n")
+		fmt.Println(self.Consts)
+		fmt.Println()
+	*/
 
 	fmt.Println(lexer.SUnder + "IRS" + lexer.CNormal + ":")
 	for _, ir := range self.irs {

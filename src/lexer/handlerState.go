@@ -21,9 +21,9 @@ func (self *HandlerState) addState(state State) {
 }
 
 func (self *HandlerState) shiftState() {
-	last_states := len(self.hStateStack) - 1
-	self.hStateStack = self.hStateStack[:last_states]
-	self.hStateActive = self.hStateStack[last_states-1]
+	lastStates := len(self.hStateStack) - 1
+	self.hStateStack = self.hStateStack[:lastStates]
+	self.hStateActive = self.hStateStack[lastStates-1]
 }
 
 func (self *Scanner) captureHandlerStateErrors() {

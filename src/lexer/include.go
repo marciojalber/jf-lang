@@ -127,9 +127,9 @@ func (self *Scanner) execReplaces() {
 		}
 
 		ftokens[replace.fSourceIdx] = slices.Concat(
-			ftokens[replace.fSourceIdx][:replace.pos],
+			ftokens[replace.fSourceIdx][:replace.pos+1],
 			ftokens[replace.includedIdx],
-			ftokens[replace.fSourceIdx][replace.pos:],
+			ftokens[replace.fSourceIdx][replace.pos+1:],
 		)
 
 		self.replacesCount[replace.includedIdx]--

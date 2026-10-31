@@ -139,6 +139,112 @@ func (self *Scanner) DebugTokens() {
 
 		fmt.Println()
 	}
+
+	msg := CBlue + "\nLEXING FINAL - Tokens (%d):\n" + CNormal
+	msg = fmt.Sprintf(msg, len(self.tokens))
+	fmt.Println(msg)
+
+	for i := range self.filesSource {
+		fmt.Println("  ", i+1, "-", self.filesSource[i].filename)
+	}
+	fmt.Println()
+
+	headers := []string{
+		"LANG",
+		"FILE",
+		"  INI-FIM  ",
+		"  LIN:COL  ",
+		"TOKEN               ",
+		"LENGTH",
+		"CONTENT",
+	}
+	seps := []string{
+		"----",
+		"----",
+		"-----------",
+		"-----------",
+		"--------------------",
+		"------",
+		"-------",
+	}
+	fmt.Println(strings.Join(headers, " "))
+	fmt.Println(strings.Join(seps, " "))
+	for i := range self.tokens {
+		t := self.tokens[i]
+		clr1 := ""
+		clr2 := ""
+		clr3 := CNormal
+
+		if t.Ignore {
+			clr1 = CGrey
+			clr3 = CNormal
+		} else {
+			switch t.Kind {
+			case T_EOL, T_SEP:
+				clr1 = CBlue
+			case T_VAL_STR, T_VAL_INT, T_VAL_FLOAT:
+				clr2 = CPink
+			case T_INVALID:
+				clr1 = CRed
+			default:
+				clr3 = CNormal
+			}
+		}
+
+		row := []string{}
+
+		// LANGUAGE
+		lang := t.Lang.Name()
+		lang = (lang + "  ")[:4]
+		row = append(row, lang)
+
+		// FILE
+		file := strconv.Itoa(t.FileIdx)
+		file = (file + "   ")[:4]
+		row = append(row, file)
+
+		// INI-FIM
+		ini := strconv.Itoa(t.Ini)
+		ini = ("    " + ini)[len(ini)-1:]
+		end := strconv.Itoa(t.End)
+		end = (end + "    ")[:5]
+		ini_fim := ini + "-" + end
+		row = append(row, ini_fim)
+
+		// LIN:COL
+		lin := strconv.Itoa(t.Lin)
+		lin = ("     " + lin)[len(lin):]
+		col := strconv.Itoa(t.Col)
+		col = (col + "     ")[:5]
+		lin_col := lin + ":" + col
+		row = append(row, lin_col)
+
+		// TOKEN
+		tname := (t.Kind.Name() + "                    ")[:20]
+		row = append(row, tname)
+
+		// LENGTH
+		length := strconv.Itoa(t.Len)
+		length = (length + "     ")[len(length)-1:]
+		row = append(row, length)
+
+		// VAL
+		val := strings.ReplaceAll(string(t.Val), "\r", "")
+		if len(val) > 30 {
+			val = val[:28] + "..."
+		}
+		val = clr2 + strings.ReplaceAll(val, "\n", "↵")
+		row = append(row, val)
+
+		// PRINT
+		fmt.Print(clr1 + strings.Join(row, " ") + clr3 + "\n")
+		if t.Kind == T_EOL {
+			fmt.Println()
+			continue
+		}
+	}
+
+	fmt.Println()
 }
 
 func (self *Scanner) DebugErrors() {

@@ -16,6 +16,7 @@ const (
     T_CMT_MULTILINE
     T_COMP_CONST
     T_INCLUDE
+    T_LANG_CHANGE
     
     // Value types
     T_VAL_STR
@@ -104,6 +105,8 @@ func (self TokenKind) Name() string {
         return "T_COMP_CONST"
     case T_INCLUDE:
         return "T_INCLUDE"
+    case T_LANG_CHANGE:
+        return "T_LANG_CHANGE"
 
     // Value types
     case T_VAL_STR:
@@ -252,6 +255,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_COMP_CONST))
     case T_INCLUDE:
         return strconv.Itoa(int(T_INCLUDE))
+    case T_LANG_CHANGE:
+        return strconv.Itoa(int(T_LANG_CHANGE))
 
     // Value types
     case T_VAL_STR:

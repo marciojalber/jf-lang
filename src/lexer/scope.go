@@ -19,7 +19,8 @@ func (self *Scanner) scopeOpen(kind TokenKind) {
 	self.filesSource[self.fileRef].scopeIndexes[len(self.filesSource[self.fileRef].tokens)] = '+'
 	if kind == T_INI_MODESQL {
 		self.filesSource[self.fileRef].lang = LangSQL
-		self.token.Ignore = true
+		self.token.Kind = T_LANG_CHANGE
+		self.token.Val = LangSQL.Ext()
 	}
 }
 
@@ -64,7 +65,8 @@ func (self *Scanner) scopeClose(kind TokenKind) {
 	if self.filesSource[self.fileRef].lang != new_lang {
 		self.filesSource[self.fileRef].lang = new_lang
 		self.token.Lang = new_lang
-		self.token.Ignore = true
+		self.token.Kind = T_LANG_CHANGE
+		self.token.Val = ""
 	}
 	self.filesSource[self.fileRef].scopePending = self.filesSource[self.fileRef].scopePending[:len_pending-1]
 	self.filesSource[self.fileRef].scopeIndexes[len(self.filesSource[self.fileRef].tokens)] = '-'

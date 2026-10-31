@@ -43,6 +43,14 @@ func (self *Scanner) Filename() string {
 	return self.filename
 }
 
+func (self *Scanner) Length() int {
+	return len(self.tokens)
+}
+
+func (self *Scanner) GetToken(pos int) Token {
+	return self.tokens[pos]
+}
+
 func (self *Scanner) Tokens() []Token {
 	return self.tokens
 }
@@ -206,7 +214,8 @@ func (self *Scanner) addToken() {
 
 func (self *Scanner) NewToken() Token {
 	return Token{
-		Lang: self.filesSource[self.fileRef].lang,
+		FileIdx: self.fileRef,
+		Lang:    self.filesSource[self.fileRef].lang,
 	}
 }
 
