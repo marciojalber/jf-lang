@@ -45,7 +45,7 @@ type FileTrack struct {
 
 func (self *Scanner) addFileSource(fname string, importing bool) int {
 	if importing {
-		basepath := filepath.Dir(self.filename)
+		basepath := filepath.Dir(self.filesSource[self.fileRef].filename)
 		fname = basepath + "/" + fname
 	}
 
@@ -110,6 +110,7 @@ func (self *Scanner) addInclude() {
 		col:     self.token.Col,
 	})
 }
+
 func (self *Scanner) execReplaces() {
 	cur := len(self.replaces)
 	ftokens := make([][]int, len(self.filesSource))
