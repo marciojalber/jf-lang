@@ -2,6 +2,7 @@ package parse
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/marciojalber/dml4/src/lexer"
 )
@@ -31,15 +32,14 @@ func (self *Parser) DebugErrors() {
 		return
 	}
 
-	msg := lexer.CRed + "\nPARSING %s - Errors (%d):\n" + lexer.CNormal
+	msg := lexer.CRed + "\nPARSING %s - Errors (%d):\n\n" + lexer.CNormal
 	msg = fmt.Sprintf(msg, self.scanner.Filename(), len(self.errors))
-	fmt.Println(msg)
 
 	for _, err := range self.errors {
-		msg := "   %d:%d - %s"
-		msg = fmt.Sprintf(msg, err.Lin, err.Col, err.Msg)
-		fmt.Println(msg)
+		msg2 := "   %d:%d - %s\n"
+		msg = fmt.Sprintf(msg2, err.Lin, err.Col, err.Msg)
 	}
 
-	fmt.Println()
+	fmt.Println(msg)
+	os.Exit(1)
 }

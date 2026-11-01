@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 )
@@ -270,4 +271,5 @@ func (self *Scanner) DebugErrors() {
 	}
 
 	fmt.Println()
+	os.Exit(1)
 }

@@ -39,7 +39,6 @@ func (self *Parser) Parse() bool {
 	tot := len(self.scanner.Tokens())
 	for self.cursor < tot {
 		tk := self.getToken()
-		fmt.Println(tk)
 		if tk.Ignore {
 			self.cursor++
 			continue
