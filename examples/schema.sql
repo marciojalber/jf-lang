@@ -1,10 +1,7 @@
 @sql{
-  CREATE TABLE `avaliacao_definicao` (
-    `id` int(10) unsigned NOT NULL COMMENT 'ID'
-  );
-
   /**
    * CRIAÇÃO DAS TABELAS
+   */
   CREATE TABLE `avaliacao_definicao` (
     `id` int(10) unsigned NOT NULL COMMENT 'ID',
     `idCurso` int(10) unsigned NOT NULL COMMENT 'ID do curso',
@@ -222,5 +219,4 @@
     `dataHoraRegistro` datetime NOT NULL COMMENT 'Data / hora do registro',
     `ultimaAtualizacao` datetime NOT NULL COMMENT 'Data / hora da última atualizçaão'
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Lista de presença';
-   */
 }

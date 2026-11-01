@@ -13,6 +13,37 @@ const (
 	StateSqlConstr
 )
 
+func (state State) Name() string {
+	switch state {
+
+	// JF
+	case StateJfGlobal:
+		return "StateJfGlobal"
+
+	case StateJfValue:
+		return "StateJfValue"
+
+	case StateJfObject:
+		return "StateJfObject"
+
+	case StateJfList:
+		return "StateJfList"
+
+	// SQL
+	case StateSqlGlobal:
+		return "StateSqlGlobal"
+
+	case StateSqlTable:
+		return "StateSqlTable"
+
+	case StateSqlConstr:
+		return "StateSqlConstr"
+
+	default:
+		return ""
+	}
+}
+
 type HandlerState struct {
 	hStateStack  []State
 	hStateActive State

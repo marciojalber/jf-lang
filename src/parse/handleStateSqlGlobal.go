@@ -1,6 +1,11 @@
 package parse
 
-import "github.com/marciojalber/dml4/src/lexer"
+import (
+	"fmt"
+	"strings"
+
+	"github.com/marciojalber/dml4/src/lexer"
+)
 
 type sStateSqlGlobal uint8
 
@@ -43,7 +48,8 @@ type handlerStateSqlGlobal struct {
 	sSqlGlobalTbEngine string
 	sSqlGlobalComment  string
 
-	sSqlTables []sSqlTable
+	sSqlTables   []sSqlTable
+	sSqlHasValue bool
 }
 
 func (self *Parser) handleStateSqlGlobal(tk lexer.Token) {
@@ -92,22 +98,71 @@ func (self *Parser) handleStateSqlGlobal(tk lexer.Token) {
 			}
 
 		case lexer.T_STMT_END:
-			self.sSqlTables = append(self.sSqlTables, sSqlTable{
-				temp:    self.sSqlGlobalTemp,
-				name:    self.sSqlGlobalTbName,
-				comment: self.sSqlGlobalComment,
-				fields:  self.sSqlFields,
-			})
-			self.sSqlFields = []sSqlField{}
-			self.restartStateGlobal()
+			self.sSqlTableAdd()
 		}
 	}
 }
 
-func (self *Parser) restartStateGlobal() {
-	self.sSqlGlobalState = sSqlGlobalNone
+func (self *Parser) sSqlTableAdd() {
+	if self.sSqlHasValue {
+		self.addIR("items-sep")
+	}
+
+	self.sSqlHasValue = true
+	self.addIR("obj-prop " + self.sSqlGlobalTbName)
+	self.addIR("obj-ini") // tableName {
+
+	if self.sSqlGlobalComment != "" {
+		self.addIR("obj-prop Comment")
+		self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(self.sSqlGlobalComment)), "[]"))
+		self.addIR("items-sep")
+	}
+
+	self.addIR("obj-prop Fields")
+	if len(self.sSqlFields) == 0 {
+		self.addIR("obj-empty")
+	} else {
+		self.addIR("obj-ini")
+		self.sSqlTableAddFields()
+		self.addIR("obj-end")
+	}
+
+	self.addIR("obj-end") // }
+
 	self.sSqlGlobalTemp = false
 	self.sSqlGlobalTbName = ""
 	self.sSqlGlobalTbEngine = ""
 	self.sSqlGlobalComment = ""
+	self.sSqlFields = []sSqlField{}
+
+	self.sSqlGlobalState = sSqlGlobalNone
+}
+
+func (self *Parser) sSqlTableAddFields() {
+	for iField, field := range self.sSqlFields {
+		self.addIR("obj-prop " + field.Name) // propName {
+		self.addIR("obj-ini")
+		self.addIR("obj-prop Type")
+		self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Type)), "[]"))
+		if field.Nullable {
+			self.addIR("items-sep")
+			self.addIR("obj-prop nullable")
+			self.addIR("val-push bool true")
+		}
+		if field.Unsigned {
+			self.addIR("items-sep")
+			self.addIR("obj-prop unsigned")
+			self.addIR("val-push bool true")
+		}
+		if field.Comment != "" {
+			self.addIR("items-sep")
+			self.addIR("obj-prop Comment")
+			self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Comment)), "[]"))
+		}
+		self.addIR("obj-end") // }
+
+		if iField+1 != len(self.sSqlFields) {
+			self.addIR("items-sep")
+		}
+	}
 }

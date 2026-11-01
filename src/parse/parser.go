@@ -39,6 +39,7 @@ func (self *Parser) Parse() bool {
 	tot := len(self.scanner.Tokens())
 	for self.cursor < tot {
 		tk := self.getToken()
+		fmt.Println(tk)
 		if tk.Ignore {
 			self.cursor++
 			continue
@@ -48,12 +49,24 @@ func (self *Parser) Parse() bool {
 			switch tk.Val {
 
 			case "sql":
+				self.addIR("obj-ini")
 				self.addState(StateSqlGlobal)
 
 			case "":
+				self.sSqlHasValue = false
+				self.addIR("obj-end")
 				self.shiftState()
-				continue
+
+				switch self.hStateActive {
+				case StateJfObject:
+					self.sObjectStack[self.sObjectLen-1].state = 2
+				case StateJfList:
+					self.sListStack[self.sListLen-1].state = 0
+				}
 			}
+
+			self.consume()
+			continue
 		}
 
 		switch self.hStateActive {

@@ -199,7 +199,7 @@ func (self *Scanner) DebugTokens() {
 		row = append(row, lang)
 
 		// FILE
-		file := strconv.Itoa(t.FileIdx)
+		file := strconv.Itoa(t.FileIdx + 1)
 		file = (file + "   ")[:4]
 		row = append(row, file)
 

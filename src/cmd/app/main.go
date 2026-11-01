@@ -66,15 +66,10 @@ func main() {
 	switch os.Args[2] {
 
 	case "json":
-		interpretData(irs, basegen.NewDataGen(&jsongen.DataGen{}), debug)
+		transpile(irs, basegen.NewDataGen(&jsongen.DataGen{}), debug)
 
 	case "yml", "yaml":
-		interpretData(irs, basegen.NewDataGen(&yamlgen.DataGen{}), debug)
-
-		/*
-			case "go":
-				interpretCode(irs, basegen.NewCodeGen(&gogen.CodeGen{}))
-		*/
+		transpile(irs, basegen.NewDataGen(&yamlgen.DataGen{}), debug)
 
 	default:
 		log.Fatalln("Target format invalid.")
@@ -112,20 +107,20 @@ func getAST(scanner *lexer.Scanner) ([]string, bool) {
 	return parser.GetResult(), true
 }
 
-func interpretData(irs []string, translator basegen.DataGen, debug bool) {
-	ok := translator.Translate(irs)
+func transpile(irs []string, transpiler basegen.DataGen, debug bool) {
+	ok := transpiler.Translate(irs)
 	if !ok {
-		translator.DebugErrors()
+		transpiler.DebugErrors()
 		return
 	}
 
 	if !debug {
-		fmt.Print(translator.GetResult())
+		fmt.Print(transpiler.GetResult())
 		return
 	}
 
 	fmt.Println()
-	fmt.Println(lexer.CBlue + "FINAL CODE as " + translator.Format() + lexer.CNormal + ":")
-	fmt.Print(translator.GetResult())
+	fmt.Println(lexer.CBlue + "FINAL CODE as " + transpiler.Format() + lexer.CNormal + ":")
+	fmt.Print(transpiler.GetResult())
 	fmt.Println()
 }
