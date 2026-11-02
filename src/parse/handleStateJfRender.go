@@ -1,7 +1,6 @@
 package parse
 
 import (
-	"fmt"
 	"strconv"
 
 	"github.com/marciojalber/dml4/src/lexer"
@@ -64,7 +63,6 @@ type handlerStateJfRender struct {
 }
 
 func (self *Parser) handleStateJfRender(tk lexer.Token) {
-	fmt.Println("Here 1", self.hStateActive.Name(), self.sJfRenderState.Name(), tk.Kind.Name(), tk.Val)
 	if tk.Kind == lexer.T_EOL {
 		return
 	}
@@ -203,6 +201,9 @@ func (self *Parser) addJfRenderEls() {
 		self.addIR("obj-ini")
 		self.addIR("obj-prop id")
 		self.addValIR(lexer.T_VAL_INT, strconv.Itoa(el.id))
+		self.addIR("items-sep")
+		self.addIR("obj-prop el")
+		self.addValIR(lexer.T_VAL_STR, el.kind)
 
 		if el.idParent != 0 {
 			self.addIR("items-sep")
@@ -226,7 +227,7 @@ func (self *Parser) addJfRenderEls() {
 
 		if len(el.els) != 0 {
 			self.addIR("items-sep")
-			self.addIR("obj-prop els")
+			self.addIR("obj-prop idEls")
 			self.addIR("list-ini")
 			for i, el := range el.els {
 				if i != 0 {

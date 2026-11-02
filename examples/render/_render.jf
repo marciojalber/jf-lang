@@ -2,9 +2,6 @@ render {
   center {
     arrange "col"
     content {
-      btn {}
-      btn {}
-      /*
       btn {
         id "btnStart"
         text "Start game"
@@ -13,36 +10,6 @@ render {
         id "btnQuit"
         text "Quit"
       }
-      */
     }
   }
 }
-
-/*
-[
-  {
-    id: 0,
-    el: "center",
-    props :{
-      arrange: "col",
-    },
-    els: [1, 2],
-  },
-  {
-    id: 1,
-    el: "btn",
-    props: {
-      id: "btnStart",
-      text: "Start game",
-    },
-  },
-  {
-    id: 2,
-    el: "btn",
-    props: {
-      id: "btnQuit",
-      text: "Quit",
-    },
-  },
-]
-*/
