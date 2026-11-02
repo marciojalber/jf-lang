@@ -85,6 +85,8 @@ const (
     T_TYPE_INT
     T_TYPE_FLOAT
     T_EXPORT
+    T_RENDER
+    T_HTML
     
     // Exceptions
     T_EOL
@@ -229,6 +231,10 @@ func (self TokenKind) Name() string {
         return "T_TYPE_FLOAT"
     case T_EXPORT:
         return "T_EXPORT"
+    case T_RENDER:
+        return "T_RENDER"
+    case T_HTML:
+        return "T_HTML"
 
     // Exceptions
     case T_EOL:
@@ -379,6 +385,10 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_TYPE_FLOAT))
     case T_EXPORT:
         return strconv.Itoa(int(T_EXPORT))
+    case T_RENDER:
+        return strconv.Itoa(int(T_RENDER))
+    case T_HTML:
+        return strconv.Itoa(int(T_HTML))
 
     // Exceptions
     case T_EOL:
@@ -420,6 +430,12 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 
     case "export":
         return T_EXPORT
+
+    case "render":
+        return T_RENDER
+
+    case "html":
+        return T_HTML
 
 	default:
 		return T_IDENT
@@ -624,6 +640,12 @@ func (self TokenKind) Pattern() string {
     
     case T_EXPORT:
         return "export"
+    
+    case T_RENDER:
+        return "render"
+    
+    case T_HTML:
+        return "html"
 	
     default:
 		return ""

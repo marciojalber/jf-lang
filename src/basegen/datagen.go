@@ -73,7 +73,7 @@ func (self *DataGen) Translate(irs []string) bool {
 			case "nil":
 				self.interpreter.ValPushNil(self)
 			default:
-				self.interpreter.ValPushVal(self, parts[2])
+				self.interpreter.ValPushVal(self, parts[1])
 			}
 
 		default:

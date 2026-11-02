@@ -6,8 +6,14 @@ import (
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
+type sJfGlobalExportation struct {
+	lin int
+	col int
+	val string
+}
+
 type HandlerStateJfGlobal struct {
-	exported [2]int
+	exported sJfGlobalExportation
 }
 
 func (self *Parser) handleStateJfGlobal(tk lexer.Token) {
@@ -17,14 +23,33 @@ func (self *Parser) handleStateJfGlobal(tk lexer.Token) {
 		return
 
 	case lexer.T_EXPORT:
-		if self.exported[0] != 0 {
-			msg := "Data was already exported at [%d:%d]"
-			msg = fmt.Sprintf(msg, self.exported[0], self.exported[1])
+		if self.exported.lin != 0 {
+			msg := "Data was sent with [%s] at [%d:%d]"
+			msg = fmt.Sprintf(msg, self.exported.val, self.exported.lin, self.exported.col)
 			self.unexpected(msg)
 		}
 
-		self.exported = [2]int{tk.Lin, tk.Col}
+		self.exported = sJfGlobalExportation{
+			lin: tk.Lin,
+			col: tk.Col,
+			val: tk.Val,
+		}
 		self.addState(StateJfValue)
+
+	case lexer.T_RENDER:
+		if self.exported.lin != 0 {
+			msg := "Data was sent with [%s] at [%d:%d]"
+			msg = fmt.Sprintf(msg, self.exported.val, self.exported.lin, self.exported.col)
+			self.unexpected(msg)
+		}
+
+		self.exported = sJfGlobalExportation{
+			lin: tk.Lin,
+			col: tk.Col,
+			val: tk.Val,
+		}
+		self.addState(StateJfRender)
+		self.addIR("list-ini")
 
 	default:
 		self.expected("export")

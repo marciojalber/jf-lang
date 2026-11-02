@@ -22,18 +22,21 @@ func (self *Parser) handleStateJfValue(tk lexer.Token) {
 		lexer.T_VAL_INT,
 		lexer.T_VAL_NIL,
 		lexer.T_VAL_STR:
-
-		ir := "val-push "
-		switch tk.Kind {
-		case lexer.T_VAL_STR:
-			ir += tk.Kind.GetValName() + " " + strings.Trim(fmt.Sprint([]byte(tk.Val)), "[]")
-		case lexer.T_VAL_NIL:
-			ir += "nil"
-		default:
-			ir += "num " + tk.Val
-		}
-
-		self.addIR(ir)
+		self.addValIR(tk.Kind, tk.Val)
 		self.shiftState()
 	}
+}
+
+func (self *Parser) addValIR(kind lexer.TokenKind, val string) {
+	ir := "val-push "
+	switch kind {
+	case lexer.T_VAL_STR:
+		ir += kind.GetValName() + " " + strings.Trim(fmt.Sprint([]byte(val)), "[]")
+	case lexer.T_VAL_NIL:
+		ir += "nil"
+	default:
+		ir += val
+	}
+
+	self.addIR(ir)
 }

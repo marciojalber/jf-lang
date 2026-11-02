@@ -8,6 +8,8 @@ const (
 	StateJfObject
 	StateJfList
 
+	StateJfRender
+
 	StateSqlGlobal
 	StateSqlTable
 	StateSqlConstr
@@ -28,6 +30,10 @@ func (state State) Name() string {
 
 	case StateJfList:
 		return "StateJfList"
+
+	// JF RENDER
+	case StateJfRender:
+		return "StateJfRender"
 
 	// SQL
 	case StateSqlGlobal:

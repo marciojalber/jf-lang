@@ -37,7 +37,7 @@ func (self *Parser) DebugErrors() {
 
 	for _, err := range self.errors {
 		msg2 := "   %d:%d - %s\n"
-		msg = fmt.Sprintf(msg2, err.Lin, err.Col, err.Msg)
+		msg += fmt.Sprintf(msg2, err.Lin, err.Col, err.Msg)
 	}
 
 	fmt.Println(msg)

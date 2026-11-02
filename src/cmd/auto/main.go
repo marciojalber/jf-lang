@@ -118,6 +118,8 @@ func main() {
 				{Name: "T_TYPE_INT", Pattern: "int"},
 				{Name: "T_TYPE_FLOAT", Pattern: "float"},
 				{Name: "T_EXPORT", Pattern: "export"},
+				{Name: "T_RENDER", Pattern: "render"},
+				{Name: "T_HTML", Pattern: "html"},
 			},
 		},
 		{

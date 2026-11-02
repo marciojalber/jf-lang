@@ -18,6 +18,8 @@ type Parser struct {
 	handlerStateJfObject
 	handlerStateJfList
 
+	handlerStateJfRender
+
 	handlerStateSqlGlobal
 	handlerStateSqlTable
 
@@ -38,12 +40,14 @@ func NewParser(scanner lexer.Scanner, kind basegen.GenKind) *Parser {
 func (self *Parser) Parse() bool {
 	tot := len(self.scanner.Tokens())
 	for self.cursor < tot {
+		// Get token
 		tk := self.getToken()
 		if tk.Ignore {
 			self.cursor++
 			continue
 		}
 
+		// Change lang
 		if tk.Kind == lexer.T_LANG_CHANGE {
 			switch tk.Val {
 
@@ -68,6 +72,7 @@ func (self *Parser) Parse() bool {
 			continue
 		}
 
+		// Process token
 		switch self.hStateActive {
 
 		// JF
@@ -82,6 +87,10 @@ func (self *Parser) Parse() bool {
 
 		case StateJfObject:
 			self.handleStateJfObject(tk)
+
+		// JF RENDER
+		case StateJfRender:
+			self.handleStateJfRender(tk)
 
 		// SQL
 		case StateSqlGlobal:

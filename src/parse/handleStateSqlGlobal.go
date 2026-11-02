@@ -1,9 +1,6 @@
 package parse
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
@@ -114,7 +111,7 @@ func (self *Parser) sSqlTableAdd() {
 
 	if self.sSqlGlobalComment != "" {
 		self.addIR("obj-prop Comment")
-		self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(self.sSqlGlobalComment)), "[]"))
+		self.addValIR(lexer.T_VAL_STR, self.sSqlGlobalComment)
 		self.addIR("items-sep")
 	}
 
@@ -143,21 +140,21 @@ func (self *Parser) sSqlTableAddFields() {
 		self.addIR("obj-prop " + field.Name) // propName {
 		self.addIR("obj-ini")
 		self.addIR("obj-prop Type")
-		self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Type)), "[]"))
+		self.addValIR(lexer.T_VAL_STR, field.Type)
 		if field.Nullable {
 			self.addIR("items-sep")
 			self.addIR("obj-prop nullable")
-			self.addIR("val-push bool true")
+			self.addValIR(lexer.T_VAL_BOOL, "true")
 		}
 		if field.Unsigned {
 			self.addIR("items-sep")
 			self.addIR("obj-prop unsigned")
-			self.addIR("val-push bool true")
+			self.addValIR(lexer.T_VAL_BOOL, "true")
 		}
 		if field.Comment != "" {
 			self.addIR("items-sep")
 			self.addIR("obj-prop Comment")
-			self.addIR("val-push str " + strings.Trim(fmt.Sprint([]byte(field.Comment)), "[]"))
+			self.addValIR(lexer.T_VAL_STR, field.Comment)
 		}
 		self.addIR("obj-end") // }
 
