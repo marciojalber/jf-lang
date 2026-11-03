@@ -1,0 +1,4 @@
+btn {
+  id "btnQuit"
+  text aaa "Quit"
+}

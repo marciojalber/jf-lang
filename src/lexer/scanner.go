@@ -55,6 +55,14 @@ func (self *Scanner) Tokens() []Token {
 	return self.tokens
 }
 
+func (self *Scanner) Files() (res []string) {
+	for _, file := range self.filesSource {
+		res = append(res, file.filename)
+	}
+
+	return res
+}
+
 func NewScanner(fname string, aliases map[string]string) *Scanner {
 	fname, _ = filepath.Abs(fname)
 	scanner := &Scanner{

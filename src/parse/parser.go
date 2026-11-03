@@ -11,6 +11,7 @@ type Parser struct {
 	cursor  int
 	scanner lexer.Scanner
 	length  int
+	files   []string
 
 	HandlerState
 
@@ -23,15 +24,19 @@ type Parser struct {
 	handlerStateSqlGlobal
 	handlerStateSqlTable
 
-	irs    []string
-	errors []lexer.TokenErr
+	irs      []string
+	errors   [][]lexer.TokenErr
+	hasError bool
 }
 
 func NewParser(scanner lexer.Scanner, kind basegen.GenKind) *Parser {
 	parser := Parser{
 		scanner: scanner,
 		length:  scanner.Length(),
+		files:   scanner.Files(),
 	}
+
+	parser.errors = make([][]lexer.TokenErr, len(parser.files))
 
 	parser.addState(StateJfGlobal)
 	return &parser
@@ -52,12 +57,12 @@ func (self *Parser) Parse() bool {
 			switch tk.Val {
 
 			case "sql":
-				self.addIR("obj-ini")
+				self.addIR("list-ini")
 				self.addState(StateSqlGlobal)
 
 			case "":
 				self.sSqlHasValue = false
-				self.addIR("obj-end")
+				self.addIR("list-end")
 				self.shiftState()
 
 				switch self.hStateActive {
@@ -105,7 +110,7 @@ func (self *Parser) Parse() bool {
 		self.cursor++
 	}
 
-	return len(self.errors) == 0
+	return !self.hasError
 }
 
 func (self *Parser) getToken() lexer.Token {
@@ -113,8 +118,9 @@ func (self *Parser) getToken() lexer.Token {
 }
 
 func (self *Parser) addError(msg string) {
+	self.hasError = true
 	tk := self.getToken()
-	self.errors = append(self.errors, lexer.TokenErr{
+	self.errors[tk.FileIdx] = append(self.errors[tk.FileIdx], lexer.TokenErr{
 		Lin: tk.Lin,
 		Col: tk.Col,
 		Msg: msg,

@@ -27,6 +27,8 @@ func (state sSqlTableState) Name() string {
 type sSqlField struct {
 	Name     string
 	Type     string
+	Size     string
+	Decimals string
 	Unsigned bool
 	Nullable bool
 	Comment  string
@@ -37,6 +39,8 @@ type handlerStateSqlTable struct {
 	sSqlTableParents       int
 	sSqlTableFieldName     string
 	sSqlTableFieldType     string
+	sSqlTableFieldSize     string
+	sSqlTableFieldDec      string
 	sSqlTableFieldUnsigned bool
 	sSqlTableFieldRequired bool
 	sSqlTableFieldCmt      string
@@ -61,18 +65,30 @@ func (self *Parser) handleStateSqlTable(tk lexer.Token) {
 			self.sSqlTableFieldType = tk.Val
 			tk = self.consume()
 			if tk.Kind == lexer.T_OPEN_PAREN || tk.Kind == lexer.T_OPEN_ARGS {
-				self.sSqlTableFieldType += string(tk.Val)
+				size := ""
+				dec := ""
+				gotSize := false
 			loop1:
 				for {
 					tk = self.consume()
 					switch tk.Kind {
 					case lexer.T_SEP:
-						self.sSqlTableFieldType += lexer.T_SEP.Pattern()
+						gotSize = true
+						self.sSqlTableFieldSize = size
 					case lexer.T_CLOSE_PAREN:
-						self.sSqlTableFieldType += string(tk.Val)
+
+						if !gotSize {
+							self.sSqlTableFieldSize = size
+						} else {
+							self.sSqlTableFieldDec = dec
+						}
 						break loop1
 					default:
-						self.sSqlTableFieldType += string(tk.Val)
+						if !gotSize {
+							size += string(tk.Val)
+						} else {
+							dec += string(tk.Val)
+						}
 					}
 				}
 			}
@@ -103,6 +119,8 @@ func (self *Parser) handleStateSqlTable(tk lexer.Token) {
 			self.sSqlFields = append(self.sSqlFields, sSqlField{
 				Name:     self.sSqlTableFieldName,
 				Type:     self.sSqlTableFieldType,
+				Size:     self.sSqlTableFieldSize,
+				Decimals: self.sSqlTableFieldDec,
 				Unsigned: self.sSqlTableFieldUnsigned,
 				Nullable: !self.sSqlTableFieldRequired,
 				Comment:  self.sSqlTableFieldCmt,
@@ -110,6 +128,8 @@ func (self *Parser) handleStateSqlTable(tk lexer.Token) {
 
 			self.sSqlTableFieldName = ""
 			self.sSqlTableFieldType = ""
+			self.sSqlTableFieldSize = ""
+			self.sSqlTableFieldDec = ""
 			self.sSqlTableFieldUnsigned = false
 			self.sSqlTableFieldRequired = false
 			self.sSqlTableFieldCmt = ""

@@ -106,15 +106,21 @@ func (self *Parser) sSqlTableAdd() {
 	}
 
 	self.sSqlHasValue = true
-	self.addIR("obj-prop " + self.sSqlGlobalTbName)
-	self.addIR("obj-ini") // tableName {
+
+	self.addIR("obj-ini")
+	self.addIR("obj-prop stmt")
+	self.addValIR(lexer.T_VAL_STR, "createTable")
+	self.addIR("items-sep")
+	self.addIR("obj-prop tableName")
+	self.addValIR(lexer.T_VAL_STR, self.sSqlGlobalTbName)
 
 	if self.sSqlGlobalComment != "" {
+		self.addIR("items-sep")
 		self.addIR("obj-prop Comment")
 		self.addValIR(lexer.T_VAL_STR, self.sSqlGlobalComment)
-		self.addIR("items-sep")
 	}
 
+	self.addIR("items-sep")
 	self.addIR("obj-prop Fields")
 	if len(self.sSqlFields) == 0 {
 		self.addIR("obj-empty")
@@ -139,23 +145,39 @@ func (self *Parser) sSqlTableAddFields() {
 	for iField, field := range self.sSqlFields {
 		self.addIR("obj-prop " + field.Name) // propName {
 		self.addIR("obj-ini")
-		self.addIR("obj-prop Type")
+		self.addIR("obj-prop type")
 		self.addValIR(lexer.T_VAL_STR, field.Type)
+
+		if field.Size != "" {
+			self.addIR("items-sep")
+			self.addIR("obj-prop size")
+			self.addValIR(lexer.T_VAL_INT, field.Size)
+		}
+
+		if field.Decimals != "" {
+			self.addIR("items-sep")
+			self.addIR("obj-prop decimals")
+			self.addValIR(lexer.T_VAL_INT, field.Decimals)
+		}
+
 		if field.Nullable {
 			self.addIR("items-sep")
 			self.addIR("obj-prop nullable")
 			self.addValIR(lexer.T_VAL_BOOL, "true")
 		}
+
 		if field.Unsigned {
 			self.addIR("items-sep")
 			self.addIR("obj-prop unsigned")
 			self.addValIR(lexer.T_VAL_BOOL, "true")
 		}
+
 		if field.Comment != "" {
 			self.addIR("items-sep")
-			self.addIR("obj-prop Comment")
+			self.addIR("obj-prop comment")
 			self.addValIR(lexer.T_VAL_STR, field.Comment)
 		}
+
 		self.addIR("obj-end") // }
 
 		if iField+1 != len(self.sSqlFields) {

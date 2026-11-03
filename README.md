@@ -1,4 +1,4 @@
-# dml4
+# JF Lang
 
 A compact declarative language for describing structures, relationships, view and interactions.
 

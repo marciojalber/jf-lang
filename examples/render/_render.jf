@@ -2,14 +2,8 @@ render {
   center {
     arrange "col"
     content {
-      btn {
-        id "btnStart"
-        text "Start game"
-      }
-      btn {
-        id "btnQuit"
-        text "Quit"
-      }
+      <:btnStart.jf:>
+      <:btnQuit.jf:>
     }
   }
 }

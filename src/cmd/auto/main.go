@@ -16,6 +16,7 @@ type Kind struct {
 	Pattern  string
 	Value    string
 	IsSymbol bool
+	Langs    []string
 }
 
 func main() {

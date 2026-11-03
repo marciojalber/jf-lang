@@ -28,16 +28,29 @@ func (self *Parser) DebugIRs() {
 }
 
 func (self *Parser) DebugErrors() {
-	if len(self.errors) == 0 {
+	if !self.hasError {
 		return
 	}
 
-	msg := lexer.CRed + "\nPARSING %s - Errors (%d):\n\n" + lexer.CNormal
-	msg = fmt.Sprintf(msg, self.scanner.Filename(), len(self.errors))
+	var msg string
+	var hasError bool
+	for i, errors := range self.errors {
+		if len(errors) == 0 {
+			continue
+		}
 
-	for _, err := range self.errors {
-		msg2 := "   %d:%d - %s\n"
-		msg += fmt.Sprintf(msg2, err.Lin, err.Col, err.Msg)
+		hasError = true
+		msg2 := lexer.CRed + "\nPARSING %s - Errors (%d):\n\n" + lexer.CNormal
+		msg += fmt.Sprintf(msg2, self.files[i], len(self.errors))
+
+		for _, err := range errors {
+			msg2 := "   %d:%d - %s\n"
+			msg += fmt.Sprintf(msg2, err.Lin, err.Col, err.Msg)
+		}
+	}
+
+	if !hasError {
+		return
 	}
 
 	fmt.Println(msg)

@@ -97,7 +97,7 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 			return
 		}
 
-		self.expected(lexer.T_CLOSE_CURLY.Pattern() + " or some elment 1")
+		self.expected(lexer.T_CLOSE_CURLY.Pattern() + " or some element 1")
 		return
 
 	// Inside ELEMENT
@@ -133,7 +133,7 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 			return
 		}
 
-		self.expected(lexer.T_CLOSE_CURLY.Pattern() + " or some elment 2")
+		self.expected(lexer.T_CLOSE_CURLY.Pattern() + " or some element 2")
 		return
 
 	case sJfRenderStateProp:
@@ -186,7 +186,7 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 			return
 		}
 
-		self.expected(lexer.T_CLOSE_CURLY.Pattern() + " or some elment")
+		self.expected(lexer.T_CLOSE_CURLY.Pattern() + " or some element")
 		return
 	}
 }
