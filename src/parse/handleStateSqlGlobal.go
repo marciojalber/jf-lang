@@ -1,6 +1,8 @@
 package parse
 
 import (
+	"fmt"
+
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
@@ -54,8 +56,23 @@ func (self *Parser) handleStateSqlGlobal(tk lexer.Token) {
 	switch self.sSqlGlobalState {
 
 	case sSqlGlobalNone:
-		if tk.Kind == lexer.T_IDENT && tk.Val == "CREATE" {
-			self.sSqlGlobalState = sSqlGlobalCreate
+		if tk.Kind == lexer.T_IDENT {
+			switch tk.Val {
+			case "CREATE":
+				self.sSqlGlobalState = sSqlGlobalCreate
+
+			case "INSERT":
+				fmt.Println(tk.Val)
+
+			case "UPDATE":
+				fmt.Println(tk.Val)
+
+			case "DELETE":
+				fmt.Println(tk.Val)
+
+			case "SELECT":
+				fmt.Println(tk.Val)
+			}
 		}
 
 	case sSqlGlobalCreate:

@@ -6,25 +6,22 @@ exportar {
       `idCurso` int(10) unsigned NOT NULL COMMENT 'ID do curso'
     ) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Definições de avaliação de aprendizado';
   }
-  /*
+
   queries {
     curso {
       ListarCursos {
         many true
-        /*
         sql @sql{
-          SELECT * FROM curso
+          SELECT * FROM curso;
         }
-        */
       }
+      /*
       ObterCurso {
-        /*
         sql @sql{
-          SELECT * FROM curso WHERE id = :id
+          SELECT * FROM curso WHERE id = :id;
         }
-        */
       }
+      */
     }
   }
-  */
 }
