@@ -1,6 +1,8 @@
 package lexer
 
-import "fmt"
+import (
+	"fmt"
+)
 
 func (self *Scanner) handleStateGlobal() {
 	char := self.filesSource[self.fileRef].data[self.cursor]
@@ -16,29 +18,16 @@ func (self *Scanner) handleStateGlobal() {
 			msg := "Separator unexpected. End of line found at [%d:%d]"
 			msg = fmt.Sprintf(msg, self.eol[0], self.eol[1])
 			self.addError(self.lin, self.col, msg)
-			self.addToken()
-			self.tick(1)
-			return
-		}
-
-		if self.token.Kind != T_NONE {
-			self.addToken()
 		} else if self.sep[0] != 0 {
 			msg := "One separator was already used at [%d:%d]"
 			msg = fmt.Sprintf(msg, self.sep[0], self.sep[1])
 			self.addError(self.lin, self.col, msg)
-			self.addToken()
-			self.tick(1)
-			return
 		}
 
+		self.addToken()
 		lin := self.lin
 		col := self.col
-		self.token = self.NewToken()
-		self.token.Ini = self.cursor
-		self.token.Lin = self.lin
-		self.token.Col = self.col
-		self.token.Kind = T_SEP
+		self.token = self.NewToken(T_SEP)
 		self.tick(1)
 		self.addToken()
 
@@ -49,11 +38,7 @@ func (self *Scanner) handleStateGlobal() {
 		self.addToken()
 
 		if self.eol[0] == 0 {
-			self.token = self.NewToken()
-			self.token.Ini = self.cursor
-			self.token.Lin = self.lin
-			self.token.Col = self.col
-			self.token.Kind = T_EOL
+			self.token = self.NewToken(T_EOL)
 			self.cursor++
 			self.addToken()
 			self.eol = [2]int{self.lin, self.col}
@@ -67,10 +52,7 @@ func (self *Scanner) handleStateGlobal() {
 
 	default:
 		if self.token.Kind == 0 {
-			self.token = self.NewToken()
-			self.token.Lin = self.lin
-			self.token.Col = self.col
-			self.token.Ini = self.cursor
+			self.token = self.NewToken(0)
 
 			if self.GetKindFromFirstChar() {
 				return
@@ -124,7 +106,7 @@ func (self *Scanner) GetKindFromSequentialChar() bool {
 
 	switch self.token.Kind {
 
-	case T_IDENT, T_COMP_CONST:
+	case T_IDENT, T_COMP_CONST, T_PARAM:
 		if char == '_' || (char|32) >= 'a' && (char|32) <= 'z' {
 			self.token.Val += string(char)
 			return true
@@ -186,6 +168,29 @@ func (self *Scanner) CaptureSymbol() bool {
 
 			switch kind {
 
+			case T_SIGN_LABEL:
+				len_tokens := len(self.filesSource[self.fileRef].tokens)
+				if len_tokens != 0 {
+					idx_tk := self.filesSource[self.fileRef].tokens[len_tokens-1]
+					tk := self._tokens[idx_tk]
+					if tk.Kind == T_IDENT && tk.Lin == self.lin && tk.Col+tk.Len == self.col {
+						self._tokens[idx_tk].Kind = T_PARAM
+						self._tokens[idx_tk].End++
+						self._tokens[idx_tk].Len++
+						self.tick(symbols[i].Length)
+						return true
+					}
+
+					if self.cursor+1 < self.filesSource[self.fileRef].length {
+						char := self.filesSource[self.fileRef].data[self.cursor+1]
+						if (char|32) >= 'a' && (char|32) <= 'z' || char == '_' {
+							self.token.Kind = T_PARAM
+							self.tick(symbols[i].Length)
+							return true
+						}
+					}
+				}
+
 			case T_OPEN_PAREN:
 				len_tokens := len(self.filesSource[self.fileRef].tokens)
 				if len_tokens != 0 {
@@ -230,11 +235,7 @@ func (self *Scanner) CaptureSymbol() bool {
 				return true
 			}
 
-			self.token = self.NewToken()
-			self.token.Ini = self.cursor
-			self.token.Lin = self.lin
-			self.token.Col = self.col
-			self.token.Kind = kind
+			self.token = self.NewToken(kind)
 			self.token.Val = tptrn.Pattern()
 
 			self.tick(symbols[i].Length)

@@ -12,11 +12,8 @@ func (self *Scanner) initStateCmtMulti() {
 	self.multiCmt = append(self.multiCmt, [2]int{self.lin, self.col})
 	self.tick(2)
 	ini := self.token.Ini
-	self.token = self.NewToken()
+	self.token = self.NewToken(T_CMT_MULTILINE)
 	self.token.Ini = ini
-	self.token.Lin = self.lin
-	self.token.Col = self.col
-	self.token.Kind = T_CMT_MULTILINE
 	self.token.Ignore = true
 }
 

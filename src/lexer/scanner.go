@@ -81,11 +81,10 @@ func (self *Scanner) Scan() bool {
 
 	self.addFileSource(self.filename, false)
 	self.scanFile(0)
+	self.execReplaces()
 	if self.hasErrors {
 		return false
 	}
-
-	self.execReplaces()
 
 	return true
 }
@@ -215,15 +214,19 @@ func (self *Scanner) addToken() {
 	self._tokens = append(self._tokens, self.token)
 	self.filesSource[self.fileRef].tokens = append(self.filesSource[self.fileRef].tokens, lastTkIdx)
 
-	self.token = self.NewToken()
+	self.token = self.NewToken(0)
 	self.eol = [2]int{0, 0}
 	self.sep = [2]int{0, 0}
 }
 
-func (self *Scanner) NewToken() Token {
+func (self *Scanner) NewToken(kind TokenKind) Token {
 	return Token{
 		FileIdx: self.fileRef,
 		Lang:    self.filesSource[self.fileRef].lang,
+		Kind:    kind,
+		Ini:     self.cursor,
+		Lin:     self.lin,
+		Col:     self.col,
 	}
 }
 

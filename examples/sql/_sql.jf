@@ -1,4 +1,4 @@
-exportar {
+exportar {,
   // tables <:schema.sql:>
   tables @sql{
     CREATE TABLE `avaliacao_definicao` (
@@ -9,13 +9,24 @@ exportar {
 
   queries {
     curso {
+      CadastrarCurso {
+        INSERT INTO curso(
+          id,
+          nome,
+          email
+        ) VALUES(
+          :id,
+          :nome,
+          :email
+        );
+      }
+      /*
       ListarCursos {
         many true
         sql @sql{
           SELECT * FROM curso;
         }
       }
-      /*
       ObterCurso {
         sql @sql{
           SELECT * FROM curso WHERE id = :id;

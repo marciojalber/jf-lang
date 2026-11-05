@@ -61,7 +61,7 @@ func (self *Parser) handleStateSqlGlobal(tk lexer.Token) {
 			case "CREATE":
 				self.sSqlGlobalState = sSqlGlobalCreate
 
-			case "INSERT":
+			case "INSERT", "REPLACE":
 				fmt.Println(tk.Val)
 
 			case "UPDATE":

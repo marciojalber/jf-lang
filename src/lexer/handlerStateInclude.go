@@ -13,11 +13,7 @@ func (self *Scanner) initStateInclude() {
 	len_kind := len(T_END_INCLUDE.Pattern())
 	self.col += len_kind
 	self.includeSign = self.filesSource[self.fileRef].data[self.cursor]
-	self.token = self.NewToken()
-	self.token.Ini =    self.cursor
-	self.token.Lin =    self.lin
-	self.token.Col =    self.col
-	self.token.Kind =   T_INCLUDE
+	self.token = self.NewToken(T_INCLUDE)
 	self.token.Ignore = true
 
 	self.cursor += len_kind
