@@ -1,8 +1,6 @@
 package parse
 
 import (
-	"fmt"
-
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
@@ -75,7 +73,6 @@ func (self *Parser) handleStateJfObject(tk lexer.Token) {
 			self.handleStateJfValue(tk)
 
 		default:
-			fmt.Println("Here")
 			self.expected("some value")
 		}
 

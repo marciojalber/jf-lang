@@ -2,6 +2,7 @@ package parse
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/marciojalber/dml4/src/basegen"
 	"github.com/marciojalber/dml4/src/lexer"
@@ -23,6 +24,7 @@ type Parser struct {
 
 	handlerStateSqlGlobal
 	handlerStateSqlTable
+	handlerStateSqlQuery
 
 	irs      []string
 	errors   [][]lexer.TokenErr
@@ -104,8 +106,8 @@ func (self *Parser) Parse() bool {
 		case StateSqlTable:
 			self.handleStateSqlTable(tk)
 
-		case StateSqlConstr:
-			self.handleStateSqlConstr(tk)
+		case StateSqlQuery:
+			self.handleStateSqlQuery(tk)
 		}
 		self.cursor++
 	}
@@ -128,7 +130,13 @@ func (self *Parser) addError(msg string) {
 }
 
 func (self *Parser) unexpected(msg string) {
-	mainMsg := fmt.Sprintf("Wasn't expected %s", self.getToken().Val)
+	val := strings.ReplaceAll(self.getToken().Val, "\r", "")
+	if len(val) > 30 {
+		val = val[:28] + "..."
+	}
+	val = strings.ReplaceAll(val, "\n", "↵")
+
+	mainMsg := fmt.Sprintf("Wasn't expected %s", val)
 	if msg != "" {
 		mainMsg += ". " + msg
 	}

@@ -1,7 +1,7 @@
 package parse
 
 import (
-	"fmt"
+	"strings"
 
 	"github.com/marciojalber/dml4/src/lexer"
 )
@@ -10,6 +10,7 @@ type sStateSqlGlobal uint8
 
 const (
 	sSqlGlobalNone sStateSqlGlobal = iota
+
 	sSqlGlobalCreate
 	sSqlGlobalTableWaitName
 	sSqlGlobalTableNamed
@@ -46,9 +47,7 @@ type handlerStateSqlGlobal struct {
 	sSqlGlobalTbName   string
 	sSqlGlobalTbEngine string
 	sSqlGlobalComment  string
-
-	sSqlTables   []sSqlTable
-	sSqlHasValue bool
+	sSqlHasValue       bool
 }
 
 func (self *Parser) handleStateSqlGlobal(tk lexer.Token) {
@@ -57,21 +56,20 @@ func (self *Parser) handleStateSqlGlobal(tk lexer.Token) {
 
 	case sSqlGlobalNone:
 		if tk.Kind == lexer.T_IDENT {
-			switch tk.Val {
+			switch stmt := strings.ToUpper(tk.Val); stmt {
 			case "CREATE":
 				self.sSqlGlobalState = sSqlGlobalCreate
 
-			case "INSERT", "REPLACE":
-				fmt.Println(tk.Val)
+			case "INSERT", "REPLACE", "UPDATE", "DELETE", "SELECT":
+				if stmt == "SELECT" {
+					self.sSqlQueryState = sSqlQuerySelect
+				}
 
-			case "UPDATE":
-				fmt.Println(tk.Val)
-
-			case "DELETE":
-				fmt.Println(tk.Val)
-
-			case "SELECT":
-				fmt.Println(tk.Val)
+				self.addState(StateSqlQuery)
+				self.sSqlQueryArgs = map[string][]int{}
+				self.sSqlQueryCols = map[string]sSqlQueryCol{}
+				self.sSqlQuerySql = tk.Val
+				self.sSqlQueryStmt = stmt
 			}
 		}
 

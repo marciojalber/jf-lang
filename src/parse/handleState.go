@@ -12,7 +12,10 @@ const (
 
 	StateSqlGlobal
 	StateSqlTable
-	StateSqlConstr
+	StateSqlQuery
+	// StateSqlDelete
+	// StateSqlUpdate
+	// StateSqlSelect
 )
 
 func (state State) Name() string {
@@ -42,8 +45,8 @@ func (state State) Name() string {
 	case StateSqlTable:
 		return "StateSqlTable"
 
-	case StateSqlConstr:
-		return "StateSqlConstr"
+	case StateSqlQuery:
+		return "StateSqlQuery"
 
 	default:
 		return ""

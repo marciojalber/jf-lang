@@ -1,40 +1,35 @@
-exportar {,
+exportar {
   // tables <:schema.sql:>
-  /*
-  tables @sql{
-    CREATE TABLE `avaliacao_definicao` (
-      `id` int(10) unsigned NOT NULL COMMENT 'ID',
-      `idCurso` int(10) unsigned NOT NULL COMMENT 'ID do curso'
-    ) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Definições de avaliação de aprendizado';
-  }
-  */
 
   queries {
     curso {
-      CadastrarCurso {
-        INSERT INTO curso(
-          id,
-          nome,
-          email
-        ) VALUES(
-          :id,
-          :nome,
-          :email
-        );
+      CadastrarCurso @sql{
+        INSERT INTO curso(id, nome, email)
+          VALUES(:id, :nome, :email, :id );
       }
-      /*
-      ListarCursos {
-        many true
-        sql @sql{
-          SELECT * FROM curso;
-        }
+
+      ExcluirCurso @sql{
+        DELETE FROM curso
+        WHERE       id = :id;
       }
-      ObterCurso {
-        sql @sql{
-          SELECT * FROM curso WHERE id = :id;
-        }
+
+      UpdateNomeCurso @sql{
+        UPDATE  curso
+        SET     nome  = :nome
+        WHERE   id    = :id;
       }
-      */
+
+      ObterCurso @sql{
+        SELECT  *
+        FROM    curso
+        WHERE   id    = :id;
+      }
+
+      ListarCursos @sql{
+        SELECT  *
+        FROM    curso
+        WHERE   id = :id;
+      }
     }
   }
 }
