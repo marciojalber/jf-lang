@@ -20,7 +20,7 @@ exportar {
       }
 
       ObterCurso @sql{
-        SELECT  id, nome, turma
+        SELECT  *
         FROM    curso
         WHERE   id    = :id;
       }
