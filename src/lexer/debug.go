@@ -145,10 +145,12 @@ func (self *Scanner) DebugTokens() {
 	msg = fmt.Sprintf(msg, len(self.tokens))
 	fmt.Println(msg)
 
-	for i := range self.filesSource {
-		fmt.Println("  ", i+1, "-", self.filesSource[i].filename)
+	if self.filename != "" {
+		for i := range self.filesSource {
+			fmt.Println("  ", i+1, "-", self.filesSource[i].filename)
+		}
+		fmt.Println()
 	}
-	fmt.Println()
 
 	headers := []string{
 		"LANG",

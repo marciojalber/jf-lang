@@ -84,6 +84,10 @@ func (self *Scanner) addFileSource(fname string, importing bool) int {
 }
 
 func (self *Scanner) addInclude() {
+	if self.filesMap == nil {
+		return
+	}
+
 	includedIdx := self.addFileSource(self.token.Val, true)
 	self.replaces = append(self.replaces, FileReplace{
 		pos:         len(self.filesSource[self.fileRef].tokens),
@@ -112,6 +116,11 @@ func (self *Scanner) addInclude() {
 }
 
 func (self *Scanner) execReplaces() {
+	if self.filesMap == nil {
+		self.tokens = self._tokens
+		return
+	}
+
 	cur := len(self.replaces)
 	ftokens := make([][]int, len(self.filesSource))
 	ftokens[0] = self.filesSource[0].tokens

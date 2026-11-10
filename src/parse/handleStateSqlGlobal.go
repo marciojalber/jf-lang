@@ -66,7 +66,6 @@ func (self *Parser) handleStateSqlGlobal(tk lexer.Token) {
 				}
 
 				self.addState(StateSqlQuery)
-				self.sSqlQueryArgs = map[string][]int{}
 				self.sSqlQueryCols = map[string]sSqlQueryCol{}
 				self.sSqlQuerySql = tk.Val
 				self.sSqlQueryStmt = stmt

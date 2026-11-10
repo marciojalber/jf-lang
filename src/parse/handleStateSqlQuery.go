@@ -2,7 +2,6 @@ package parse
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/marciojalber/dml4/src/lexer"
@@ -22,8 +21,7 @@ type handlerStateSqlQuery struct {
 	sSqlQueryLastIdent  string
 	sSqlQueryParen      int
 	sSqlQueryCols       map[string]sSqlQueryCol
-	sSqlQueryArgs       map[string][]int
-	sSqlQueryArgsLen    int
+	sSqlQueryParams     []string
 	sSqlQueryAvoidSpace bool
 }
 
@@ -39,11 +37,7 @@ func (self *Parser) handleStateSqlQuery(tk lexer.Token) {
 			self.sSqlQuerySql += " "
 		}
 		self.sSqlQuerySql += "?"
-		if _, ok := self.sSqlQueryArgs[tk.Val]; !ok {
-			self.sSqlQueryArgs[tk.Val] = []int{}
-		}
-		self.sSqlQueryArgs[tk.Val] = append(self.sSqlQueryArgs[tk.Val], self.sSqlQueryArgsLen)
-		self.sSqlQueryArgsLen++
+		self.sSqlQueryParams = append(self.sSqlQueryParams, tk.Val)
 		return
 	case lexer.T_STMT_END:
 		self.sSqlQueryAddQuery()
@@ -157,28 +151,26 @@ func (self *Parser) sSqlQueryAddQuery() {
 		self.addIR("list-end")
 	}
 
+	totParams := len(self.sSqlQueryParams)
 	self.addIR("items-sep")
-	self.addIR("obj-prop params")
-	self.addIR("obj-ini")
-	tot := len(self.sSqlQueryArgs)
-	i := 0
-	for name, args := range self.sSqlQueryArgs {
-		i++
-		self.addIR("obj-prop " + name)
+	self.addIR("obj-prop hasParams")
+	if totParams == 0 {
+		self.addValIR(lexer.T_VAL_BOOL, "false")
+	} else {
+		self.addValIR(lexer.T_VAL_BOOL, "true")
+		self.addIR("items-sep")
+		self.addIR("obj-prop params")
 		self.addIR("list-ini")
-		tot2 := len(args) - 1
-		for i2, arg := range args {
-			self.addValIR(lexer.T_VAL_INT, strconv.Itoa(arg))
-			if i2 != tot2 {
+		i := 0
+		for _, param := range self.sSqlQueryParams {
+			i++
+			self.addValIR(lexer.T_VAL_STR, param)
+			if i != totParams {
 				self.addIR("items-sep")
 			}
 		}
 		self.addIR("list-end")
-		if i < tot {
-			self.addIR("items-sep")
-		}
 	}
-	self.addIR("obj-end")
 
 	self.addIR("items-sep")
 	self.addIR("obj-prop sql")
@@ -195,7 +187,6 @@ func (self *Parser) sSqlQueryReset() {
 	self.sSqlQueryLastIdent = ""
 	self.sSqlQueryParen = 0
 	self.sSqlQueryAvoidSpace = false
-	self.sSqlQueryArgsLen = 0
-	self.sSqlQueryArgs = nil
+	self.sSqlQueryParams = []string{}
 	self.sSqlQueryCols = nil
 }

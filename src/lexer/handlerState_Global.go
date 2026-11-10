@@ -14,6 +14,10 @@ func (self *Scanner) handleStateGlobal() {
 		self.tick(1)
 
 	case ',':
+		if self.token.Kind != T_NONE {
+			self.addToken()
+		}
+
 		if self.eol[0] != 0 {
 			msg := "Separator unexpected. End of line found at [%d:%d]"
 			msg = fmt.Sprintf(msg, self.eol[0], self.eol[1])
@@ -21,9 +25,7 @@ func (self *Scanner) handleStateGlobal() {
 			self.addToken()
 		}
 
-		if self.token.Kind != T_NONE {
-			self.addToken()
-		} else if self.sep[0] != 0 {
+		if self.sep[0] != 0 {
 			msg := "One separator was already used at [%d:%d]"
 			msg = fmt.Sprintf(msg, self.sep[0], self.sep[1])
 			self.addError(self.lin, self.col, msg)

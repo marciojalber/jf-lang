@@ -3,7 +3,6 @@ package lexer
 import (
 	"fmt"
 	"log"
-	"path/filepath"
 	"strings"
 )
 
@@ -40,6 +39,10 @@ type Scanner struct {
 }
 
 func (self *Scanner) Filename() string {
+	if self.filename == "" {
+		return "<code>"
+	}
+
 	return self.filename
 }
 
@@ -63,14 +66,24 @@ func (self *Scanner) Files() (res []string) {
 	return res
 }
 
-func NewScanner(fname string, aliases map[string]string) *Scanner {
-	fname, _ = filepath.Abs(fname)
+func NewScanner(fname, code string, aliases map[string]string) *Scanner {
 	scanner := &Scanner{
-		filename: fname,
-		filesMap: map[string]int{},
-		aliases:  aliases,
+		aliases: aliases,
 	}
 
+	if fname != "" {
+		scanner.filesMap = map[string]int{}
+		scanner.filename = fname
+		scanner.addFileSource(scanner.filename, false)
+		return scanner
+	}
+
+	data_txt := []rune(string(code))
+	scanner.filesSource = append(scanner.filesSource, FileSource{
+		filename: "<code>",
+		data:     data_txt,
+		length:   len(data_txt),
+	})
 	return scanner
 }
 
@@ -79,9 +92,11 @@ func (self *Scanner) Scan() bool {
 		return self.hasErrors
 	}
 
-	self.addFileSource(self.filename, false)
+	self.evaluated = true
+
 	self.scanFile(0)
 	self.execReplaces()
+
 	if self.hasErrors {
 		return false
 	}

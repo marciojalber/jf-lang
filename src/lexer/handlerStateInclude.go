@@ -15,8 +15,17 @@ func (self *Scanner) initStateInclude() {
 	self.includeSign = self.filesSource[self.fileRef].data[self.cursor]
 	self.token = self.NewToken(T_INCLUDE)
 	self.token.Ignore = true
-
 	self.cursor += len_kind
+
+	if self.filesMap != nil {
+		return
+	}
+
+	self.addError(
+		self.lin,
+		self.col,
+		"Parsing code directly dont't accept includes.",
+	)
 }
 
 func (self *Scanner) handleStateInclude() {
