@@ -1,34 +1,94 @@
 exportar {
   // tables <:schema.sql:>
 
+  schema "capac"
+
+  entities {
+    inscritoFull {
+      id          ["tb",    "inscrito"]
+      cpf         ["tb",    "inscrito"]
+      idCuros     ["tb",    "inscrito"]
+      nome        ["tb",    "curso"   ]
+      certificado ["typed", "bool"    ]
+    }
+  }
+
   queries {
-    curso {
-      CadastrarCurso @sql{
-        INSERT INTO curso(id, nome, email)
-          VALUES(:id, :nome, :email, :id );
+    CadastrarCurso {
+      params {
+        id          ["tb", "inscrito"]
+        cpf         ["tb", "inscrito"]
+        email       ["tb", "inscrito"]
       }
-
-      ExcluirCurso @sql{
-        DELETE FROM curso
-        WHERE       id = :id;
+      sql       @sql{
+        INSERT
+        INTO    curso(id, nome, email)
+        VALUES  (:id, :nome, :email, :id);
       }
+    }
 
-      UpdateNomeCurso @sql{
+    ExcluirCurso {
+      params {
+        id      ["tb", "inscrito"]
+      }
+      sql       @sql{
+        DELETE
+        FROM    curso
+        WHERE   id = :id;
+      }
+    }
+
+    UpdateNomeCurso {
+      params {
+        id      ["tb", "inscrito"]
+        nome    ["tb", "inscrito"]
+      }
+      sql       @sql{
         UPDATE  curso
         SET     nome  = :nome
         WHERE   id    = :id;
       }
+    }
 
-      ObterCurso @sql{
+    ObterCurso {
+      res       {
+        type    "table"
+        table   "curso"
+      }
+      sql       @sql{
         SELECT  *
         FROM    curso
         WHERE   id    = :id;
       }
+    }
 
-      ListarCursos @sql{
+    ListarCursos {
+      many      true
+      index     "id"
+      res       {
+        type    "table"
+        table   "curso"
+      }
+      sql       @sql{
         SELECT  *
-        FROM    curso
-        WHERE   id = :id;
+        FROM    curso;
+      }
+    }
+
+    ObterInscrito {
+      res       {
+        type    "entity"
+        entity  "inscritoFull"
+      }
+      sql       @sql{
+        SELECT  i.id,
+                i.cpf,
+                i.idCurso,
+                c.nome,
+                IF(i.situacao = 'certificado', 1, 0) certificado
+        FROM    inscrito  i
+        JOIN    curso     c
+        ON      c.id      = i.idCurso;
       }
     }
   }

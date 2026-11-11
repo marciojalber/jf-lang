@@ -14,6 +14,7 @@ func (self *Parser) handleStateJfValue(tk lexer.Token) {
 		self.changeStateJfObject()
 
 	case lexer.T_OPEN_BRACKET:
+		fmt.Println("list-val", tk.Val)
 		self.addIR("list-ini")
 		self.changeStateJfList()
 

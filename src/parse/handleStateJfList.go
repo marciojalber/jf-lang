@@ -13,6 +13,8 @@ type handlerStateJfList struct {
 }
 
 func (self *Parser) changeStateJfList() {
+	self.sListStack = append(self.sListStack, StateJfListInstance{})
+	self.sListLen++
 	self.changeState(StateJfList)
 }
 

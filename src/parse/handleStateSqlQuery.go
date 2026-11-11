@@ -12,17 +12,19 @@ type sSqlQueryState uint8
 const (
 	sSqlQueryNone sSqlQueryState = iota
 	sSqlQuerySelect
+	sSqlQueryFrom
 )
 
 type handlerStateSqlQuery struct {
 	sSqlQueryState      sSqlQueryState
-	sSqlQueryStmt       string
-	sSqlQuerySql        string
+	sSqlQueryAvoidSpace bool
 	sSqlQueryLastIdent  string
 	sSqlQueryParen      int
-	sSqlQueryCols       map[string]sSqlQueryCol
-	sSqlQueryParams     []string
-	sSqlQueryAvoidSpace bool
+
+	sSqlQueryStmt   string
+	sSqlQuerySql    string
+	sSqlQueryCols   map[string]sSqlQueryCol
+	sSqlQueryParams []string
 }
 
 type sSqlQueryCol struct {
@@ -32,6 +34,7 @@ type sSqlQueryCol struct {
 
 func (self *Parser) handleStateSqlQuery(tk lexer.Token) {
 	switch tk.Kind {
+	// Control return
 	case lexer.T_PARAM:
 		if !self.sSqlQueryAvoidSpace {
 			self.sSqlQuerySql += " "
@@ -39,37 +42,44 @@ func (self *Parser) handleStateSqlQuery(tk lexer.Token) {
 		self.sSqlQuerySql += "?"
 		self.sSqlQueryParams = append(self.sSqlQueryParams, tk.Val)
 		return
+
 	case lexer.T_STMT_END:
 		self.sSqlQueryAddQuery()
 		self.shiftState()
 		return
+
+	// Control space
 	case lexer.T_SEP,
 		lexer.T_OPEN_PAREN,
 		lexer.T_OPEN_ARGS,
 		lexer.T_CLOSE_PAREN,
+		lexer.T_DOT,
 		lexer.T_EOL:
+
 	default:
 		if !self.sSqlQueryAvoidSpace {
 			self.sSqlQuerySql += " "
 		}
 	}
 
-	self.sSqlQuerySql += tk.Val
+	if tk.Kind != lexer.T_EOL {
+		self.sSqlQuerySql += tk.Val
+	}
+
 	self.sSqlQueryAvoidSpace = false
 
 	switch tk.Kind {
 	case lexer.T_OPEN_PAREN,
 		lexer.T_OPEN_ARGS,
-		lexer.T_EOL:
+		lexer.T_DOT:
 		self.sSqlQueryAvoidSpace = true
 	}
 
-	if self.sSqlQueryState != sSqlQuerySelect {
+	if self.sSqlQueryState == sSqlQueryNone {
 		return
 	}
 
 	switch tk.Kind {
-
 	case lexer.T_OPEN_ARGS,
 		lexer.T_OPEN_PAREN:
 		self.sSqlQueryParen++
@@ -82,6 +92,10 @@ func (self *Parser) handleStateSqlQuery(tk lexer.Token) {
 
 	case lexer.T_IDENT:
 		if self.sSqlQueryParen != 0 {
+			return
+		}
+
+		if self.sSqlQueryState == sSqlQueryNone {
 			return
 		}
 
@@ -116,6 +130,10 @@ func (self *Parser) handleStateSqlQuery(tk lexer.Token) {
 			return
 		}
 
+		if self.sSqlQueryState != sSqlQuerySelect {
+			return
+		}
+
 		if _, ok := self.sSqlQueryCols[self.sSqlQueryLastIdent]; ok {
 			msg := "Col [%s] already used in the SQL."
 			msg = fmt.Sprintf(msg, self.sSqlQueryLastIdent)
@@ -132,28 +150,13 @@ func (self *Parser) handleStateSqlQuery(tk lexer.Token) {
 
 func (self *Parser) sSqlQueryAddQuery() {
 	self.addIR("obj-ini")
+
 	self.addIR("obj-prop stmt")
 	self.addValIR(lexer.T_VAL_STR, self.sSqlQueryStmt)
 
-	if len(self.sSqlQueryCols) != 0 {
-		self.addIR("items-sep")
-		self.addIR("obj-prop cols")
-		self.addIR("list-ini")
-		tot := len(self.sSqlQueryCols)
-		i := 0
-		for colNm := range self.sSqlQueryCols {
-			self.addValIR(lexer.T_VAL_STR, colNm)
-			i++
-			if i < tot {
-				self.addIR("items-sep")
-			}
-		}
-		self.addIR("list-end")
-	}
-
-	totParams := len(self.sSqlQueryParams)
 	self.addIR("items-sep")
 	self.addIR("obj-prop hasParams")
+	totParams := len(self.sSqlQueryParams)
 	if totParams == 0 {
 		self.addValIR(lexer.T_VAL_BOOL, "false")
 	} else {
@@ -175,18 +178,19 @@ func (self *Parser) sSqlQueryAddQuery() {
 	self.addIR("items-sep")
 	self.addIR("obj-prop sql")
 	self.addValIR(lexer.T_VAL_STR, self.sSqlQuerySql)
-	self.addIR("obj-end")
 
+	self.addIR("obj-end")
 	self.sSqlQueryReset()
 }
 
 func (self *Parser) sSqlQueryReset() {
 	self.sSqlQueryState = sSqlQueryNone
-	self.sSqlQueryStmt = ""
-	self.sSqlQuerySql = ""
+	self.sSqlQueryAvoidSpace = false
 	self.sSqlQueryLastIdent = ""
 	self.sSqlQueryParen = 0
-	self.sSqlQueryAvoidSpace = false
-	self.sSqlQueryParams = []string{}
+
+	self.sSqlQueryStmt = ""
+	self.sSqlQuerySql = ""
 	self.sSqlQueryCols = nil
+	self.sSqlQueryParams = []string{}
 }
