@@ -8,10 +8,10 @@ import (
 	"strings"
 
 	"github.com/marciojalber/dml4/src/basegen"
-	"github.com/marciojalber/dml4/src/generators/data/jsongen"
-	"github.com/marciojalber/dml4/src/generators/data/yamlgen"
 	"github.com/marciojalber/dml4/src/lexer"
 	"github.com/marciojalber/dml4/src/parse"
+	"github.com/marciojalber/dml4/src/translators/data/jsongen"
+	"github.com/marciojalber/dml4/src/translators/data/yamlgen"
 )
 
 type ToGen struct {

@@ -1,8 +1,6 @@
 package parse
 
 import (
-	"fmt"
-
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
@@ -71,7 +69,6 @@ func (self *Parser) handleStateJfObject(tk lexer.Token) {
 			lexer.T_VAL_NIL,
 			lexer.T_VAL_STR:
 
-			fmt.Println("obj-val", tk.Val)
 			self.addState(StateJfValue)
 			self.handleStateJfValue(tk)
 

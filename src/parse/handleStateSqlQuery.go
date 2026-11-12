@@ -62,7 +62,13 @@ func (self *Parser) handleStateSqlQuery(tk lexer.Token) {
 		}
 	}
 
-	if tk.Kind != lexer.T_EOL {
+	switch tk.Kind {
+	case lexer.T_EOL:
+	case lexer.T_VAL_STR:
+		val := strings.ReplaceAll(tk.Val, "\\", "\\\\")
+		val = strings.ReplaceAll(tk.Val, "\"", "\\\"")
+		self.sSqlQuerySql += "\"" + val + "\""
+	default:
 		self.sSqlQuerySql += tk.Val
 	}
 

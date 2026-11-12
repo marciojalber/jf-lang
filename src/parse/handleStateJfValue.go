@@ -14,7 +14,6 @@ func (self *Parser) handleStateJfValue(tk lexer.Token) {
 		self.changeStateJfObject()
 
 	case lexer.T_OPEN_BRACKET:
-		fmt.Println("list-val", tk.Val)
 		self.addIR("list-ini")
 		self.changeStateJfList()
 
@@ -32,7 +31,10 @@ func (self *Parser) addValIR(kind lexer.TokenKind, val string) {
 	ir := "val-push "
 	switch kind {
 	case lexer.T_VAL_STR:
-		ir += kind.GetValName() + " " + strings.Trim(fmt.Sprint([]byte(val)), "[]")
+		ir += kind.GetValName()
+		if val != "" {
+			ir += " " + strings.Trim(fmt.Sprint([]byte(val)), "[]")
+		}
 	case lexer.T_VAL_NIL:
 		ir += "nil"
 	default:

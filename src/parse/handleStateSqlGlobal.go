@@ -136,13 +136,11 @@ func (self *Parser) sSqlTableAdd() {
 
 	self.addIR("items-sep")
 	self.addIR("obj-prop Fields")
-	if len(self.sSqlFields) == 0 {
-		self.addIR("obj-empty")
-	} else {
-		self.addIR("obj-ini")
+	self.addIR("list-ini")
+	if len(self.sSqlFields) != 0 {
 		self.sSqlTableAddFields()
-		self.addIR("obj-end")
 	}
+	self.addIR("list-end")
 
 	self.addIR("obj-end") // }
 
@@ -157,8 +155,10 @@ func (self *Parser) sSqlTableAdd() {
 
 func (self *Parser) sSqlTableAddFields() {
 	for iField, field := range self.sSqlFields {
-		self.addIR("obj-prop " + field.Name) // propName {
 		self.addIR("obj-ini")
+		self.addIR("obj-prop name")
+		self.addValIR(lexer.T_VAL_STR, field.Name)
+		self.addIR("items-sep")
 		self.addIR("obj-prop type")
 		self.addValIR(lexer.T_VAL_STR, field.Type)
 

@@ -1,7 +1,7 @@
 exportar {
-  // tables <:schema.sql:>
-
   schema "capac"
+
+  tables <:schema.sql:>
 
   entities {
     inscritoFull {
