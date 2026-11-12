@@ -27,7 +27,7 @@ func (self *Parser) DebugIRs() {
 	fmt.Println()
 }
 
-func (self *Parser) DebugErrors() {
+func (self *Parser) DebugErrors(cli bool) {
 	if !self.hasError {
 		return
 	}
@@ -40,7 +40,10 @@ func (self *Parser) DebugErrors() {
 		}
 
 		hasError = true
-		msg2 := lexer.CRed + "\nPARSING %s - Errors (%d):\n\n" + lexer.CNormal
+		msg2 := "\nPARSING %s - Errors (%d):\n\n"
+		if cli {
+			msg2 = lexer.CRed + msg2 + lexer.CNormal
+		}
 		msg += fmt.Sprintf(msg2, self.files[i], len(self.errors))
 
 		for _, err := range errors {

@@ -250,7 +250,7 @@ func (self *Scanner) DebugTokens() {
 	fmt.Println()
 }
 
-func (self *Scanner) DebugErrors() {
+func (self *Scanner) DebugErrors(cli bool) {
 	if !self.hasErrors {
 		return
 	}
@@ -260,7 +260,10 @@ func (self *Scanner) DebugErrors() {
 			continue
 		}
 
-		msg := CRed + "\nLEXING %s - Errors (%d):\n" + CNormal
+		msg := "\nLEXING %s - Errors (%d):\n"
+		if cli {
+			msg = CRed + msg + CNormal
+		}
 		msg = fmt.Sprintf(msg, source.filename, len(source.errors))
 		fmt.Println(msg)
 

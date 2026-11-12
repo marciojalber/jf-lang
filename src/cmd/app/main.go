@@ -22,6 +22,7 @@ type ToGen struct {
 var (
 	scanner *lexer.Scanner
 	debug   bool
+	cli     bool
 	aliases = map[string]string{
 		"sim":     "true",
 		"nao":     "false",
@@ -41,10 +42,12 @@ func main() {
 	fname := flag.String("fname", "", "File to parse (don't use -code param)")
 	code := flag.String("code", "", "Code to parse (don't use -fname param)")
 	format := flag.String("format", "", "Response format")
+	_cli := flag.Bool("cli", false, "Responses will use cli styling")
 	_debug := flag.Bool("debug", false, "Enable the debug mode to print tokens and IRs")
 
 	parseFlags()
 	debug = *_debug
+	cli = *_cli
 
 	validateFlags(fname, code, format)
 
@@ -109,7 +112,7 @@ func tokenize(fname, code string, aliases map[string]string) (*lexer.Scanner, bo
 	}
 
 	if !ok {
-		scanner.DebugErrors()
+		scanner.DebugErrors(debug || cli)
 		return nil, false
 	}
 
@@ -124,7 +127,7 @@ func getAST(scanner *lexer.Scanner) ([]string, bool) {
 	}
 
 	if !ok {
-		parser.DebugErrors()
+		parser.DebugErrors(debug || cli)
 		return []string{}, false
 	}
 
@@ -161,6 +164,7 @@ func parseFlags() {
   %s-fname%s  Filename to parse.
   %s-code%s   Code to parse instead.
   %s-debug%s  Debug the generated tokens, errors, files included and IRs.
+  %s-cli%s    Add code for styling on CLI responses (automaticaly when debug mode is on).
 `
 		fmt.Printf(
 			msg,
