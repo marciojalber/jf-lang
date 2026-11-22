@@ -67,7 +67,8 @@ func (self *Parser) handleStateJfObject(tk lexer.Token) {
 			lexer.T_VAL_FLOAT,
 			lexer.T_VAL_INT,
 			lexer.T_VAL_NIL,
-			lexer.T_VAL_STR:
+			lexer.T_VAL_STR,
+			lexer.T_IDENT:
 
 			self.addState(StateJfValue)
 			self.handleStateJfValue(tk)

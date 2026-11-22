@@ -46,11 +46,11 @@ const (
     T_OPEN_PAREN
     T_OPEN_ARGS
     T_CLOSE_PAREN
+    T_OPEN_INTEROP
+    T_CLOSE_INTEROP
     T_OPEN_ATTRIB
     T_OPEN_BRACKET
     T_CLOSE_BRACKET
-    T_OPEN_PROP
-    T_CLOSE_PROP
     
     // Comparators
     T_EQUAL
@@ -87,7 +87,7 @@ const (
     T_TYPE_FLOAT
     T_EXPORT
     T_RENDER
-    T_HTML
+    T_SET
     
     // Exceptions
     T_EOL
@@ -162,16 +162,16 @@ func (self TokenKind) Name() string {
         return "T_OPEN_ARGS"
     case T_CLOSE_PAREN:
         return "T_CLOSE_PAREN"
+    case T_OPEN_INTEROP:
+        return "T_OPEN_INTEROP"
+    case T_CLOSE_INTEROP:
+        return "T_CLOSE_INTEROP"
     case T_OPEN_ATTRIB:
         return "T_OPEN_ATTRIB"
     case T_OPEN_BRACKET:
         return "T_OPEN_BRACKET"
     case T_CLOSE_BRACKET:
         return "T_CLOSE_BRACKET"
-    case T_OPEN_PROP:
-        return "T_OPEN_PROP"
-    case T_CLOSE_PROP:
-        return "T_CLOSE_PROP"
 
     // Comparators
     case T_EQUAL:
@@ -236,8 +236,8 @@ func (self TokenKind) Name() string {
         return "T_EXPORT"
     case T_RENDER:
         return "T_RENDER"
-    case T_HTML:
-        return "T_HTML"
+    case T_SET:
+        return "T_SET"
 
     // Exceptions
     case T_EOL:
@@ -318,16 +318,16 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_OPEN_ARGS))
     case T_CLOSE_PAREN:
         return strconv.Itoa(int(T_CLOSE_PAREN))
+    case T_OPEN_INTEROP:
+        return strconv.Itoa(int(T_OPEN_INTEROP))
+    case T_CLOSE_INTEROP:
+        return strconv.Itoa(int(T_CLOSE_INTEROP))
     case T_OPEN_ATTRIB:
         return strconv.Itoa(int(T_OPEN_ATTRIB))
     case T_OPEN_BRACKET:
         return strconv.Itoa(int(T_OPEN_BRACKET))
     case T_CLOSE_BRACKET:
         return strconv.Itoa(int(T_CLOSE_BRACKET))
-    case T_OPEN_PROP:
-        return strconv.Itoa(int(T_OPEN_PROP))
-    case T_CLOSE_PROP:
-        return strconv.Itoa(int(T_CLOSE_PROP))
 
     // Comparators
     case T_EQUAL:
@@ -392,8 +392,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_EXPORT))
     case T_RENDER:
         return strconv.Itoa(int(T_RENDER))
-    case T_HTML:
-        return strconv.Itoa(int(T_HTML))
+    case T_SET:
+        return strconv.Itoa(int(T_SET))
 
     // Exceptions
     case T_EOL:
@@ -439,8 +439,8 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
     case "render":
         return T_RENDER
 
-    case "html":
-        return T_HTML
+    case "set":
+        return T_SET
 
 	default:
 		return T_IDENT
@@ -487,6 +487,9 @@ func (self TokenKind) GetScopeCloser() TokenKind {
 
     case T_OPEN_ATTRIB, T_OPEN_BRACKET:
         return T_CLOSE_BRACKET
+
+    case T_OPEN_INTEROP:
+        return T_CLOSE_INTEROP
 
     case T_DO:
         return T_END
@@ -550,6 +553,12 @@ func (self TokenKind) Pattern() string {
     case T_CLOSE_PAREN:
         return ")"
     
+    case T_OPEN_INTEROP:
+        return "{{"
+    
+    case T_CLOSE_INTEROP:
+        return "}}"
+    
     case T_OPEN_ATTRIB:
         return "@["
     
@@ -557,12 +566,6 @@ func (self TokenKind) Pattern() string {
         return "["
     
     case T_CLOSE_BRACKET:
-        return "]"
-    
-    case T_OPEN_PROP:
-        return "["
-    
-    case T_CLOSE_PROP:
         return "]"
     
     case T_EQUAL:
@@ -649,8 +652,8 @@ func (self TokenKind) Pattern() string {
     case T_RENDER:
         return "render"
     
-    case T_HTML:
-        return "html"
+    case T_SET:
+        return "set"
 	
     default:
 		return ""
@@ -690,6 +693,8 @@ var (
                 T_SIGN_CMTMULT_CLOSE,
                 T_INI_INCLUDE,
                 T_END_INCLUDE,
+                T_OPEN_INTEROP,
+                T_CLOSE_INTEROP,
                 T_OPEN_ATTRIB,
                 T_EQUAL,
                 T_DIFF,

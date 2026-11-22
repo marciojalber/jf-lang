@@ -22,9 +22,18 @@ func (self *Parser) handleStateJfGlobal(tk lexer.Token) {
 	case lexer.T_EOL:
 		return
 
+	case lexer.T_SET:
+		if self.exported.lin != 0 {
+			msg := "Data was already sent with [%s] at [%d:%d]"
+			msg = fmt.Sprintf(msg, self.exported.val, self.exported.lin, self.exported.col)
+			self.unexpected(msg)
+		}
+
+		self.addState(StateJfSet)
+
 	case lexer.T_EXPORT:
 		if self.exported.lin != 0 {
-			msg := "Data was sent with [%s] at [%d:%d]"
+			msg := "Data was already sent with [%s] at [%d:%d]"
 			msg = fmt.Sprintf(msg, self.exported.val, self.exported.lin, self.exported.col)
 			self.unexpected(msg)
 		}
@@ -38,7 +47,7 @@ func (self *Parser) handleStateJfGlobal(tk lexer.Token) {
 
 	case lexer.T_RENDER:
 		if self.exported.lin != 0 {
-			msg := "Data was sent with [%s] at [%d:%d]"
+			msg := "Data was already sent with [%s] at [%d:%d]"
 			msg = fmt.Sprintf(msg, self.exported.val, self.exported.lin, self.exported.col)
 			self.unexpected(msg)
 		}

@@ -1,9 +1,10 @@
+set teste "Teste 2"
+
 render {
-  center {
-    arrange "col"
-    content {
-      <:btnStart.jf:>
-      <:btnQuit.jf:>
-    }
+  label {
+    text "Teste 1"
+  }
+  label {
+    text teste
   }
 }

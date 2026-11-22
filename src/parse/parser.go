@@ -17,6 +17,7 @@ type Parser struct {
 	HandlerState
 
 	HandlerStateJfGlobal
+	handlerStateJfSet
 	handlerStateJfObject
 	handlerStateJfList
 
@@ -36,6 +37,7 @@ func NewParser(scanner lexer.Scanner, kind basegen.GenKind) *Parser {
 		scanner: scanner,
 		length:  scanner.Length(),
 		files:   scanner.Files(),
+		values:  map[string]Value{},
 	}
 
 	parser.errors = make([][]lexer.TokenErr, len(parser.files))
@@ -85,6 +87,9 @@ func (self *Parser) Parse() bool {
 		// JF
 		case StateJfGlobal:
 			self.handleStateJfGlobal(tk)
+
+		case StateJfSet:
+			self.handleStateJfSet(tk)
 
 		case StateJfValue:
 			self.handleStateJfValue(tk)

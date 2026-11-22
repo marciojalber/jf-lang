@@ -1,4 +1,4 @@
 btn {
   id "btnQuit"
-  text aaa "Quit"
+  text "Quit"
 }

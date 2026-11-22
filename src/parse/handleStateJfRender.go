@@ -1,6 +1,7 @@
 package parse
 
 import (
+	"fmt"
 	"strconv"
 
 	"github.com/marciojalber/dml4/src/lexer"
@@ -56,6 +57,7 @@ type sJfRenderElProp struct {
 type handlerStateJfRender struct {
 	sJfRenderState     sJfRenderState
 	sJfRenderLastID    int
+	sJfRenderProcessed int
 	sJfRenderEls       []sJfRenderEl
 	sJfRenderPropNm    string
 	sJfRenderElsParent []int
@@ -141,6 +143,7 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 			name: self.sJfRenderPropNm,
 			kind: tk.Kind,
 		}
+
 		switch tk.Kind {
 		case lexer.T_VAL_NIL:
 		case lexer.T_VAL_BOOL,
@@ -148,10 +151,26 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 			lexer.T_VAL_FLOAT,
 			lexer.T_VAL_STR:
 			prop.val = tk.Val
+			fmt.Println(prop, tk.Val)
+
+		case lexer.T_IDENT:
+			kind, val, err := self.Value(tk.Val)
+			if err != nil {
+				self.addError(err.Error())
+			} else if !self.values[tk.Val].IsScalar() {
+				msg := "Variable [%s] is not scalar (%s)"
+				msg = fmt.Sprintf(msg, tk.Val, tk.Kind.Name())
+				self.addError(msg)
+			} else {
+				prop.kind = kind
+				prop.val = val
+			}
+
 		default:
 			self.expected("some value")
 		}
-		idx := self.sJfRenderLastID - 1
+
+		idx := self.sJfRenderLastID - 1 - self.sJfRenderProcessed
 		self.sJfRenderEls[idx].props = append(self.sJfRenderEls[idx].props, prop)
 		self.sJfRenderState = sJfRenderStateElBegan
 
@@ -240,4 +259,7 @@ func (self *Parser) addJfRenderEls() {
 
 		self.addIR("obj-end")
 	}
+
+	self.sJfRenderProcessed += len(self.sJfRenderEls)
+	self.sJfRenderEls = []sJfRenderEl{}
 }

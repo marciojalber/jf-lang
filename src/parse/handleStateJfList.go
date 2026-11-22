@@ -45,7 +45,8 @@ func (self *Parser) handleStateJfList(tk lexer.Token) {
 			lexer.T_VAL_FLOAT,
 			lexer.T_VAL_INT,
 			lexer.T_VAL_NIL,
-			lexer.T_VAL_STR:
+			lexer.T_VAL_STR,
+			lexer.T_IDENT:
 
 			if self.sListStack[self.sListLen-1].hasValue {
 				self.addIR("items-sep")

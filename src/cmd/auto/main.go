@@ -68,11 +68,11 @@ func main() {
 				{Name: "T_OPEN_PAREN", Pattern: "(", IsSymbol: true},
 				{Name: "T_OPEN_ARGS", Pattern: "("},
 				{Name: "T_CLOSE_PAREN", Pattern: ")", IsSymbol: true},
+				{Name: "T_OPEN_INTEROP", Pattern: "{{", IsSymbol: true},
+				{Name: "T_CLOSE_INTEROP", Pattern: "}}", IsSymbol: true},
 				{Name: "T_OPEN_ATTRIB", Pattern: "@[", IsSymbol: true},
 				{Name: "T_OPEN_BRACKET", Pattern: "[", IsSymbol: true},
 				{Name: "T_CLOSE_BRACKET", Pattern: "]", IsSymbol: true},
-				{Name: "T_OPEN_PROP", Pattern: "["},
-				{Name: "T_CLOSE_PROP", Pattern: "]"},
 			},
 		},
 		{
@@ -121,7 +121,7 @@ func main() {
 				{Name: "T_TYPE_FLOAT", Pattern: "float"},
 				{Name: "T_EXPORT", Pattern: "export"},
 				{Name: "T_RENDER", Pattern: "render"},
-				{Name: "T_HTML", Pattern: "html"},
+				{Name: "T_SET", Pattern: "set"},
 			},
 		},
 		{
@@ -170,6 +170,7 @@ func main() {
 			{"T_OPEN_PAREN", "T_CLOSE_PAREN"},
 			{"T_OPEN_CURLY", "T_CLOSE_CURLY"},
 			{"T_OPEN_ATTRIB, T_OPEN_BRACKET", "T_CLOSE_BRACKET"},
+			{"T_OPEN_INTEROP", "T_CLOSE_INTEROP"},
 			{"T_DO", "T_END"},
 		},
 	}

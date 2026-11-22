@@ -34,13 +34,6 @@ func (state sStateSqlGlobal) Name() string {
 	}
 }
 
-type sSqlTable struct {
-	temp    bool
-	name    string
-	comment string
-	fields  []sSqlField
-}
-
 type handlerStateSqlGlobal struct {
 	sSqlGlobalState    sStateSqlGlobal
 	sSqlGlobalTemp     bool

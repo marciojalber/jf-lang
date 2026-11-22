@@ -24,6 +24,9 @@ func (self *Parser) handleStateJfValue(tk lexer.Token) {
 		lexer.T_VAL_STR:
 		self.addValIR(tk.Kind, tk.Val)
 		self.shiftState()
+
+	case lexer.T_IDENT:
+		self.shiftState()
 	}
 }
 

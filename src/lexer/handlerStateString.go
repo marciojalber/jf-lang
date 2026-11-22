@@ -11,9 +11,9 @@ type HandlerStateString struct {
 func (self *Scanner) initStateString() {
 	self.strLinIni = self.lin
 	self.strColIni = self.col
-	self.col++
 	self.strSign = self.filesSource[self.fileRef].data[self.cursor]
 	self.token = self.NewToken(T_VAL_STR)
+	self.col++
 
 	self.cursor++
 }
