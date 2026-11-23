@@ -7,7 +7,7 @@ import (
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
-func (self *Parser) handleStateJfValue(tk lexer.Token) {
+func (self *Parser) handleStateJfVal(tk lexer.Token) {
 	switch tk.Kind {
 	case lexer.T_OPEN_CURLY:
 		self.addIR("obj-ini")
@@ -25,7 +25,9 @@ func (self *Parser) handleStateJfValue(tk lexer.Token) {
 		self.addValIR(tk.Kind, tk.Val)
 		self.shiftState()
 
-	case lexer.T_IDENT:
+	case lexer.T_OPEN_PAREN:
+		kind, val := self.evaluateExpr()
+		self.addValIR(kind, val)
 		self.shiftState()
 	}
 }

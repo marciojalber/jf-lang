@@ -1,7 +1,6 @@
 package parse
 
 import (
-	"fmt"
 	"strconv"
 
 	"github.com/marciojalber/dml4/src/lexer"
@@ -147,24 +146,29 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 		switch tk.Kind {
 		case lexer.T_VAL_NIL:
 		case lexer.T_VAL_BOOL,
+			lexer.T_VAL_STR,
 			lexer.T_VAL_INT,
-			lexer.T_VAL_FLOAT,
-			lexer.T_VAL_STR:
+			lexer.T_VAL_FLOAT:
 			prop.val = tk.Val
-			fmt.Println(prop, tk.Val)
 
-		case lexer.T_IDENT:
-			kind, val, err := self.Value(tk.Val)
-			if err != nil {
-				self.addError(err.Error())
-			} else if !self.values[tk.Val].IsScalar() {
-				msg := "Variable [%s] is not scalar (%s)"
-				msg = fmt.Sprintf(msg, tk.Val, tk.Kind.Name())
-				self.addError(msg)
-			} else {
-				prop.kind = kind
-				prop.val = val
-			}
+		case lexer.T_OPEN_PAREN:
+			kind, val := self.evaluateExpr()
+			prop.kind = kind
+			prop.val = val
+
+			/*
+				kind, val, err := self.Value(tk.Val)
+				if err != nil {
+					self.addError(err.Error())
+				} else if !self.values[tk.Val].IsScalar() {
+					msg := "Variable [%s] is not scalar (%s)"
+					msg = fmt.Sprintf(msg, tk.Val, tk.Kind.Name())
+					self.addError(msg)
+				} else {
+					prop.kind = kind
+					prop.val = val
+				}
+			*/
 
 		default:
 			self.expected("some value")

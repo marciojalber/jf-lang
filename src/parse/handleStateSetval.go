@@ -1,7 +1,6 @@
 package parse
 
 import (
-	"errors"
 	"fmt"
 	"strconv"
 
@@ -52,39 +51,41 @@ func (self Value) IsScalar() bool {
 	}
 }
 
-func (self *Parser) Value(name string) (lexer.TokenKind, string, error) {
+func (self *Parser) Value(name string) (lexer.TokenKind, string) {
 	val, ok := self.values[name]
 	if !ok {
 		msg := "Value [%s] was not set"
 		msg = fmt.Sprintf(msg, name)
-		return 0, "", errors.New(msg)
+		self.addError(msg)
+		return lexer.T_VAL_NIL, "nil"
 	}
 
 	switch val.Kind {
 
 	case lexer.T_VAL_NIL:
-		return val.Kind, "nil", nil
+		return val.Kind, "nil"
 
 	case lexer.T_VAL_BOOL:
 		value := self.vBytes[val.Idx]
 		if value == 1 {
-			return val.Kind, "true", nil
+			return val.Kind, "true"
 		}
-		return val.Kind, "false", nil
+		return val.Kind, "false"
 
 	case lexer.T_VAL_STR:
-		return val.Kind, string(self.vBytes[val.Idx : val.Idx+val.Len]), nil
+		return val.Kind, string(self.vBytes[val.Idx : val.Idx+val.Len])
 
 	case lexer.T_VAL_INT:
-		return val.Kind, strconv.FormatInt(self.vInt[val.Idx], 10), nil
+		return val.Kind, strconv.FormatInt(self.vInt[val.Idx], 10)
 
 	case lexer.T_VAL_FLOAT:
-		return val.Kind, strconv.FormatFloat(self.vFloat[val.Idx], 'g', 10, 64), nil
+		return val.Kind, strconv.FormatFloat(self.vFloat[val.Idx], 'g', 10, 64)
 
 	default:
 		msg := "No string return defined to value of type [%s]"
 		msg = fmt.Sprintf(msg, val.Kind.Name())
-		return val.Kind, "", errors.New(msg)
+		self.addError(msg)
+		return val.Kind, ""
 	}
 }
 
@@ -164,7 +165,7 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 			self.sJfSetState = sJfSetList
 			self.sJfSetListIdx = len(self.vArr)
 			self.values[self.sJfSetName] = Value{
-				Kind: lexer.T_VAL_ARR,
+				Kind: lexer.T_VAL_LIST,
 				Idx:  uint32(self.sJfSetListIdx),
 			}
 			self.vArr = append(self.vArr, []Value{})

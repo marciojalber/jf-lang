@@ -43,7 +43,7 @@ func (self *Parser) handleStateJfGlobal(tk lexer.Token) {
 			col: tk.Col,
 			val: tk.Val,
 		}
-		self.addState(StateJfValue)
+		self.addState(StateJfVal)
 
 	case lexer.T_RENDER:
 		if self.exported.lin != 0 {

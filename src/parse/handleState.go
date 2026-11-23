@@ -5,7 +5,7 @@ type State uint8
 const (
 	StateJfGlobal State = iota
 	StateJfSet
-	StateJfValue
+	StateJfVal
 	StateJfObject
 	StateJfList
 
@@ -29,8 +29,8 @@ func (state State) Name() string {
 	case StateJfSet:
 		return "StateJfSetval"
 
-	case StateJfValue:
-		return "StateJfValue"
+	case StateJfVal:
+		return "StateJfVal"
 
 	case StateJfObject:
 		return "StateJfObject"

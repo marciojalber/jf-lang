@@ -91,8 +91,8 @@ func (self *Parser) Parse() bool {
 		case StateJfSet:
 			self.handleStateJfSet(tk)
 
-		case StateJfValue:
-			self.handleStateJfValue(tk)
+		case StateJfVal:
+			self.handleStateJfVal(tk)
 
 		case StateJfList:
 			self.handleStateJfList(tk)

@@ -1,12 +1,19 @@
-set teste "Teste ABC"
-set teste2 "Teste DEF"
-set teste3 [1,2,3]
+set text1 "Title"
+set text2 "Subtitle"
+set text3 "Normal text"
+set fontSizes [16, 20, 42]
 
 render {
   label {
-    text teste
+    text      (text1)
+    fontSize  (fontSizes.2)
   }
   label {
-    text teste2
+    text      (text2)
+    // fontSize  (fontSizes.1)
+  }
+  label {
+    text      (text3)
+    // fontSize  (fontSizes.0)
   }
 }

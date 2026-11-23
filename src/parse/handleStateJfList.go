@@ -41,20 +41,20 @@ func (self *Parser) handleStateJfList(tk lexer.Token) {
 
 		case lexer.T_OPEN_CURLY,
 			lexer.T_OPEN_BRACKET,
-			lexer.T_VAL_BOOL,
-			lexer.T_VAL_FLOAT,
-			lexer.T_VAL_INT,
 			lexer.T_VAL_NIL,
+			lexer.T_VAL_BOOL,
 			lexer.T_VAL_STR,
-			lexer.T_IDENT:
+			lexer.T_VAL_INT,
+			lexer.T_VAL_FLOAT,
+			lexer.T_OPEN_PAREN:
 
 			if self.sListStack[self.sListLen-1].hasValue {
 				self.addIR("items-sep")
 			}
 			self.sListStack[self.sListLen-1].hasValue = true
 
-			self.addState(StateJfValue)
-			self.handleStateJfValue(tk)
+			self.addState(StateJfVal)
+			self.handleStateJfVal(tk)
 
 		default:
 			self.expected("some value or ]")
