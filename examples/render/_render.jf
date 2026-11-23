@@ -1,10 +1,12 @@
-set teste "Teste 2"
+set teste "Teste ABC"
+set teste2 "Teste DEF"
+set teste3 [1,2,3]
 
 render {
   label {
-    text "Teste 1"
+    text teste
   }
   label {
-    text teste
+    text teste2
   }
 }

@@ -41,6 +41,8 @@ func main() {
 				{Name: "T_VAL_INT"},
 				{Name: "T_VAL_FLOAT"},
 				{Name: "T_VAL_NIL"},
+				{Name: "T_VAL_ARR"},
+				{Name: "T_VAL_MAP"},
 			},
 		},
 		{
