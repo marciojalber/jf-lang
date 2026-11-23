@@ -25,7 +25,7 @@ const (
     T_VAL_INT
     T_VAL_FLOAT
     T_VAL_NIL
-    T_VAL_ARR
+    T_VAL_LIST
     T_VAL_MAP
     
     // Signs
@@ -126,8 +126,8 @@ func (self TokenKind) Name() string {
         return "T_VAL_FLOAT"
     case T_VAL_NIL:
         return "T_VAL_NIL"
-    case T_VAL_ARR:
-        return "T_VAL_ARR"
+    case T_VAL_LIST:
+        return "T_VAL_LIST"
     case T_VAL_MAP:
         return "T_VAL_MAP"
 
@@ -286,8 +286,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_VAL_FLOAT))
     case T_VAL_NIL:
         return strconv.Itoa(int(T_VAL_NIL))
-    case T_VAL_ARR:
-        return strconv.Itoa(int(T_VAL_ARR))
+    case T_VAL_LIST:
+        return strconv.Itoa(int(T_VAL_LIST))
     case T_VAL_MAP:
         return strconv.Itoa(int(T_VAL_MAP))
 
@@ -475,8 +475,8 @@ func (self TokenKind) GetValName() string {
     case T_VAL_NIL:
         return "nil"
 
-    case T_VAL_ARR:
-        return "arr"
+    case T_VAL_LIST:
+        return "list"
 
     case T_VAL_MAP:
         return "map"
