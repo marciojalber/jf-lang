@@ -6,7 +6,7 @@ set fontSizes [16, 20, 42]
 render {
   label {
     text      (text1)
-    fontSize  (fontSizes.2)
+    fontSize  (fontSizes.len)
   }
   label {
     text      (text2)
