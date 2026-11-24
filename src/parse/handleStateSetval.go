@@ -23,8 +23,7 @@ type handlerStateJfSet struct { // size 128
 
 	sJfSetState    sJfSetState
 	sJfSetName     string
-	sJfSetList     Value
-	sJfSetListKind lexer.TokenKind
+	sJfSetListInst Value
 }
 
 type Value struct { // size 64
@@ -90,6 +89,7 @@ func (self Value) String() string {
 			vals = append(vals, nm+":"+self.ValList[idx].String())
 		}
 		vals = append(vals, "}")
+		fmt.Println("String MAP")
 		return strings.Join(vals, "")
 
 	default:
@@ -113,12 +113,17 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 	// Waiting value
 	case sJfSetNamed:
 		switch tk.Kind {
-		case lexer.T_VAL_NIL:
-			self.values[self.sJfSetName] = Value{
-				Kind: tk.Kind,
-			}
-			self.jfSetShiftState()
+		case lexer.T_VAL_BOOL,
+			lexer.T_VAL_STR,
+			lexer.T_VAL_INT,
+			lexer.T_VAL_FLOAT,
+			lexer.T_OPEN_BRACKET:
+		default:
+			msg := fmt.Sprintf("Type '%s' don't supported for value set.", tk.Kind.GetValName())
+			self.addError(msg)
+		}
 
+		switch tk.Kind {
 		case lexer.T_VAL_BOOL:
 			var val byte
 			if tk.Val == "true" {
@@ -167,13 +172,9 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 
 		case lexer.T_OPEN_BRACKET:
 			self.sJfSetState = sJfSetList
-			self.sJfSetList = Value{
+			self.sJfSetListInst = Value{
 				Kind: lexer.T_VAL_LIST,
 			}
-
-		default:
-			msg := fmt.Sprintf("Type '%s' don't supported for value set.", tk.Kind.GetValName())
-			self.addError(msg)
 		}
 
 	// LIST waiting value
@@ -183,20 +184,19 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 			lexer.T_VAL_STR,
 			lexer.T_VAL_INT,
 			lexer.T_VAL_FLOAT:
-			if self.sJfSetListKind == 0 {
-				self.sJfSetListKind = tk.Kind
-			} else if self.sJfSetListKind != tk.Kind {
-				msg := "Value [%s] setted as array of [%s] receiving [%s]"
-				msg = fmt.Sprintf(msg, self.sJfSetName, self.sJfSetListKind.Name(), tk.Kind.Name())
+
+			if self.sJfSetListInst.ListKind == 0 {
+				self.sJfSetListInst.ListKind = tk.Kind
+			} else if self.sJfSetListInst.ListKind != tk.Kind {
+				msg := "Type [%s] different of first item type [%s]."
+				msg = fmt.Sprintf(msg, tk.Kind.Name(), self.sJfSetListInst.ListKind.Name())
 				self.addError(msg)
-				return
 			}
 		}
 
 		switch tk.Kind {
-
 		case lexer.T_CLOSE_BRACKET:
-			self.values[self.sJfSetName] = self.sJfSetList
+			self.values[self.sJfSetName] = self.sJfSetListInst
 			self.jfSetShiftState()
 
 		case lexer.T_VAL_BOOL:
@@ -208,7 +208,7 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 				Kind:     lexer.T_VAL_BOOL,
 				ValBytes: []byte{val},
 			}
-			self.sJfSetList.ValList = append(self.sJfSetList.ValList, value)
+			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
 			self.sJfSetState = sJfSetListValued
 
 		case lexer.T_VAL_STR:
@@ -218,7 +218,7 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 				Extra:    uint32(len(val)),
 				ValBytes: val,
 			}
-			self.sJfSetList.ValList = append(self.sJfSetList.ValList, value)
+			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
 			self.sJfSetState = sJfSetListValued
 
 		case lexer.T_VAL_INT:
@@ -232,7 +232,7 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 				Kind:     tk.Kind,
 				ValBytes: b[:],
 			}
-			self.sJfSetList.ValList = append(self.sJfSetList.ValList, value)
+			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
 			self.sJfSetState = sJfSetListValued
 
 		case lexer.T_VAL_FLOAT:
@@ -246,7 +246,7 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 				Kind:     tk.Kind,
 				ValBytes: b[:],
 			}
-			self.sJfSetList.ValList = append(self.sJfSetList.ValList, value)
+			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
 			self.sJfSetState = sJfSetListValued
 
 		default:
@@ -262,6 +262,7 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 			self.sJfSetState = sJfSetList
 
 		case lexer.T_CLOSE_BRACKET:
+			self.values[self.sJfSetName] = self.sJfSetListInst
 			self.jfSetShiftState()
 		}
 	}
@@ -270,6 +271,4 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 func (self *Parser) jfSetShiftState() {
 	self.sJfSetState = sJfSetNone
 	self.shiftState()
-
-	fmt.Println(self.values)
 }

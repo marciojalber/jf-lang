@@ -91,6 +91,7 @@ func main() {
 		{
 			Desc: "Others",
 			Kinds: []Kind{
+				{Name: "T_ACCESS", Pattern: "::", IsSymbol: true},
 				{Name: "T_DBL_ARROW", Pattern: "=>", IsSymbol: true},
 				{Name: "T_ARROW", Pattern: "->", IsSymbol: true},
 				{Name: "T_ASSIGN", Pattern: "=", IsSymbol: true},

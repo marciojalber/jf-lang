@@ -12,7 +12,8 @@ type ExprState uint8
 const (
 	ExprStateNone ExprState = iota
 	ExprStateValue
-	ExprStateAcesIdx
+	ExprStateIndex
+	ExprStateMethod
 )
 
 type Op uint8
@@ -29,11 +30,9 @@ func (self *Parser) evaluateExpr() (lexer.TokenKind, string) {
 	tot := len(self.scanner.Tokens())
 	kind := lexer.T_VAL_NIL
 	valRes := "nil"
+	self.cursor++
 
 	var (
-		// priori uint16
-		// values [][]Value
-		// ops    [][]Op
 		state ExprState
 		value Value
 		ok    bool
@@ -58,6 +57,7 @@ loop_for:
 					msg := "Value [%s] was not set"
 					msg = fmt.Sprintf(msg, tk.Val)
 					self.addError(msg)
+					state = 0
 					return lexer.T_VAL_NIL, "nil"
 				}
 				state = ExprStateValue
@@ -72,7 +72,10 @@ loop_for:
 		case ExprStateValue:
 			switch tk.Kind {
 			case lexer.T_DOT:
-				state = ExprStateAcesIdx
+				state = ExprStateIndex
+
+			case lexer.T_ACCESS:
+				state = ExprStateMethod
 
 			case lexer.T_CLOSE_PAREN:
 				break loop_for
@@ -81,7 +84,8 @@ loop_for:
 				// @todo error
 			}
 
-		case ExprStateAcesIdx:
+		case ExprStateIndex:
+		case ExprStateMethod:
 			if tk.Kind == lexer.T_IDENT {
 				switch tk.Val {
 				case "len":
@@ -124,11 +128,10 @@ loop_for:
 						ValBytes: val,
 					}
 				}
-
-				state = ExprStateValue
 			} else {
 				// @todo error
 			}
+			state = ExprStateValue
 		}
 
 		self.cursor++
@@ -139,5 +142,6 @@ loop_for:
 		valRes = value.String()
 	}
 
+	state = 0
 	return kind, valRes
 }

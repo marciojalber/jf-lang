@@ -63,6 +63,7 @@ const (
     T_LESS_EQ
     
     // Others
+    T_ACCESS
     T_DBL_ARROW
     T_ARROW
     T_ASSIGN
@@ -194,6 +195,8 @@ func (self TokenKind) Name() string {
         return "T_LESS_EQ"
 
     // Others
+    case T_ACCESS:
+        return "T_ACCESS"
     case T_DBL_ARROW:
         return "T_DBL_ARROW"
     case T_ARROW:
@@ -354,6 +357,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_LESS_EQ))
 
     // Others
+    case T_ACCESS:
+        return strconv.Itoa(int(T_ACCESS))
     case T_DBL_ARROW:
         return strconv.Itoa(int(T_DBL_ARROW))
     case T_ARROW:
@@ -602,6 +607,9 @@ func (self TokenKind) Pattern() string {
     case T_LESS_EQ:
         return "<="
     
+    case T_ACCESS:
+        return "::"
+    
     case T_DBL_ARROW:
         return "=>"
     
@@ -716,6 +724,7 @@ var (
                 T_DIFF,
                 T_GRT_EQ,
                 T_LESS_EQ,
+                T_ACCESS,
                 T_DBL_ARROW,
                 T_ARROW,
                 T_RANGE,
