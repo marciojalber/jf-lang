@@ -1,7 +1,9 @@
-set text1 "Title"
-set text2 "Subtitle"
-set text3 "Normal text"
-set fontSizes [16, 20, 42]
+set (
+  text1 "Title"
+  text2 "Subtitle"
+  text3 "Normal text"
+  fontSizes [16, 20, 42]
+)
 
 render {
   label {

@@ -186,7 +186,7 @@ loop_for:
 
 	if value.Kind != 0 {
 		kind = value.Kind
-		valRes = value.String()
+		valRes = value.ToString()
 	}
 
 	state = 0
@@ -228,7 +228,7 @@ func evaluateExprMethodKind(value *Value) {
 }
 
 func evaluateExprMethodStr(value *Value) {
-	val := []byte(value.String())
+	val := []byte(value.ToString())
 	*value = Value{
 		Kind:     lexer.T_VAL_STR,
 		Extra:    uint32(len(val)),

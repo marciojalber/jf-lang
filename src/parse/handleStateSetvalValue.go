@@ -9,23 +9,6 @@ import (
 	"github.com/marciojalber/dml4/src/lexer"
 )
 
-type sJfSetState uint8
-
-const (
-	sJfSetNone sJfSetState = iota
-	sJfSetNamed
-	sJfSetList
-	sJfSetListValued
-)
-
-type handlerStateJfSet struct { // size 128
-	values map[string]Value
-
-	sJfSetState    sJfSetState
-	sJfSetName     string
-	sJfSetListInst Value
-}
-
 type Value struct { // size 64
 	Kind     lexer.TokenKind
 	ListKind lexer.TokenKind
@@ -49,7 +32,7 @@ func (self Value) IsScalar() bool {
 	}
 }
 
-func (self Value) String() string {
+func (self Value) ToString() string {
 	switch self.Kind {
 
 	case lexer.T_VAL_NIL:
@@ -74,7 +57,7 @@ func (self Value) String() string {
 	case lexer.T_VAL_LIST:
 		vals := []string{}
 		for _, val := range self.ValList {
-			vals = append(vals, val.String())
+			vals = append(vals, val.ToString())
 		}
 		return strings.Join(vals, ", ")
 
@@ -86,7 +69,7 @@ func (self Value) String() string {
 				vals = append(vals, ", ")
 			}
 			hasValue = true
-			vals = append(vals, nm+":"+self.ValList[idx].String())
+			vals = append(vals, nm+":"+self.ValList[idx].ToString())
 		}
 		vals = append(vals, "}")
 		fmt.Println("String MAP")
@@ -94,37 +77,6 @@ func (self Value) String() string {
 
 	default:
 		return ""
-	}
-}
-
-func (self *Parser) handleStateJfSet(tk lexer.Token) {
-	switch self.sJfSetState {
-
-	// Begining
-	case sJfSetNone:
-		if tk.Kind == lexer.T_IDENT {
-			self.sJfSetName = tk.Val
-			self.sJfSetState = sJfSetNamed
-		} else {
-			self.expected("value identifier")
-			return
-		}
-
-	// Waiting value
-	case sJfSetNamed:
-		switch tk.Kind {
-		case lexer.T_VAL_BOOL,
-			lexer.T_VAL_STR,
-			lexer.T_VAL_INT,
-			lexer.T_VAL_FLOAT,
-			lexer.T_OPEN_BRACKET:
-		default:
-			msg := fmt.Sprintf("Type '%s' don't supported for value set.", tk.Kind.GetValName())
-			self.addError(msg)
-		}
-
-		self.values[self.sJfSetName] = self.getExprValue()
-		self.jfSetShiftState()
 	}
 }
 
@@ -254,9 +206,4 @@ func (self *Parser) getListValue() Value {
 	}
 
 	return value
-}
-
-func (self *Parser) jfSetShiftState() {
-	self.sJfSetState = sJfSetNone
-	self.shiftState()
 }
