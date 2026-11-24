@@ -3,6 +3,7 @@ package parse
 import (
 	"encoding/binary"
 	"fmt"
+	"strconv"
 
 	"github.com/marciojalber/dml4/src/lexer"
 )
@@ -96,8 +97,53 @@ loop_for:
 			switch tk.Kind {
 
 			case lexer.T_IDENT:
+				if value.Kind != lexer.T_VAL_MAP {
+					self.addError("Trying to access key from non map value")
+					break
+				}
+
+				idx, ok := value.ValMap[tk.Val]
+				if !ok {
+					self.addError("Trying to access inexistent key [" + tk.Val + "] from map value")
+					break
+				}
+
+				value = value.ValList[idx]
 
 			case lexer.T_VAL_INT:
+				if value.Kind != lexer.T_VAL_LIST {
+					self.addError("Trying to access index from non list value")
+					state = ExprStateValue
+					break
+				}
+
+				// @revise Supposed val limited at int
+				val64, _ := strconv.ParseInt(tk.Val, 10, 64)
+				val := int(val64)
+				len_list := len(value.ValList)
+
+				if val >= len_list {
+					msg := "Trying to access index out of range [%d of %d]"
+					msg = fmt.Sprintf(msg, val, len_list-1)
+					self.addError(msg)
+					state = ExprStateValue
+					break
+				}
+
+				fmt.Println(len_list, "-", val)
+				if val < 0 {
+					if len_list+val < 0 {
+						msg := "Trying to access reversed index] out of range [%d of %d]"
+						msg = fmt.Sprintf(msg, val, len_list-1)
+						self.addError(msg)
+						state = ExprStateValue
+						break
+					}
+					val = len_list + val
+				}
+
+				value = value.ValList[val]
+				state = ExprStateValue
 
 			case lexer.T_CLOSE_PAREN:
 				self.expected("value index")
