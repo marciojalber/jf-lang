@@ -51,6 +51,14 @@ loop_for:
 		case ExprStateNone:
 			switch tk.Kind {
 
+			case lexer.T_VAL_BOOL,
+				lexer.T_VAL_STR,
+				lexer.T_VAL_INT,
+				lexer.T_VAL_FLOAT,
+				lexer.T_OPEN_BRACKET:
+				value = self.getExprValue()
+				state = ExprStateValue
+
 			case lexer.T_IDENT:
 				value, ok = self.values[tk.Val]
 				if !ok {
@@ -85,50 +93,43 @@ loop_for:
 			}
 
 		case ExprStateIndex:
+			switch tk.Kind {
+
+			case lexer.T_IDENT:
+
+			case lexer.T_VAL_INT:
+
+			case lexer.T_CLOSE_PAREN:
+				self.expected("value index")
+				break loop_for
+
+			default:
+				// @todo error
+			}
+
 		case ExprStateMethod:
-			if tk.Kind == lexer.T_IDENT {
+			switch tk.Kind {
+			case lexer.T_IDENT:
 				switch tk.Val {
 				case "len":
-					var val int64
-					switch value.Kind {
-					case lexer.T_VAL_STR:
-						val = int64(value.Extra)
-					case lexer.T_VAL_LIST, lexer.T_VAL_MAP:
-						val = int64(len(value.ValList))
-					default:
-						msg := "Trying to get .len of [%s]"
-						msg = fmt.Sprintf(msg, value.Kind.Name())
-						self.addError(msg)
-					}
-
-					var b [8]byte
-					binary.LittleEndian.PutUint64(b[:], uint64(val))
-					value = Value{
-						Kind:     lexer.T_VAL_INT,
-						ValBytes: b[:],
-					}
+					self.evaluateExprMethodLen(&value)
 
 				case "kind":
-					val := value.Kind.Name()
-					if value.Kind == lexer.T_VAL_LIST {
-						val += "[" + value.ListKind.Name() + "]"
-					}
-					b := []byte(val)
-					value = Value{
-						Kind:     lexer.T_VAL_STR,
-						Extra:    uint32(len(b)),
-						ValBytes: b,
-					}
+					evaluateExprMethodKind(&value)
 
 				case "str":
-					val := []byte(value.String())
-					value = Value{
-						Kind:     lexer.T_VAL_STR,
-						Extra:    uint32(len(val)),
-						ValBytes: val,
-					}
+					evaluateExprMethodStr(&value)
+
+				default:
+					msg := "There is no method called [" + tk.Val + "]"
+					self.addError(msg)
 				}
-			} else {
+
+			case lexer.T_CLOSE_PAREN:
+				self.expected("some method")
+				break loop_for
+
+			default:
 				// @todo error
 			}
 			state = ExprStateValue
@@ -144,4 +145,47 @@ loop_for:
 
 	state = 0
 	return kind, valRes
+}
+
+func (self *Parser) evaluateExprMethodLen(value *Value) {
+	var val int64
+	switch value.Kind {
+	case lexer.T_VAL_STR:
+		val = int64(value.Extra)
+	case lexer.T_VAL_LIST, lexer.T_VAL_MAP:
+		val = int64(len(value.ValList))
+	default:
+		msg := "Trying to get .len of [%s]"
+		msg = fmt.Sprintf(msg, value.Kind.Name())
+		self.addError(msg)
+	}
+
+	var b [8]byte
+	binary.LittleEndian.PutUint64(b[:], uint64(val))
+	*value = Value{
+		Kind:     lexer.T_VAL_INT,
+		ValBytes: b[:],
+	}
+}
+
+func evaluateExprMethodKind(value *Value) {
+	val := value.Kind.GetValName()
+	if value.Kind == lexer.T_VAL_LIST {
+		val += "[" + value.ListKind.GetValName() + "]"
+	}
+	b := []byte(val)
+	*value = Value{
+		Kind:     lexer.T_VAL_STR,
+		Extra:    uint32(len(b)),
+		ValBytes: b,
+	}
+}
+
+func evaluateExprMethodStr(value *Value) {
+	val := []byte(value.String())
+	*value = Value{
+		Kind:     lexer.T_VAL_STR,
+		Extra:    uint32(len(val)),
+		ValBytes: val,
+	}
 }

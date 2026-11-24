@@ -123,149 +123,137 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 			self.addError(msg)
 		}
 
-		switch tk.Kind {
-		case lexer.T_VAL_BOOL:
-			var val byte
-			if tk.Val == "true" {
-				val = 1
-			}
-			self.values[self.sJfSetName] = Value{
-				Kind:     tk.Kind,
-				ValBytes: []byte{val},
-			}
-			self.jfSetShiftState()
+		self.values[self.sJfSetName] = self.getExprValue()
+		self.jfSetShiftState()
+	}
+}
 
-		case lexer.T_VAL_STR:
-			val := []byte(tk.Val)
-			self.values[self.sJfSetName] = Value{
-				Kind:     tk.Kind,
-				Extra:    uint32(len(val)),
-				ValBytes: val,
-			}
-			self.jfSetShiftState()
+func (self *Parser) getExprValue() Value {
+	tk := self.getToken()
+	switch tk.Kind {
 
-		case lexer.T_VAL_INT:
-			val, err := strconv.ParseInt(tk.Val, 10, 64)
-			if err != nil {
-				self.addError("Non int value given as int")
-			}
-			var b [8]byte
-			binary.LittleEndian.PutUint64(b[:], uint64(val))
-			self.values[self.sJfSetName] = Value{
-				Kind:     tk.Kind,
-				ValBytes: b[:],
-			}
-			self.jfSetShiftState()
-
-		case lexer.T_VAL_FLOAT:
-			val, err := strconv.ParseFloat(tk.Val, 64)
-			if err != nil {
-				self.addError("Non float value given as float")
-			}
-			var b [8]byte
-			binary.LittleEndian.PutUint64(b[:], uint64(val))
-			self.values[self.sJfSetName] = Value{
-				Kind:     tk.Kind,
-				ValBytes: b[:],
-			}
-			self.jfSetShiftState()
-
-		case lexer.T_OPEN_BRACKET:
-			self.sJfSetState = sJfSetList
-			self.sJfSetListInst = Value{
-				Kind: lexer.T_VAL_LIST,
-			}
+	case lexer.T_VAL_BOOL:
+		var val byte
+		if tk.Val == "true" {
+			val = 1
+		}
+		return Value{
+			Kind:     tk.Kind,
+			ValBytes: []byte{val},
 		}
 
-	// LIST waiting value
-	case sJfSetList:
-		switch tk.Kind {
-		case lexer.T_VAL_BOOL,
-			lexer.T_VAL_STR,
-			lexer.T_VAL_INT,
-			lexer.T_VAL_FLOAT:
+	case lexer.T_VAL_STR:
+		val := []byte(tk.Val)
+		return Value{
+			Kind:     tk.Kind,
+			Extra:    uint32(len(val)),
+			ValBytes: val,
+		}
 
-			if self.sJfSetListInst.ListKind == 0 {
-				self.sJfSetListInst.ListKind = tk.Kind
-			} else if self.sJfSetListInst.ListKind != tk.Kind {
-				msg := "Type [%s] different of first item type [%s]."
-				msg = fmt.Sprintf(msg, tk.Kind.Name(), self.sJfSetListInst.ListKind.Name())
+	case lexer.T_VAL_INT:
+		val, _ := strconv.ParseInt(tk.Val, 10, 64)
+		var b [8]byte
+		binary.LittleEndian.PutUint64(b[:], uint64(val))
+		return Value{
+			Kind:     tk.Kind,
+			ValBytes: b[:],
+		}
+
+	case lexer.T_VAL_FLOAT:
+		val, _ := strconv.ParseFloat(tk.Val, 64)
+		var b [8]byte
+		binary.LittleEndian.PutUint64(b[:], uint64(val))
+		return Value{
+			Kind:     tk.Kind,
+			ValBytes: b[:],
+		}
+
+	case lexer.T_OPEN_BRACKET:
+		self.cursor++
+		return self.getListValue()
+
+	default:
+		return Value{Kind: lexer.T_VAL_NIL}
+	}
+}
+
+func (self *Parser) getListValue() Value {
+	valueProvided := false
+	value := Value{
+		Kind: lexer.T_VAL_LIST,
+	}
+
+	tot := len(self.scanner.Tokens())
+	for self.cursor < tot {
+		// Get token
+		tk := self.getToken()
+		if tk.Ignore {
+			self.cursor++
+			continue
+		}
+
+		if !valueProvided {
+			switch tk.Kind {
+			case lexer.T_VAL_BOOL,
+				lexer.T_VAL_STR,
+				lexer.T_VAL_INT,
+				lexer.T_VAL_FLOAT:
+
+				if value.ListKind == 0 {
+					value.ListKind = tk.Kind
+				} else if value.ListKind != tk.Kind {
+					msg := "Type [%s] different of first item type [%s]."
+					msg = fmt.Sprintf(msg, tk.Kind.Name(), self.sJfSetListInst.ListKind.Name())
+					self.addError(msg)
+				}
+			}
+
+			switch tk.Kind {
+			case lexer.T_CLOSE_BRACKET:
+				return value
+
+			case lexer.T_VAL_BOOL:
+				val := self.getExprValue()
+				value.ValList = append(value.ValList, val)
+				valueProvided = true
+
+			case lexer.T_VAL_STR:
+				val := self.getExprValue()
+				value.ValList = append(value.ValList, val)
+				valueProvided = true
+
+			case lexer.T_VAL_INT:
+				val := self.getExprValue()
+				value.ValList = append(value.ValList, val)
+				valueProvided = true
+
+			case lexer.T_VAL_FLOAT:
+				val := self.getExprValue()
+				value.ValList = append(value.ValList, val)
+				valueProvided = true
+
+			default:
+				msg := "Type '%s' don't supported for item of array in value set."
+				msg = fmt.Sprintf(msg, tk.Kind.Name())
 				self.addError(msg)
 			}
+
+			// LIST waiting value
+		} else {
+			switch tk.Kind {
+
+			case lexer.T_SEP:
+				valueProvided = false
+
+			case lexer.T_CLOSE_BRACKET:
+				return value
+			}
 		}
 
-		switch tk.Kind {
-		case lexer.T_CLOSE_BRACKET:
-			self.values[self.sJfSetName] = self.sJfSetListInst
-			self.jfSetShiftState()
-
-		case lexer.T_VAL_BOOL:
-			var val byte = 0
-			if tk.Val == "true" {
-				val = 1
-			}
-			value := Value{
-				Kind:     lexer.T_VAL_BOOL,
-				ValBytes: []byte{val},
-			}
-			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
-			self.sJfSetState = sJfSetListValued
-
-		case lexer.T_VAL_STR:
-			val := []byte(tk.Val)
-			value := Value{
-				Kind:     tk.Kind,
-				Extra:    uint32(len(val)),
-				ValBytes: val,
-			}
-			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
-			self.sJfSetState = sJfSetListValued
-
-		case lexer.T_VAL_INT:
-			val, err := strconv.ParseInt(tk.Val, 10, 64)
-			if err != nil {
-				self.addError("Non int value given as int")
-			}
-			var b [8]byte
-			binary.LittleEndian.PutUint64(b[:], uint64(val))
-			value := Value{
-				Kind:     tk.Kind,
-				ValBytes: b[:],
-			}
-			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
-			self.sJfSetState = sJfSetListValued
-
-		case lexer.T_VAL_FLOAT:
-			val, err := strconv.ParseFloat(tk.Val, 64)
-			if err != nil {
-				self.addError("Non float value given as float")
-			}
-			var b [8]byte
-			binary.LittleEndian.PutUint64(b[:], uint64(val))
-			value := Value{
-				Kind:     tk.Kind,
-				ValBytes: b[:],
-			}
-			self.sJfSetListInst.ValList = append(self.sJfSetListInst.ValList, value)
-			self.sJfSetState = sJfSetListValued
-
-		default:
-			msg := fmt.Sprintf("Type '%s' don't supported for item of array in value set.", tk.Kind.GetValName())
-			self.addError(msg)
-		}
-
-	// LIST waiting value
-	case sJfSetListValued:
-		switch tk.Kind {
-
-		case lexer.T_SEP:
-			self.sJfSetState = sJfSetList
-
-		case lexer.T_CLOSE_BRACKET:
-			self.values[self.sJfSetName] = self.sJfSetListInst
-			self.jfSetShiftState()
-		}
+		self.cursor++
 	}
+
+	return value
 }
 
 func (self *Parser) jfSetShiftState() {
