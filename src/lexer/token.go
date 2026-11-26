@@ -48,16 +48,6 @@ type Token struct {
 	Val        string
 }
 
-func (self Token) IsOneOf(tokens ...TokenKind) bool {
-	for _, tk := range tokens {
-		if tk == self.Kind {
-			return true
-		}
-	}
-
-	return false
-}
-
 func (self Token) Debug() string {
 	lin := "    " + strconv.Itoa(self.Lin)
 	lin = lin[len(lin)-5:]

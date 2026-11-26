@@ -56,7 +56,8 @@ loop_for:
 				lexer.T_VAL_STR,
 				lexer.T_VAL_INT,
 				lexer.T_VAL_FLOAT,
-				lexer.T_OPEN_BRACKET:
+				lexer.T_OPEN_BRACKET,
+				lexer.T_OPEN_CURLY:
 				value = self.getExprValue()
 				state = ExprStateValue
 
@@ -109,9 +110,10 @@ loop_for:
 				}
 
 				value = value.ValList[idx]
+				state = ExprStateValue
 
 			case lexer.T_VAL_INT:
-				if value.Kind != lexer.T_VAL_LIST {
+				if value.Kind != lexer.T_VAL_LIST && value.Kind != lexer.T_VAL_MAP {
 					self.addError("Trying to access index from non list value")
 					state = ExprStateValue
 					break
@@ -130,7 +132,6 @@ loop_for:
 					break
 				}
 
-				fmt.Println(len_list, "-", val)
 				if val < 0 {
 					if len_list+val < 0 {
 						msg := "Trying to access reversed index] out of range [%d of %d]"
@@ -164,7 +165,10 @@ loop_for:
 					evaluateExprMethodKind(&value)
 
 				case "str":
-					evaluateExprMethodStr(&value)
+					value = Value{
+						Kind:   lexer.T_VAL_STR,
+						ValStr: value.ToString(),
+					}
 
 				default:
 					msg := "There is no method called [" + tk.Val + "]"
@@ -197,7 +201,7 @@ func (self *Parser) evaluateExprMethodLen(value *Value) {
 	var val int64
 	switch value.Kind {
 	case lexer.T_VAL_STR:
-		val = int64(value.Extra)
+		val = int64(len(value.ValStr))
 	case lexer.T_VAL_LIST, lexer.T_VAL_MAP:
 		val = int64(len(value.ValList))
 	default:
@@ -210,7 +214,7 @@ func (self *Parser) evaluateExprMethodLen(value *Value) {
 	binary.LittleEndian.PutUint64(b[:], uint64(val))
 	*value = Value{
 		Kind:     lexer.T_VAL_INT,
-		ValBytes: b[:],
+		ValBytes: b,
 	}
 }
 
@@ -219,19 +223,8 @@ func evaluateExprMethodKind(value *Value) {
 	if value.Kind == lexer.T_VAL_LIST {
 		val += "[" + value.ListKind.GetValName() + "]"
 	}
-	b := []byte(val)
 	*value = Value{
-		Kind:     lexer.T_VAL_STR,
-		Extra:    uint32(len(b)),
-		ValBytes: b,
-	}
-}
-
-func evaluateExprMethodStr(value *Value) {
-	val := []byte(value.ToString())
-	*value = Value{
-		Kind:     lexer.T_VAL_STR,
-		Extra:    uint32(len(val)),
-		ValBytes: val,
+		Kind:   lexer.T_VAL_STR,
+		ValStr: val,
 	}
 }

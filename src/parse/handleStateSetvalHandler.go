@@ -62,7 +62,8 @@ func (self *Parser) handleStateJfSet(tk lexer.Token) {
 			lexer.T_VAL_STR,
 			lexer.T_VAL_INT,
 			lexer.T_VAL_FLOAT,
-			lexer.T_OPEN_BRACKET:
+			lexer.T_OPEN_BRACKET,
+			lexer.T_OPEN_CURLY:
 		default:
 			msg := fmt.Sprintf("Type '%s' don't supported for value set.", tk.Kind.GetValName())
 			self.addError(msg)

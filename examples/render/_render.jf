@@ -1,8 +1,20 @@
 set (
-  text1 "Title"
-  text2 "Subtitle"
-  text3 "Normal text"
-  fontSizes [16, 20, 42]
+  text1     "Title"
+  text2     "Subtitle"
+  text3     "Normal text"
+  fontSizes [
+    16
+    20
+    42
+  ]
+  font      {
+    sizes   {
+      small   16
+      normal  20
+      large   42
+      xLarge  64
+    }
+  }
 )
 
 render {
@@ -15,7 +27,7 @@ render {
     fontSize  (fontSizes.1)
   }
   label {
-    text      (text3)
+    text      (font.sizes.xLarge)
     fontSize  (fontSizes.0)
   }
 }

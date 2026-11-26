@@ -12,9 +12,9 @@ import (
 type Value struct { // size 64
 	Kind     lexer.TokenKind
 	ListKind lexer.TokenKind
-	Extra    uint32
 
-	ValBytes []byte // bool, string, int, float
+	ValBytes [8]byte // bool, int, float
+	ValStr   string
 	ValList  []Value
 	ValMap   map[string]uint32
 }
@@ -46,7 +46,7 @@ func (self Value) ToString() string {
 		return "false"
 
 	case lexer.T_VAL_STR:
-		return string(self.ValBytes[:self.Extra])
+		return self.ValStr
 
 	case lexer.T_VAL_INT:
 		return strconv.FormatInt(int64(binary.LittleEndian.Uint64(self.ValBytes[:8])), 10)
@@ -85,21 +85,19 @@ func (self *Parser) getExprValue() Value {
 	switch tk.Kind {
 
 	case lexer.T_VAL_BOOL:
-		var val byte
+		var val [8]byte
 		if tk.Val == "true" {
-			val = 1
+			val[0] = 1
 		}
 		return Value{
 			Kind:     tk.Kind,
-			ValBytes: []byte{val},
+			ValBytes: val,
 		}
 
 	case lexer.T_VAL_STR:
-		val := []byte(tk.Val)
 		return Value{
-			Kind:     tk.Kind,
-			Extra:    uint32(len(val)),
-			ValBytes: val,
+			Kind:   tk.Kind,
+			ValStr: tk.Val,
 		}
 
 	case lexer.T_VAL_INT:
@@ -108,7 +106,7 @@ func (self *Parser) getExprValue() Value {
 		binary.LittleEndian.PutUint64(b[:], uint64(val))
 		return Value{
 			Kind:     tk.Kind,
-			ValBytes: b[:],
+			ValBytes: b,
 		}
 
 	case lexer.T_VAL_FLOAT:
@@ -117,12 +115,16 @@ func (self *Parser) getExprValue() Value {
 		binary.LittleEndian.PutUint64(b[:], uint64(val))
 		return Value{
 			Kind:     tk.Kind,
-			ValBytes: b[:],
+			ValBytes: b,
 		}
 
 	case lexer.T_OPEN_BRACKET:
 		self.cursor++
 		return self.getListValue()
+
+	case lexer.T_OPEN_CURLY:
+		self.cursor++
+		return self.getMapValue()
 
 	default:
 		return Value{Kind: lexer.T_VAL_NIL}
@@ -161,6 +163,7 @@ func (self *Parser) getListValue() Value {
 			}
 
 			switch tk.Kind {
+			case lexer.T_EOL:
 			case lexer.T_CLOSE_BRACKET:
 				return value
 
@@ -194,7 +197,7 @@ func (self *Parser) getListValue() Value {
 		} else {
 			switch tk.Kind {
 
-			case lexer.T_SEP:
+			case lexer.T_SEP, lexer.T_EOL:
 				valueProvided = false
 
 			case lexer.T_CLOSE_BRACKET:
@@ -202,6 +205,99 @@ func (self *Parser) getListValue() Value {
 			}
 		}
 
+		self.cursor++
+	}
+
+	return value
+}
+
+const (
+	ValMapStateNone uint8 = iota
+	ValMapStateProped
+	ValMapStateValued
+)
+
+func (self *Parser) getMapValue() Value {
+	var state uint8
+	var propName string
+	value := Value{
+		Kind:   lexer.T_VAL_MAP,
+		ValMap: map[string]uint32{},
+	}
+
+	tot := len(self.scanner.Tokens())
+	for self.cursor < tot {
+		// Get token
+		tk := self.getToken()
+		if tk.Ignore {
+			self.cursor++
+			continue
+		}
+
+		switch state {
+		case ValMapStateNone:
+			switch tk.Kind {
+			case lexer.T_EOL:
+			case lexer.T_CLOSE_CURLY:
+				return value
+			case lexer.T_IDENT:
+				propName = tk.Val
+				state = ValMapStateProped
+			default:
+				self.expected("prop name")
+			}
+
+		case ValMapStateProped:
+			switch tk.Kind {
+			case lexer.T_EOL:
+
+			case lexer.T_VAL_BOOL:
+				val := self.getExprValue()
+				value.ValMap[propName] = uint32(len(value.ValList))
+				value.ValList = append(value.ValList, val)
+				state = ValMapStateValued
+
+			case lexer.T_VAL_STR:
+				val := self.getExprValue()
+				value.ValMap[propName] = uint32(len(value.ValList))
+				value.ValList = append(value.ValList, val)
+				state = ValMapStateValued
+
+			case lexer.T_VAL_INT:
+				val := self.getExprValue()
+				value.ValMap[propName] = uint32(len(value.ValList))
+				value.ValList = append(value.ValList, val)
+				state = ValMapStateValued
+
+			case lexer.T_VAL_FLOAT:
+				val := self.getExprValue()
+				value.ValMap[propName] = uint32(len(value.ValList))
+				value.ValList = append(value.ValList, val)
+				state = ValMapStateValued
+
+			case lexer.T_OPEN_CURLY:
+				self.cursor++
+				val := self.getMapValue()
+				value.ValMap[propName] = uint32(len(value.ValList))
+				value.ValList = append(value.ValList, val)
+				state = ValMapStateValued
+
+			default:
+				msg := "Type '%s' don't supported for item of array in value set."
+				msg = fmt.Sprintf(msg, tk.Kind.Name())
+				self.addError(msg)
+			}
+
+		case ValMapStateValued:
+			switch tk.Kind {
+
+			case lexer.T_EOL:
+				state = ValMapStateNone
+
+			case lexer.T_CLOSE_CURLY:
+				return value
+			}
+		}
 		self.cursor++
 	}
 

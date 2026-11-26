@@ -242,6 +242,15 @@ func (self *Scanner) CaptureSymbol() bool {
 				self.initStateString()
 				self.addState(StateString)
 				return true
+
+			case T_MINUS:
+				next_char := self.getNextChar()
+				if next_char >= '0' && next_char <= '9' {
+					self.token = self.NewToken(T_VAL_INT)
+					self.token.Val = tptrn.Pattern()
+					self.tick(symbols[i].Length)
+				}
+				return true
 			}
 
 			self.token = self.NewToken(kind)
@@ -254,4 +263,13 @@ func (self *Scanner) CaptureSymbol() bool {
 	}
 
 	return false
+}
+
+func (self *Scanner) getNextChar() rune {
+	next_pos := self.cursor + 1
+	if next_pos >= self.filesSource[self.fileRef].length {
+		return 0
+	}
+
+	return self.filesSource[self.fileRef].data[next_pos]
 }
