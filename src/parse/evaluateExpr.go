@@ -303,7 +303,7 @@ loop_for:
 		values = values[:tot_ops]
 	}
 
-	if values[0].Kind != 0 {
+	if len(values) != 0 && values[0].Kind != 0 {
 		kind = values[0].Kind
 		valRes = values[0].ToString()
 	}
