@@ -1,7 +1,6 @@
 package parse
 
 import (
-	"encoding/binary"
 	"fmt"
 	"strconv"
 
@@ -13,19 +12,38 @@ type ExprState uint8
 const (
 	ExprStateNone ExprState = iota
 	ExprStateValue
+	ExprStateOp
 	ExprStateIndex
 	ExprStateMethod
 )
 
-type Op uint8
-
 const (
-	OpSum Op = iota
+	OpSum uint8 = iota
 	OpSub
 	OpMul
 	OpDiv
 	OpRem
+	OpPow
 )
+
+const (
+	PrecedSum uint8 = 0
+	PrecedSub uint8 = 0
+
+	PrecedMul uint8 = 1
+	PrecedDiv uint8 = 1
+	PrecedRem uint8 = 1
+	PrecedPow uint8 = 1
+
+	PrecedComp uint8 = 2
+
+	PrecedNeg uint8 = 3
+)
+
+type Operator struct {
+	Op     uint8
+	Preced uint8
+}
 
 func (self *Parser) evaluateExpr() (lexer.TokenKind, string) {
 	tot := len(self.scanner.Tokens())
@@ -35,8 +53,13 @@ func (self *Parser) evaluateExpr() (lexer.TokenKind, string) {
 
 	var (
 		state ExprState
-		value Value
-		ok    bool
+		/*
+			stackValues = [][]Value{}
+			stackOps    = [][]Operator{}
+		*/
+		values           = []Value{}
+		precedence uint8 = 0
+		ops              = []Operator{}
 	)
 
 loop_for:
@@ -48,6 +71,8 @@ loop_for:
 			continue
 		}
 
+		fmt.Println("Here A", len(values), len(ops))
+		lastValue := len(values) - 1
 		switch state {
 		case ExprStateNone:
 			switch tk.Kind {
@@ -58,11 +83,11 @@ loop_for:
 				lexer.T_VAL_FLOAT,
 				lexer.T_OPEN_BRACKET,
 				lexer.T_OPEN_CURLY:
-				value = self.getExprValue()
+				values = append(values, self.getExprValue())
 				state = ExprStateValue
 
 			case lexer.T_IDENT:
-				value, ok = self.values[tk.Val]
+				curValue, ok := self.values[tk.Val]
 				if !ok {
 					msg := "Value [%s] was not set"
 					msg = fmt.Sprintf(msg, tk.Val)
@@ -70,12 +95,14 @@ loop_for:
 					state = 0
 					return lexer.T_VAL_NIL, "nil"
 				}
+				values = append(values, curValue)
 				state = ExprStateValue
 
 			case lexer.T_CLOSE_PAREN:
 				break loop_for
 
 			default:
+				self.expected("some value")
 				// @todo error
 			}
 
@@ -90,7 +117,50 @@ loop_for:
 			case lexer.T_CLOSE_PAREN:
 				break loop_for
 
+			case lexer.T_PLUS:
+				ops = append(ops, Operator{
+					Op:     OpSum,
+					Preced: PrecedSum + precedence,
+				})
+				state = ExprStateOp
+
+			case lexer.T_MINUS:
+				ops = append(ops, Operator{
+					Op:     OpSub,
+					Preced: PrecedSub + precedence,
+				})
+				state = ExprStateOp
+
+			case lexer.T_MUL:
+				ops = append(ops, Operator{
+					Op:     OpMul,
+					Preced: PrecedMul + precedence,
+				})
+				state = ExprStateOp
+
+			case lexer.T_DIV:
+				ops = append(ops, Operator{
+					Op:     OpDiv,
+					Preced: PrecedDiv + precedence,
+				})
+				state = ExprStateOp
+
+			case lexer.T_REMIND:
+				ops = append(ops, Operator{
+					Op:     OpRem,
+					Preced: PrecedRem + precedence,
+				})
+				state = ExprStateOp
+
+			case lexer.T_POW:
+				ops = append(ops, Operator{
+					Op:     OpPow,
+					Preced: PrecedPow + precedence,
+				})
+				state = ExprStateOp
+
 			default:
+				self.expected("end of expression, prop/fn call or some operator")
 				// @todo error
 			}
 
@@ -98,22 +168,22 @@ loop_for:
 			switch tk.Kind {
 
 			case lexer.T_IDENT:
-				if value.Kind != lexer.T_VAL_MAP {
+				if values[lastValue].Kind != lexer.T_VAL_MAP {
 					self.addError("Trying to access key from non map value")
 					break
 				}
 
-				idx, ok := value.ValMap[tk.Val]
+				idx, ok := values[lastValue].ValMap[tk.Val]
 				if !ok {
 					self.addError("Trying to access inexistent key [" + tk.Val + "] from map value")
 					break
 				}
 
-				value = value.ValList[idx]
+				values[lastValue] = values[lastValue].ValList[idx]
 				state = ExprStateValue
 
 			case lexer.T_VAL_INT:
-				if value.Kind != lexer.T_VAL_LIST && value.Kind != lexer.T_VAL_MAP {
+				if values[lastValue].Kind != lexer.T_VAL_LIST && values[lastValue].Kind != lexer.T_VAL_MAP {
 					self.addError("Trying to access index from non list value")
 					state = ExprStateValue
 					break
@@ -122,7 +192,7 @@ loop_for:
 				// @revise Supposed val limited at int
 				val64, _ := strconv.ParseInt(tk.Val, 10, 64)
 				val := int(val64)
-				len_list := len(value.ValList)
+				len_list := len(values[lastValue].ValList)
 
 				if val >= len_list {
 					msg := "Trying to access index out of range [%d of %d]"
@@ -143,7 +213,7 @@ loop_for:
 					val = len_list + val
 				}
 
-				value = value.ValList[val]
+				values[lastValue] = values[lastValue].ValList[val]
 				state = ExprStateValue
 
 			case lexer.T_CLOSE_PAREN:
@@ -159,15 +229,15 @@ loop_for:
 			case lexer.T_IDENT:
 				switch tk.Val {
 				case "len":
-					self.evaluateExprMethodLen(&value)
+					values[lastValue] = self.evaluateExprMethodLen(values[lastValue])
 
 				case "kind":
-					evaluateExprMethodKind(&value)
+					values[lastValue] = evaluateExprMethodKind(values[lastValue])
 
 				case "str":
-					value = Value{
+					values[lastValue] = Value{
 						Kind:   lexer.T_VAL_STR,
-						ValStr: value.ToString(),
+						ValStr: values[lastValue].ToString(),
 					}
 
 				default:
@@ -176,55 +246,68 @@ loop_for:
 				}
 
 			case lexer.T_CLOSE_PAREN:
-				self.expected("some method")
+				self.expected("some prop or method")
 				break loop_for
 
 			default:
 				// @todo error
 			}
 			state = ExprStateValue
+
+		case ExprStateOp:
+			switch tk.Kind {
+
+			case lexer.T_VAL_BOOL,
+				lexer.T_VAL_STR,
+				lexer.T_VAL_INT,
+				lexer.T_VAL_FLOAT,
+				lexer.T_OPEN_BRACKET,
+				lexer.T_OPEN_CURLY:
+				curValue := self.getExprValue()
+				values = append(values, curValue)
+				state = ExprStateValue
+
+			case lexer.T_IDENT:
+				curValue, ok := self.values[tk.Val]
+				if !ok {
+					msg := "Value [%s] was not set"
+					msg = fmt.Sprintf(msg, tk.Val)
+					self.addError(msg)
+					state = 0
+					return lexer.T_VAL_NIL, "nil"
+				}
+				values = append(values, curValue)
+				state = ExprStateValue
+
+			case lexer.T_CLOSE_PAREN:
+				break loop_for
+
+			default:
+				self.expected("some value")
+				// @todo error
+			}
 		}
 
 		self.cursor++
 	}
 
-	if value.Kind != 0 {
-		kind = value.Kind
-		valRes = value.ToString()
+	for {
+		tot_ops := len(ops)
+		if tot_ops == 0 {
+			break
+		}
+
+		// curOp := ops[tot_ops]
+		ops = ops[:tot_ops-1]
+		values[tot_ops-1] = values[tot_ops] // Procede operation
+		values = values[:tot_ops]
+	}
+
+	if values[0].Kind != 0 {
+		kind = values[0].Kind
+		valRes = values[0].ToString()
 	}
 
 	state = 0
 	return kind, valRes
-}
-
-func (self *Parser) evaluateExprMethodLen(value *Value) {
-	var val int64
-	switch value.Kind {
-	case lexer.T_VAL_STR:
-		val = int64(len(value.ValStr))
-	case lexer.T_VAL_LIST, lexer.T_VAL_MAP:
-		val = int64(len(value.ValList))
-	default:
-		msg := "Trying to get .len of [%s]"
-		msg = fmt.Sprintf(msg, value.Kind.Name())
-		self.addError(msg)
-	}
-
-	var b [8]byte
-	binary.LittleEndian.PutUint64(b[:], uint64(val))
-	*value = Value{
-		Kind:     lexer.T_VAL_INT,
-		ValBytes: b,
-	}
-}
-
-func evaluateExprMethodKind(value *Value) {
-	val := value.Kind.GetValName()
-	if value.Kind == lexer.T_VAL_LIST {
-		val += "[" + value.ListKind.GetValName() + "]"
-	}
-	*value = Value{
-		Kind:   lexer.T_VAL_STR,
-		ValStr: val,
-	}
 }
