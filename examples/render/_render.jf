@@ -19,7 +19,7 @@ set (
 
 render {
   label {
-    text      ()
+    text      (text1+text2)
     fontSize  (fontSizes.2)
   }
   label {

@@ -52,9 +52,9 @@ func (self *Parser) evaluateExpr() (lexer.TokenKind, string) {
 	self.cursor++
 
 	var (
-		state ExprState
+		state       ExprState
+		stackValues = [][]Value{}
 		/*
-			stackValues = [][]Value{}
 			stackOps    = [][]Operator{}
 		*/
 		values           = []Value{}
@@ -115,7 +115,13 @@ loop_for:
 				state = ExprStateMethod
 
 			case lexer.T_CLOSE_PAREN:
-				break loop_for
+				tot_stackValues := len(stackValues)
+				if tot_stackValues != 0 {
+					values = self.evaluateExprCalculate(values, ops)
+					values = append(stackValues[tot_stackValues-1], values...)
+				} else {
+					break loop_for
+				}
 
 			case lexer.T_PLUS:
 				ops = append(ops, Operator{
@@ -291,6 +297,18 @@ loop_for:
 		self.cursor++
 	}
 
+	values = self.evaluateExprCalculate(values, ops)
+
+	if len(values) != 0 && values[0].Kind != 0 {
+		kind = values[0].Kind
+		valRes = values[0].ToString()
+	}
+
+	state = 0
+	return kind, valRes
+}
+
+func (self *Parser) evaluateExprCalculate(values []Value, ops []Operator) []Value {
 	for {
 		tot_ops := len(ops)
 		if tot_ops == 0 {
@@ -303,11 +321,5 @@ loop_for:
 		values = values[:tot_ops]
 	}
 
-	if len(values) != 0 && values[0].Kind != 0 {
-		kind = values[0].Kind
-		valRes = values[0].ToString()
-	}
-
-	state = 0
-	return kind, valRes
+	return values
 }
