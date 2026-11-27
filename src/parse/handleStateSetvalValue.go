@@ -3,6 +3,7 @@ package parse
 import (
 	"encoding/binary"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
@@ -52,7 +53,9 @@ func (self Value) ToString() string {
 		return strconv.FormatInt(int64(binary.LittleEndian.Uint64(self.ValBytes[:8])), 10)
 
 	case lexer.T_VAL_FLOAT:
-		return strconv.FormatFloat(float64(binary.LittleEndian.Uint64(self.ValBytes[:8])), 'g', 10, 64)
+		b := binary.LittleEndian.Uint64(self.ValBytes[:8])
+		f := math.Float64frombits(b)
+		return strconv.FormatFloat(f, 'g', 10, 64)
 
 	case lexer.T_VAL_LIST:
 		vals := []string{}
@@ -112,7 +115,7 @@ func (self *Parser) getExprValue() Value {
 	case lexer.T_VAL_FLOAT:
 		val, _ := strconv.ParseFloat(tk.Val, 64)
 		var b [8]byte
-		binary.LittleEndian.PutUint64(b[:], uint64(val))
+		binary.LittleEndian.PutUint64(b[:], math.Float64bits(val))
 		return Value{
 			Kind:     tk.Kind,
 			ValBytes: b,

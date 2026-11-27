@@ -18,15 +18,6 @@ const (
 )
 
 const (
-	OpSum uint8 = iota
-	OpSub
-	OpMul
-	OpDiv
-	OpRem
-	OpPow
-)
-
-const (
 	PrecedSum uint8 = 0
 	PrecedSub uint8 = 0
 
@@ -41,7 +32,7 @@ const (
 )
 
 type Operator struct {
-	Op     uint8
+	Kind   lexer.TokenKind
 	Preced uint8
 }
 
@@ -71,7 +62,6 @@ loop_for:
 			continue
 		}
 
-		fmt.Println("Here A", len(values), len(ops))
 		lastValue := len(values) - 1
 		switch state {
 		case ExprStateNone:
@@ -117,51 +107,63 @@ loop_for:
 			case lexer.T_CLOSE_PAREN:
 				tot_stackValues := len(stackValues)
 				if tot_stackValues != 0 {
-					values = self.evaluateExprCalculate(values, ops)
+					values, ops = self.evaluateExprCalculate(0, values, ops)
 					values = append(stackValues[tot_stackValues-1], values...)
 				} else {
 					break loop_for
 				}
 
 			case lexer.T_PLUS:
+				preced := PrecedSum + precedence
+				values, ops = self.evaluateExprCalculate(preced, values, ops)
 				ops = append(ops, Operator{
-					Op:     OpSum,
-					Preced: PrecedSum + precedence,
+					Kind:   tk.Kind,
+					Preced: preced,
 				})
 				state = ExprStateOp
 
 			case lexer.T_MINUS:
+				preced := PrecedSub + precedence
+				values, ops = self.evaluateExprCalculate(preced, values, ops)
 				ops = append(ops, Operator{
-					Op:     OpSub,
-					Preced: PrecedSub + precedence,
+					Kind:   tk.Kind,
+					Preced: preced,
 				})
 				state = ExprStateOp
 
 			case lexer.T_MUL:
+				preced := PrecedMul + precedence
+				values, ops = self.evaluateExprCalculate(preced, values, ops)
 				ops = append(ops, Operator{
-					Op:     OpMul,
-					Preced: PrecedMul + precedence,
+					Kind:   tk.Kind,
+					Preced: preced,
 				})
 				state = ExprStateOp
 
 			case lexer.T_DIV:
+				preced := PrecedDiv + precedence
+				values, ops = self.evaluateExprCalculate(preced, values, ops)
 				ops = append(ops, Operator{
-					Op:     OpDiv,
-					Preced: PrecedDiv + precedence,
+					Kind:   tk.Kind,
+					Preced: preced,
 				})
 				state = ExprStateOp
 
 			case lexer.T_REMIND:
+				preced := PrecedRem + precedence
+				values, ops = self.evaluateExprCalculate(preced, values, ops)
 				ops = append(ops, Operator{
-					Op:     OpRem,
-					Preced: PrecedRem + precedence,
+					Kind:   tk.Kind,
+					Preced: preced,
 				})
 				state = ExprStateOp
 
 			case lexer.T_POW:
+				preced := PrecedPow + precedence
+				values, ops = self.evaluateExprCalculate(preced, values, ops)
 				ops = append(ops, Operator{
-					Op:     OpPow,
-					Preced: PrecedPow + precedence,
+					Kind:   tk.Kind,
+					Preced: preced,
 				})
 				state = ExprStateOp
 
@@ -297,7 +299,7 @@ loop_for:
 		self.cursor++
 	}
 
-	values = self.evaluateExprCalculate(values, ops)
+	values, _ = self.evaluateExprCalculate(0, values, ops)
 
 	if len(values) != 0 && values[0].Kind != 0 {
 		kind = values[0].Kind
@@ -306,20 +308,4 @@ loop_for:
 
 	state = 0
 	return kind, valRes
-}
-
-func (self *Parser) evaluateExprCalculate(values []Value, ops []Operator) []Value {
-	for {
-		tot_ops := len(ops)
-		if tot_ops == 0 {
-			break
-		}
-
-		// curOp := ops[tot_ops]
-		ops = ops[:tot_ops-1]
-		values[tot_ops-1] = values[tot_ops] // Procede operation
-		values = values[:tot_ops]
-	}
-
-	return values
 }

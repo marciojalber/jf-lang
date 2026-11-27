@@ -249,8 +249,8 @@ func (self *Scanner) CaptureSymbol() bool {
 					self.token = self.NewToken(T_VAL_INT)
 					self.token.Val = tptrn.Pattern()
 					self.tick(symbols[i].Length)
+					return true
 				}
-				return true
 			}
 
 			self.token = self.NewToken(kind)

@@ -156,20 +156,6 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 			prop.kind = kind
 			prop.val = val
 
-			/*
-				kind, val, err := self.Value(tk.Val)
-				if err != nil {
-					self.addError(err.Error())
-				} else if !self.values[tk.Val].IsScalar() {
-					msg := "Variable [%s] is not scalar (%s)"
-					msg = fmt.Sprintf(msg, tk.Val, tk.Kind.Name())
-					self.addError(msg)
-				} else {
-					prop.kind = kind
-					prop.val = val
-				}
-			*/
-
 		default:
 			self.expected("some value")
 		}
