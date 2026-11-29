@@ -13,6 +13,7 @@ set (
       normal  20
       large   42
       xLarge  64
+      test    [5,10,185]
     }
   }
 )

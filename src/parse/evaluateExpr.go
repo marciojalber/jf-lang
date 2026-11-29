@@ -41,6 +41,17 @@ func (self *Parser) evaluateExpr() (lexer.TokenKind, string) {
 	kind := lexer.T_VAL_NIL
 	valRes := "nil"
 	self.cursor++
+	stack := [9]uint32{
+		uint32(len(self.stockBytes)),
+		uint32(len(self.stockInt)),
+		uint32(len(self.stockFloat)),
+		uint32(len(self.stockStr)),
+		uint32(len(self.stockListBytes)),
+		uint32(len(self.stockListInt)),
+		uint32(len(self.stockListFloat)),
+		uint32(len(self.stockListStr)),
+		uint32(len(self.stockMap)),
+	}
 
 	var (
 		state       ExprState
@@ -63,6 +74,8 @@ loop_for:
 		}
 
 		lastValue := len(values) - 1
+
+	switch_state:
 		switch state {
 		case ExprStateNone:
 			switch tk.Kind {
@@ -178,50 +191,99 @@ loop_for:
 			case lexer.T_IDENT:
 				if values[lastValue].Kind != lexer.T_VAL_MAP {
 					self.addError("Trying to access key from non map value")
+					state = ExprStateValue
 					break
 				}
 
-				idx, ok := values[lastValue].ValMap[tk.Val]
+				val, ok := self.stockMap[values[lastValue].Pos][tk.Val]
 				if !ok {
 					self.addError("Trying to access inexistent key [" + tk.Val + "] from map value")
 					break
 				}
 
-				values[lastValue] = values[lastValue].ValList[idx]
+				values[lastValue] = val
 				state = ExprStateValue
 
 			case lexer.T_VAL_INT:
-				if values[lastValue].Kind != lexer.T_VAL_LIST && values[lastValue].Kind != lexer.T_VAL_MAP {
+				switch values[lastValue].Kind {
+				case lexer.T_VAL_LIST,
+					lexer.T_VAL_LIST_BOOL,
+					lexer.T_VAL_LIST_STR,
+					lexer.T_VAL_LIST_INT,
+					lexer.T_VAL_LIST_FLOAT:
+				default:
 					self.addError("Trying to access index from non list value")
 					state = ExprStateValue
-					break
+					break switch_state
 				}
 
 				// @revise Supposed val limited at int
-				val64, _ := strconv.ParseInt(tk.Val, 10, 64)
-				val := int(val64)
-				len_list := len(values[lastValue].ValList)
+				valIdx, _ := strconv.Atoi(tk.Val)
+				var len_list int
+				switch values[lastValue].Kind {
+				case lexer.T_VAL_LIST_BOOL:
+					len_list = len(self.stockListBytes[values[lastValue].Pos])
+				case lexer.T_VAL_LIST_STR:
+					len_list = len(self.stockListStr[values[lastValue].Pos])
+				case lexer.T_VAL_LIST_INT:
+					len_list = len(self.stockListInt[values[lastValue].Pos])
+				case lexer.T_VAL_LIST_FLOAT:
+					len_list = len(self.stockListFloat[values[lastValue].Pos])
+				}
 
-				if val >= len_list {
+				if valIdx >= len_list {
 					msg := "Trying to access index out of range [%d of %d]"
-					msg = fmt.Sprintf(msg, val, len_list-1)
+					msg = fmt.Sprintf(msg, valIdx, len_list-1)
 					self.addError(msg)
 					state = ExprStateValue
 					break
 				}
 
-				if val < 0 {
-					if len_list+val < 0 {
+				if valIdx < 0 {
+					if len_list+valIdx < 0 {
 						msg := "Trying to access reversed index] out of range [%d of %d]"
-						msg = fmt.Sprintf(msg, val, len_list-1)
+						msg = fmt.Sprintf(msg, valIdx, len_list-1)
 						self.addError(msg)
 						state = ExprStateValue
 						break
 					}
-					val = len_list + val
+					valIdx = len_list + valIdx
 				}
 
-				values[lastValue] = values[lastValue].ValList[val]
+				switch values[lastValue].Kind {
+
+				case lexer.T_VAL_LIST_BOOL:
+					idx := uint32(len(self.stockBytes))
+					self.stockBytes = append(self.stockBytes, self.stockListBytes[values[lastValue].Pos][valIdx])
+					values[lastValue] = Value{
+						Kind: lexer.T_VAL_BOOL,
+						Pos:  idx,
+					}
+
+				case lexer.T_VAL_LIST_STR:
+					idx := uint32(len(self.stockStr))
+					self.stockStr = append(self.stockStr, self.stockListStr[values[lastValue].Pos][valIdx])
+					values[lastValue] = Value{
+						Kind: lexer.T_VAL_STR,
+						Pos:  idx,
+					}
+
+				case lexer.T_VAL_LIST_INT:
+					idx := uint32(len(self.stockInt))
+					self.stockInt = append(self.stockInt, self.stockListInt[values[lastValue].Pos][valIdx])
+					values[lastValue] = Value{
+						Kind: lexer.T_VAL_INT,
+						Pos:  idx,
+					}
+
+				case lexer.T_VAL_LIST_FLOAT:
+					idx := uint32(len(self.stockFloat))
+					self.stockFloat = append(self.stockFloat, self.stockListFloat[values[lastValue].Pos][valIdx])
+					values[lastValue] = Value{
+						Kind: lexer.T_VAL_INT,
+						Pos:  idx,
+					}
+				}
 				state = ExprStateValue
 
 			case lexer.T_CLOSE_PAREN:
@@ -237,15 +299,57 @@ loop_for:
 			case lexer.T_IDENT:
 				switch tk.Val {
 				case "len":
-					values[lastValue] = self.evaluateExprMethodLen(values[lastValue])
+					idx := uint32(len(self.stockInt))
+					value := values[lastValue]
+					switch values[lastValue].Kind {
+
+					case lexer.T_VAL_STR:
+						self.stockInt = append(self.stockInt, int64(len(self.stockStr[value.Pos])))
+						values[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+
+					case lexer.T_VAL_LIST:
+						self.stockInt = append(self.stockInt, 0)
+						values[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+
+					case lexer.T_VAL_LIST_BOOL:
+						self.stockInt = append(self.stockInt, int64(len(self.stockListBytes[value.Pos])))
+						values[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+
+					case lexer.T_VAL_LIST_STR:
+						self.stockInt = append(self.stockInt, int64(len(self.stockListStr[value.Pos])))
+						values[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+
+					case lexer.T_VAL_LIST_INT:
+						self.stockInt = append(self.stockInt, int64(len(self.stockListInt[value.Pos])))
+						values[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+
+					case lexer.T_VAL_LIST_FLOAT:
+						self.stockInt = append(self.stockInt, int64(len(self.stockListFloat[value.Pos])))
+						values[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+
+					case lexer.T_VAL_MAP:
+						self.stockInt = append(self.stockInt, int64(len(self.stockMap[value.Pos])))
+						values[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+					}
 
 				case "kind":
-					values[lastValue] = evaluateExprMethodKind(values[lastValue])
+					value := values[lastValue]
+					val := value.Kind.GetValName()
+					idx := uint32(len(self.stockStr))
+					self.stockStr = append(self.stockStr, val)
+					values[lastValue] = Value{
+						Kind: lexer.T_VAL_STR,
+						Pos:  idx,
+					}
 
 				case "str":
+					val := self.ToString(values[lastValue])
+					idx := uint32(len(self.stockStr))
+					self.stockStr = append(self.stockStr, val)
+
 					values[lastValue] = Value{
-						Kind:   lexer.T_VAL_STR,
-						ValStr: values[lastValue].ToString(),
+						Kind: lexer.T_VAL_STR,
+						Pos:  idx,
 					}
 
 				default:
@@ -303,8 +407,18 @@ loop_for:
 
 	if len(values) != 0 && values[0].Kind != 0 {
 		kind = values[0].Kind
-		valRes = values[0].ToString()
+		valRes = self.ToString(values[0])
 	}
+
+	self.stockBytes = self.stockBytes[:stack[0]]
+	self.stockInt = self.stockInt[:stack[1]]
+	self.stockFloat = self.stockFloat[:stack[2]]
+	self.stockStr = self.stockStr[:stack[3]]
+	self.stockListBytes = self.stockListBytes[:stack[4]]
+	self.stockListInt = self.stockListInt[:stack[5]]
+	self.stockListFloat = self.stockListFloat[:stack[6]]
+	self.stockListStr = self.stockListStr[:stack[7]]
+	self.stockMap = self.stockMap[:stack[8]]
 
 	state = 0
 	return kind, valRes

@@ -36,12 +36,16 @@ func main() {
 		{
 			Desc: "Value types",
 			Kinds: []Kind{
-				{Name: "T_VAL_STR"},
+				{Name: "T_VAL_NIL"},
 				{Name: "T_VAL_BOOL"},
+				{Name: "T_VAL_STR"},
 				{Name: "T_VAL_INT"},
 				{Name: "T_VAL_FLOAT"},
-				{Name: "T_VAL_NIL"},
 				{Name: "T_VAL_LIST"},
+				{Name: "T_VAL_LIST_BOOL"},
+				{Name: "T_VAL_LIST_STR"},
+				{Name: "T_VAL_LIST_INT"},
+				{Name: "T_VAL_LIST_FLOAT"},
 				{Name: "T_VAL_MAP"},
 			},
 		},
@@ -200,8 +204,15 @@ func main() {
 
 		if groups[group].Desc == "Value types" {
 			for _, kind := range groups[group].Kinds {
+				name := strings.ToLower(kind.Name[6:])
+				if name == "list" {
+					name += "_nil"
+				}
+				if strings.HasPrefix(name, "list") {
+					name = "list[" + name[5:] + "]"
+				}
 				data.Vals = append(data.Vals, [2]string{
-					kind.Name, strings.ToLower(kind.Name[6:]),
+					kind.Name, name,
 				})
 			}
 		}

@@ -18,6 +18,17 @@ const (
 type handlerStateJfSet struct { // size 128
 	values map[string]Value
 
+	stockBytes []byte
+	stockInt   []int64
+	stockFloat []float64
+	stockStr   []string
+
+	stockListBytes [][]byte
+	stockListInt   [][]int64
+	stockListFloat [][]float64
+	stockListStr   [][]string
+	stockMap       []map[string]Value
+
 	sJfSetState    sJfSetState
 	sJfSetGroup    bool
 	sJfSetName     string

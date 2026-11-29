@@ -20,12 +20,16 @@ const (
     T_PARAM
     
     // Value types
-    T_VAL_STR
+    T_VAL_NIL
     T_VAL_BOOL
+    T_VAL_STR
     T_VAL_INT
     T_VAL_FLOAT
-    T_VAL_NIL
     T_VAL_LIST
+    T_VAL_LIST_BOOL
+    T_VAL_LIST_STR
+    T_VAL_LIST_INT
+    T_VAL_LIST_FLOAT
     T_VAL_MAP
     
     // Signs
@@ -117,18 +121,26 @@ func (self TokenKind) Name() string {
         return "T_PARAM"
 
     // Value types
-    case T_VAL_STR:
-        return "T_VAL_STR"
+    case T_VAL_NIL:
+        return "T_VAL_NIL"
     case T_VAL_BOOL:
         return "T_VAL_BOOL"
+    case T_VAL_STR:
+        return "T_VAL_STR"
     case T_VAL_INT:
         return "T_VAL_INT"
     case T_VAL_FLOAT:
         return "T_VAL_FLOAT"
-    case T_VAL_NIL:
-        return "T_VAL_NIL"
     case T_VAL_LIST:
         return "T_VAL_LIST"
+    case T_VAL_LIST_BOOL:
+        return "T_VAL_LIST_BOOL"
+    case T_VAL_LIST_STR:
+        return "T_VAL_LIST_STR"
+    case T_VAL_LIST_INT:
+        return "T_VAL_LIST_INT"
+    case T_VAL_LIST_FLOAT:
+        return "T_VAL_LIST_FLOAT"
     case T_VAL_MAP:
         return "T_VAL_MAP"
 
@@ -279,18 +291,26 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_PARAM))
 
     // Value types
-    case T_VAL_STR:
-        return strconv.Itoa(int(T_VAL_STR))
+    case T_VAL_NIL:
+        return strconv.Itoa(int(T_VAL_NIL))
     case T_VAL_BOOL:
         return strconv.Itoa(int(T_VAL_BOOL))
+    case T_VAL_STR:
+        return strconv.Itoa(int(T_VAL_STR))
     case T_VAL_INT:
         return strconv.Itoa(int(T_VAL_INT))
     case T_VAL_FLOAT:
         return strconv.Itoa(int(T_VAL_FLOAT))
-    case T_VAL_NIL:
-        return strconv.Itoa(int(T_VAL_NIL))
     case T_VAL_LIST:
         return strconv.Itoa(int(T_VAL_LIST))
+    case T_VAL_LIST_BOOL:
+        return strconv.Itoa(int(T_VAL_LIST_BOOL))
+    case T_VAL_LIST_STR:
+        return strconv.Itoa(int(T_VAL_LIST_STR))
+    case T_VAL_LIST_INT:
+        return strconv.Itoa(int(T_VAL_LIST_INT))
+    case T_VAL_LIST_FLOAT:
+        return strconv.Itoa(int(T_VAL_LIST_FLOAT))
     case T_VAL_MAP:
         return strconv.Itoa(int(T_VAL_MAP))
 
@@ -465,11 +485,14 @@ func (self TokenKind) GetKeywordKind(val string) TokenKind {
 func (self TokenKind) GetValName() string {
 	switch self { 
 
-    case T_VAL_STR:
-        return "str"
+    case T_VAL_NIL:
+        return "nil"
 
     case T_VAL_BOOL:
         return "bool"
+
+    case T_VAL_STR:
+        return "str"
 
     case T_VAL_INT:
         return "int"
@@ -477,11 +500,20 @@ func (self TokenKind) GetValName() string {
     case T_VAL_FLOAT:
         return "float"
 
-    case T_VAL_NIL:
-        return "nil"
-
     case T_VAL_LIST:
-        return "list"
+        return "list[nil]"
+
+    case T_VAL_LIST_BOOL:
+        return "list[bool]"
+
+    case T_VAL_LIST_STR:
+        return "list[str]"
+
+    case T_VAL_LIST_INT:
+        return "list[int]"
+
+    case T_VAL_LIST_FLOAT:
+        return "list[float]"
 
     case T_VAL_MAP:
         return "map"
