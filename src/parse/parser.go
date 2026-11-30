@@ -14,9 +14,10 @@ type Parser struct {
 	length  int
 	files   []string
 
-	HandlerState
+	handlerState
+	evalHandler
 
-	HandlerStateJfGlobal
+	handlerStateJfGlobal
 	handlerStateJfSet
 	handlerStateJfObject
 	handlerStateJfList

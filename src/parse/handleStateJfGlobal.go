@@ -12,7 +12,7 @@ type sJfGlobalExportation struct {
 	val string
 }
 
-type HandlerStateJfGlobal struct {
+type handlerStateJfGlobal struct {
 	exported sJfGlobalExportation
 }
 

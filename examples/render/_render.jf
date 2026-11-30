@@ -21,7 +21,7 @@ set (
 render {
   label {
     text      (text1-"tl")
-    fontSize  (fontSizes.2 + 5 - 2)
+    fontSize  ((1+2)*3)
   }
   label {
     text      (text2)

@@ -57,7 +57,7 @@ func (state State) Name() string {
 	}
 }
 
-type HandlerState struct {
+type handlerState struct {
 	hStateStack  []State
 	hStateActive State
 }
