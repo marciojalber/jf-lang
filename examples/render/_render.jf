@@ -20,7 +20,7 @@ set (
 
 render {
   label {
-    text      (text1-"tl")
+    text      ([]::neg)
     fontSize  ((1+2)*3)
   }
   label {

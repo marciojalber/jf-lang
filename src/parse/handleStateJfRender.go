@@ -152,7 +152,7 @@ func (self *Parser) handleStateJfRender(tk lexer.Token) {
 			prop.val = tk.Val
 
 		case lexer.T_OPEN_PAREN:
-			kind, val := self.evaluateExpr()
+			kind, val := self.evalExpr()
 			prop.kind = kind
 			prop.val = val
 

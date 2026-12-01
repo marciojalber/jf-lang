@@ -26,7 +26,7 @@ func (self *Parser) handleStateJfVal(tk lexer.Token) {
 		self.shiftState()
 
 	case lexer.T_OPEN_PAREN:
-		kind, val := self.evaluateExpr()
+		kind, val := self.evalExpr()
 		self.addValIR(kind, val)
 		self.shiftState()
 	}

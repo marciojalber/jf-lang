@@ -17,6 +17,7 @@ const (
     T_COMP_CONST
     T_INCLUDE
     T_LANG_CHANGE
+    T_LABEL
     T_PARAM
     
     // Value types
@@ -117,6 +118,8 @@ func (self TokenKind) Name() string {
         return "T_INCLUDE"
     case T_LANG_CHANGE:
         return "T_LANG_CHANGE"
+    case T_LABEL:
+        return "T_LABEL"
     case T_PARAM:
         return "T_PARAM"
 
@@ -287,6 +290,8 @@ func (self TokenKind) StrCod() string {
         return strconv.Itoa(int(T_INCLUDE))
     case T_LANG_CHANGE:
         return strconv.Itoa(int(T_LANG_CHANGE))
+    case T_LABEL:
+        return strconv.Itoa(int(T_LABEL))
     case T_PARAM:
         return strconv.Itoa(int(T_PARAM))
 

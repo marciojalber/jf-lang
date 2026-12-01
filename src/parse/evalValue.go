@@ -33,27 +33,27 @@ func (self *Parser) ToString(value Value) string {
 		return "nil"
 
 	case lexer.T_VAL_BOOL:
-		val := self.stockBytes[value.Pos]
+		val := self.storeBytes[value.Pos]
 		if val == 0 {
 			return "false"
 		}
 		return "true"
 
 	case lexer.T_VAL_STR:
-		return self.stockStr[value.Pos]
+		return self.storeStr[value.Pos]
 
 	case lexer.T_VAL_INT:
-		return strconv.FormatInt(self.stockInt[value.Pos], 10)
+		return strconv.FormatInt(self.storeInt[value.Pos], 10)
 
 	case lexer.T_VAL_FLOAT:
-		return strconv.FormatFloat(self.stockFloat[value.Pos], 'g', 10, 64)
+		return strconv.FormatFloat(self.storeFloat[value.Pos], 'g', 10, 64)
 
 	case lexer.T_VAL_LIST:
 		return "[]"
 
 	case lexer.T_VAL_LIST_BOOL:
 		vals := []string{}
-		for _, val := range self.stockListBytes[value.Pos] {
+		for _, val := range self.storeListBytes[value.Pos] {
 			if val == 0 {
 				vals = append(vals, "false")
 			} else {
@@ -64,21 +64,21 @@ func (self *Parser) ToString(value Value) string {
 
 	case lexer.T_VAL_LIST_STR:
 		vals := []string{}
-		for _, val := range self.stockListStr[value.Pos] {
+		for _, val := range self.storeListStr[value.Pos] {
 			vals = append(vals, val)
 		}
 		return "[" + strings.Join(vals, ",") + "]"
 
 	case lexer.T_VAL_LIST_INT:
 		vals := []string{}
-		for _, val := range self.stockListInt[value.Pos] {
+		for _, val := range self.storeListInt[value.Pos] {
 			vals = append(vals, strconv.FormatInt(val, 10))
 		}
 		return "[" + strings.Join(vals, ",") + "]"
 
 	case lexer.T_VAL_LIST_FLOAT:
 		vals := []string{}
-		for _, val := range self.stockListFloat[value.Pos] {
+		for _, val := range self.storeListFloat[value.Pos] {
 			vals = append(vals, strconv.FormatFloat(val, 'g', 10, 64))
 		}
 		return "[" + strings.Join(vals, ",") + "]"
@@ -86,7 +86,7 @@ func (self *Parser) ToString(value Value) string {
 	case lexer.T_VAL_MAP:
 		vals := []string{"map{"}
 		hasValue := false
-		for nm, val := range self.stockMap[value.Pos] {
+		for nm, val := range self.storeMap[value.Pos] {
 			if hasValue {
 				vals = append(vals, ", ")
 			}
@@ -109,16 +109,16 @@ func (self *Parser) getExprValue() Value {
 		if tk.Val == "true" {
 			val = 1
 		}
-		pos := uint32(len(self.stockBytes))
-		self.stockBytes = append(self.stockBytes, val)
+		pos := uint32(len(self.storeBytes))
+		self.storeBytes = append(self.storeBytes, val)
 		return Value{
 			Kind: tk.Kind,
 			Pos:  pos,
 		}
 
 	case lexer.T_VAL_STR:
-		pos := uint32(len(self.stockStr))
-		self.stockStr = append(self.stockStr, tk.Val)
+		pos := uint32(len(self.storeStr))
+		self.storeStr = append(self.storeStr, tk.Val)
 		return Value{
 			Kind: tk.Kind,
 			Pos:  pos,
@@ -126,8 +126,8 @@ func (self *Parser) getExprValue() Value {
 
 	case lexer.T_VAL_INT:
 		val, _ := strconv.ParseInt(tk.Val, 10, 64)
-		pos := uint32(len(self.stockInt))
-		self.stockInt = append(self.stockInt, val)
+		pos := uint32(len(self.storeInt))
+		self.storeInt = append(self.storeInt, val)
 		return Value{
 			Kind: tk.Kind,
 			Pos:  pos,
@@ -135,8 +135,8 @@ func (self *Parser) getExprValue() Value {
 
 	case lexer.T_VAL_FLOAT:
 		val, _ := strconv.ParseFloat(tk.Val, 64)
-		pos := uint32(len(self.stockFloat))
-		self.stockFloat = append(self.stockFloat, val)
+		pos := uint32(len(self.storeFloat))
+		self.storeFloat = append(self.storeFloat, val)
 		return Value{
 			Kind: tk.Kind,
 			Pos:  pos,
@@ -180,8 +180,8 @@ func (self *Parser) getListValue() Value {
 				valueProvided = true
 				if value.Kind == lexer.T_VAL_LIST {
 					value.Kind = lexer.T_VAL_LIST_BOOL
-					value.Pos = uint32(len(self.stockListBytes))
-					self.stockListBytes = append(self.stockListBytes, []byte{})
+					value.Pos = uint32(len(self.storeListBytes))
+					self.storeListBytes = append(self.storeListBytes, []byte{})
 				} else if value.Kind != lexer.T_VAL_LIST_BOOL {
 					self.addGetValueListErr(tk)
 					continue
@@ -190,45 +190,45 @@ func (self *Parser) getListValue() Value {
 				if tk.Val == "true" {
 					val = 1
 				}
-				self.stockListBytes[value.Pos] = append(self.stockListBytes[value.Pos], val)
+				self.storeListBytes[value.Pos] = append(self.storeListBytes[value.Pos], val)
 
 			case lexer.T_VAL_STR:
 				valueProvided = true
 				if value.Kind == lexer.T_VAL_LIST {
 					value.Kind = lexer.T_VAL_LIST_STR
-					value.Pos = uint32(len(self.stockListStr))
-					self.stockListStr = append(self.stockListStr, []string{})
+					value.Pos = uint32(len(self.storeListStr))
+					self.storeListStr = append(self.storeListStr, []string{})
 				} else if value.Kind != lexer.T_VAL_LIST_STR {
 					self.addGetValueListErr(tk)
 					continue
 				}
-				self.stockListStr[value.Pos] = append(self.stockListStr[value.Pos], tk.Val)
+				self.storeListStr[value.Pos] = append(self.storeListStr[value.Pos], tk.Val)
 
 			case lexer.T_VAL_INT:
 				valueProvided = true
 				if value.Kind == lexer.T_VAL_LIST {
 					value.Kind = lexer.T_VAL_LIST_INT
-					value.Pos = uint32(len(self.stockListInt))
-					self.stockListInt = append(self.stockListInt, []int64{})
+					value.Pos = uint32(len(self.storeListInt))
+					self.storeListInt = append(self.storeListInt, []int64{})
 				} else if value.Kind != lexer.T_VAL_LIST_INT {
 					self.addGetValueListErr(tk)
 					continue
 				}
 				val, _ := strconv.ParseInt(tk.Val, 10, 64)
-				self.stockListInt[value.Pos] = append(self.stockListInt[value.Pos], val)
+				self.storeListInt[value.Pos] = append(self.storeListInt[value.Pos], val)
 
 			case lexer.T_VAL_FLOAT:
 				valueProvided = true
 				if value.Kind == lexer.T_VAL_LIST {
 					value.Kind = lexer.T_VAL_LIST_FLOAT
-					value.Pos = uint32(len(self.stockListFloat))
-					self.stockListFloat = append(self.stockListFloat, []float64{})
+					value.Pos = uint32(len(self.storeListFloat))
+					self.storeListFloat = append(self.storeListFloat, []float64{})
 				} else if value.Kind != lexer.T_VAL_LIST_FLOAT {
 					self.addGetValueListErr(tk)
 					continue
 				}
 				val, _ := strconv.ParseFloat(tk.Val, 64)
-				self.stockListFloat[value.Pos] = append(self.stockListFloat[value.Pos], val)
+				self.storeListFloat[value.Pos] = append(self.storeListFloat[value.Pos], val)
 
 			default:
 				msg := "Type '%s' don't supported for item of array in value set."
@@ -263,8 +263,8 @@ const (
 func (self *Parser) getMapValue() Value {
 	var state uint8
 	var propName string
-	pos := uint32(len(self.stockMap))
-	self.stockMap = append(self.stockMap, map[string]Value{})
+	pos := uint32(len(self.storeMap))
+	self.storeMap = append(self.storeMap, map[string]Value{})
 	value := Value{
 		Kind: lexer.T_VAL_MAP,
 		Pos:  pos,
@@ -302,19 +302,19 @@ func (self *Parser) getMapValue() Value {
 				lexer.T_VAL_FLOAT:
 
 				val := self.getExprValue()
-				self.stockMap[pos][propName] = val
+				self.storeMap[pos][propName] = val
 				state = ValMapStateValued
 
 			case lexer.T_OPEN_BRACKET:
 				self.cursor++
 				val := self.getListValue()
-				self.stockMap[pos][propName] = val
+				self.storeMap[pos][propName] = val
 				state = ValMapStateValued
 
 			case lexer.T_OPEN_CURLY:
 				self.cursor++
 				val := self.getMapValue()
-				self.stockMap[pos][propName] = val
+				self.storeMap[pos][propName] = val
 				state = ValMapStateValued
 
 			default:

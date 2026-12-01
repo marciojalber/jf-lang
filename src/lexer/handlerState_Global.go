@@ -178,32 +178,32 @@ func (self *Scanner) CaptureSymbol() bool {
 			switch kind {
 
 			case T_SIGN_LABEL:
-				len_tokens := len(self.filesSource[self.fileRef].tokens)
+				tokens := self.filesSource[self.fileRef].tokens
+				len_tokens := len(tokens)
 				if len_tokens != 0 {
-					idx_tk := self.filesSource[self.fileRef].tokens[len_tokens-1]
+					idx_tk := tokens[len_tokens-1]
 					tk := self._tokens[idx_tk]
 					if tk.Kind == T_IDENT && tk.Lin == self.lin && tk.Col+tk.Len == self.col {
-						self._tokens[idx_tk].Kind = T_PARAM
+						self._tokens[idx_tk].Kind = T_LABEL
 						self._tokens[idx_tk].End++
 						self._tokens[idx_tk].Len++
 						self.tick(symbols[i].Length)
 						return true
 					}
+				}
 
-					if self.cursor+1 < self.filesSource[self.fileRef].length {
-						char := self.filesSource[self.fileRef].data[self.cursor+1]
-						if (char|32) >= 'a' && (char|32) <= 'z' || char == '_' {
-							self.token.Kind = T_PARAM
-							self.tick(symbols[i].Length)
-							return true
-						}
-					}
+				next_char := self.getNextChar()
+				if next_char == '_' || (next_char|32) >= 'a' && (next_char|32) <= 'z' {
+					self.token.Kind = T_PARAM
+					self.tick(symbols[i].Length)
+					return true
 				}
 
 			case T_OPEN_PAREN:
-				len_tokens := len(self.filesSource[self.fileRef].tokens)
+				tokens := self.filesSource[self.fileRef].tokens
+				len_tokens := len(tokens)
 				if len_tokens != 0 {
-					tk := self._tokens[self.filesSource[self.fileRef].tokens[len_tokens-1]]
+					tk := self._tokens[tokens[len_tokens-1]]
 					if tk.Kind == T_IDENT && tk.Lin == self.lin && tk.Col+tk.Len == self.col {
 						kind = T_OPEN_ARGS
 					}
@@ -244,11 +244,7 @@ func (self *Scanner) CaptureSymbol() bool {
 				return true
 
 			case T_MINUS:
-				next_char := self.getNextChar()
-				if next_char >= '0' && next_char <= '9' {
-					self.token = self.NewToken(T_VAL_INT)
-					self.token.Val = tptrn.Pattern()
-					self.tick(symbols[i].Length)
+				if self.useMinusForNegativeNumber() {
 					return true
 				}
 			}
@@ -263,6 +259,53 @@ func (self *Scanner) CaptureSymbol() bool {
 	}
 
 	return false
+}
+
+func (self *Scanner) useMinusForNegativeNumber() bool {
+	// Check whether the next char is a number
+	next_char := self.getNextChar()
+	if next_char < '0' || next_char > '9' {
+		return false
+	}
+
+	// Check whether the previous char is number, var
+	// or closes some composed value, precedence or func call
+	tokens := self.filesSource[self.fileRef].tokens
+	active_tk := len(tokens)
+	for {
+		if active_tk == 0 {
+			break
+		}
+		active_tk--
+
+		tk := self._tokens[tokens[active_tk]]
+		if tk.Ignore {
+			continue
+		}
+
+		switch tk.Kind {
+		case T_CLOSE_BRACKET,
+			T_CLOSE_CURLY,
+			T_CLOSE_PAREN,
+			T_VAL_NIL,
+			T_VAL_STR,
+			T_VAL_BOOL,
+			T_VAL_INT,
+			T_VAL_FLOAT,
+			T_VAL_LIST,
+			T_VAL_LIST_BOOL,
+			T_VAL_LIST_STR,
+			T_VAL_LIST_INT,
+			T_VAL_LIST_FLOAT,
+			T_VAL_MAP:
+			return false
+		}
+	}
+
+	self.token = self.NewToken(T_VAL_INT)
+	self.token.Val = "-"
+	self.tick(1)
+	return true
 }
 
 func (self *Scanner) getNextChar() rune {

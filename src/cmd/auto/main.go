@@ -30,6 +30,7 @@ func main() {
 				{Name: "T_COMP_CONST"},
 				{Name: "T_INCLUDE"},
 				{Name: "T_LANG_CHANGE"},
+				{Name: "T_LABEL"},
 				{Name: "T_PARAM"},
 			},
 		},
