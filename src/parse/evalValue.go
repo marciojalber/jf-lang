@@ -326,7 +326,7 @@ func (self *Parser) getMapValue() Value {
 		case ValMapStateValued:
 			switch tk.Kind {
 
-			case lexer.T_EOL:
+			case lexer.T_EOL, lexer.T_SEP:
 				state = ValMapStateNone
 
 			case lexer.T_CLOSE_CURLY:

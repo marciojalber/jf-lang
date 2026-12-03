@@ -121,6 +121,23 @@ func (self *Parser) Parse() bool {
 	return !self.hasError
 }
 
+func (self *Parser) getNextToken() lexer.Token {
+	tot := len(self.scanner.Tokens())
+	cursor := self.cursor + 1
+
+	for self.cursor < tot {
+		tk := self.scanner.GetToken(cursor)
+		if tk.Ignore {
+			cursor++
+			continue
+		}
+
+		return tk
+	}
+
+	return lexer.Token{}
+}
+
 func (self *Parser) getToken() lexer.Token {
 	return self.scanner.GetToken(self.cursor)
 }

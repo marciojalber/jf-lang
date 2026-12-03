@@ -20,6 +20,22 @@ func (self *Parser) evalExprStateIndex(tk lexer.Token) bool {
 		}
 
 		val, ok := self.storeMap[self.evalValues[lastValue].Pos][tk.Val]
+		nextTk := self.getNextToken()
+		if nextTk.Kind == lexer.T_QUESTION {
+			self.cursor++
+			idx := uint32(len(self.storeBytes))
+			var val byte
+			if ok {
+				val = 1
+			}
+			self.storeBytes = append(self.storeBytes, val)
+			self.evalValues[lastValue] = Value{
+				Kind: lexer.T_VAL_BOOL,
+				Pos:  idx,
+			}
+			return false
+		}
+
 		if !ok {
 			self.addError("Trying to access inexistent key [" + tk.Val + "] from map value")
 			return false
@@ -54,23 +70,44 @@ func (self *Parser) evalExprStateIndex(tk lexer.Token) bool {
 			len_list = len(self.storeListFloat[self.evalValues[lastValue].Pos])
 		}
 
+		var err string
+		var hasErr bool
+
 		if valIdx >= len_list {
-			msg := "Trying to access index out of range [%d of %d]"
-			msg = fmt.Sprintf(msg, valIdx, len_list-1)
-			self.addError(msg)
-			self.evalState = EvalStateValue
-			return false
+			hasErr = true
+			err = "Trying to access index out of range [%d of %d]"
 		}
 
 		if valIdx < 0 {
 			if len_list+valIdx < 0 {
-				msg := "Trying to access reversed index] out of range [%d of %d]"
-				msg = fmt.Sprintf(msg, valIdx, len_list-1)
-				self.addError(msg)
-				self.evalState = EvalStateValue
+				hasErr = true
+				err = "Trying to access reversed index out of range [%d of %d]"
+			} else {
+				valIdx = len_list + valIdx
+			}
+		}
+
+		if hasErr {
+			nextTk := self.getNextToken()
+			if nextTk.Kind == lexer.T_QUESTION {
+				self.cursor++
+				idx := uint32(len(self.storeBytes))
+				var val byte
+				if !hasErr {
+					val = 1
+				}
+				self.storeBytes = append(self.storeBytes, val)
+				self.evalValues[lastValue] = Value{
+					Kind: lexer.T_VAL_BOOL,
+					Pos:  idx,
+				}
 				return false
 			}
-			valIdx = len_list + valIdx
+
+			err = fmt.Sprintf(err, valIdx, len_list-1)
+			self.addError(err)
+			self.evalState = EvalStateValue
+			return false
 		}
 
 		switch self.evalValues[lastValue].Kind {

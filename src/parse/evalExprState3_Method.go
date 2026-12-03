@@ -31,6 +31,9 @@ func (self *Parser) evalExprStateMethod(tk lexer.Token) bool {
 			self.evalExprMethodFloat(lastValue)
 
 		// Others
+		case "keys":
+			self.evalExprMethodKeys(lastValue)
+
 		case "kind":
 			self.evalExprMethodKind(lastValue)
 
@@ -165,6 +168,57 @@ func (self *Parser) evalExprMethodLen(lastValue int) {
 	case lexer.T_VAL_MAP:
 		self.storeInt = append(self.storeInt, int64(len(self.storeMap[value.Pos])))
 		self.evalValues[lastValue] = Value{Kind: lexer.T_VAL_INT, Pos: idx}
+	}
+}
+
+func (self *Parser) evalExprMethodKeys(lastValue int) {
+	value := self.evalValues[lastValue]
+
+	if value.Kind == lexer.T_VAL_MAP {
+		valMap := self.storeMap[self.evalValues[lastValue].Pos]
+		values := make([]string, 0, len(valMap))
+		for key := range valMap {
+			values = append(values, key)
+		}
+		return
+	}
+
+	idx := uint32(len(self.storeListInt))
+	values := []int64{}
+	var length int
+
+	switch value.Kind {
+	case lexer.T_VAL_LIST:
+	case lexer.T_VAL_LIST_BOOL:
+		length = len(self.storeListBytes[value.Pos])
+
+	case lexer.T_VAL_LIST_STR:
+		length = len(self.storeListStr[value.Pos])
+
+	case lexer.T_VAL_LIST_INT:
+		length = len(self.storeListInt[value.Pos])
+
+	case lexer.T_VAL_LIST_FLOAT:
+		length = len(self.storeListFloat[value.Pos])
+
+	default:
+		self.addError("Method ::keys is allowed only for map values")
+		self.evalValues[lastValue] = Value{
+			Kind: lexer.T_VAL_NIL,
+			Pos:  idx,
+		}
+		return
+	}
+
+	values = make([]int64, length)
+	for val := range length {
+		values[val] = int64(val)
+	}
+
+	self.storeListInt = append(self.storeListInt, values)
+	self.evalValues[lastValue] = Value{
+		Kind: lexer.T_VAL_LIST_INT,
+		Pos:  idx,
 	}
 }
 

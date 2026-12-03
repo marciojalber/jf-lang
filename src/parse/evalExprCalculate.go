@@ -25,7 +25,17 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 
 		ops = ops[:last_op]
 
-		if values[last_op].Kind != values[tot_ops].Kind {
+		kind1 := values[last_op].Kind
+		kind2 := values[last_op].Kind
+		idxBool := uint32(len(self.storeBytes))
+
+		if kind1 != kind2 {
+			if kind1 == lexer.T_VAL_NIL || kind2 != lexer.T_VAL_NIL {
+				self.storeBytes = append(self.storeBytes, 1)
+				values[last_op] = Value{Kind: lexer.T_VAL_STR, Pos: idxBool}
+				continue
+			}
+
 			msg := "Don't allowed operation between [%s] and [%s]"
 			msg = fmt.Sprintf(msg, values[last_op].Kind.GetValName(), values[tot_ops].Kind.GetValName())
 			self.addError(msg)
@@ -39,7 +49,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 
 		switch values[last_op].Kind {
 		case lexer.T_VAL_NIL:
-			idxBool := uint32(len(self.storeBytes))
 			switch curOp.Kind {
 
 			case lexer.T_EQUAL:
@@ -74,8 +83,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_BOOL:
-			idxBool := uint32(len(self.storeBytes))
-
 			switch curOp.Kind {
 			case lexer.T_EQUAL:
 				var val byte
@@ -145,7 +152,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_STR:
-			idxBool := uint32(len(self.storeBytes))
 			idx := uint32(len(self.storeStr))
 
 			switch curOp.Kind {
@@ -220,7 +226,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_INT:
-			idxBool := uint32(len(self.storeBytes))
 			idx := uint32(len(self.storeInt))
 
 			switch curOp.Kind {
@@ -299,7 +304,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_FLOAT:
-			idxBool := uint32(len(self.storeBytes))
 			idx := uint32(len(self.storeFloat))
 
 			switch curOp.Kind {
@@ -377,7 +381,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_LIST:
-			idxBool := uint32(len(self.storeBytes))
 			values[last_op] = values[tot_ops]
 
 			switch curOp.Kind {
@@ -415,8 +418,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_LIST_BOOL:
-			idxBool := uint32(len(self.storeBytes))
-
 			switch curOp.Kind {
 			case lexer.T_EQUAL:
 				var val byte = 1
@@ -474,8 +475,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_LIST_STR:
-			idxBool := uint32(len(self.storeBytes))
-
 			switch curOp.Kind {
 			case lexer.T_EQUAL:
 				var val byte = 1
@@ -533,8 +532,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_LIST_INT:
-			idxBool := uint32(len(self.storeBytes))
-
 			switch curOp.Kind {
 			case lexer.T_EQUAL:
 				var val byte = 1
@@ -592,8 +589,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_LIST_FLOAT:
-			idxBool := uint32(len(self.storeBytes))
-
 			switch curOp.Kind {
 			case lexer.T_EQUAL:
 				var val byte = 1
@@ -651,8 +646,6 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			}
 
 		case lexer.T_VAL_MAP:
-			// idxBool := uint32(len(self.storeBytes))
-
 			switch curOp.Kind {
 			case lexer.T_EQUAL:
 				/*
@@ -691,26 +684,16 @@ func (self *Parser) evaluateExprCalculate(preced uint8, values []Value, ops []Op
 			case lexer.T_LESS,
 				lexer.T_LESS_EQ,
 				lexer.T_GRT,
-				lexer.T_GRT_EQ:
-				self.addError("This kind of comparasion is not allowed between map")
+				lexer.T_GRT_EQ,
+				lexer.T_PLUS,
+				lexer.T_MINUS,
+				lexer.T_MUL,
+				lexer.T_DIV,
+				lexer.T_REMIND,
+				lexer.T_POW:
 
-			case lexer.T_PLUS:
-				self.addError("It is not allowed to sum map")
-
-			case lexer.T_MINUS:
-				self.addError("It is not allowed to subtract map")
-
-			case lexer.T_MUL:
-				self.addError("It is not allowed to multiple map")
-
-			case lexer.T_DIV:
-				self.addError("It is not allowed to divide map")
-
-			case lexer.T_REMIND:
-				self.addError("It is not allowed to get reminder between map values")
-
-			case lexer.T_POW:
-				self.addError("It is not allowed to get pow between map values")
+				self.addError("It is not allowed to compare map values")
+				// self.addError("It is not allowed to compare map values. Use ::compByKey(), ::sameKeys() or ::compDeeply()")
 			}
 		}
 

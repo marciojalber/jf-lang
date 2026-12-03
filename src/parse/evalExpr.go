@@ -83,7 +83,9 @@ loop_for:
 			}
 
 		case EvalStateIndex:
-			self.evalExprStateIndex(tk)
+			if self.evalExprStateIndex(tk) {
+				break loop_for
+			}
 
 		case EvalStateMethod:
 			self.evalExprStateMethod(tk)
